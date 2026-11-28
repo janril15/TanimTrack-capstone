@@ -83,6 +83,16 @@ Get-Content .\database\migrations\20261125_create_plant_monitoring.sql -Raw |
 
 The migration is also applied automatically when MySQL initializes a fresh volume.
 
+Unassigned manual scans are saved to the signed-in user's scan history with a nullable `plant_id`. On existing database volumes, back up first and apply `database/migrations/20261129_allow_unlinked_plant_scans.sql` after the Plant Monitoring migration:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261129_allow_unlinked_plant_scans.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
+
+The migration only makes `plant_analysis_history.plant_id` nullable when needed; it preserves existing records. Fresh Plant Monitoring schemas already allow unassigned scans.
+
 Plant Growth activities are linked to registered plants by `plant_id` using `database/migrations/20261125_link_farm_activities_to_plants.sql`. Apply this after the Plant Monitoring migration on an existing database volume:
 
 ```powershell
@@ -133,9 +143,9 @@ After startup, confirm the frontend, backend, database, and AI services are heal
 
    Before login, a session response with `authenticated: false` is expected. To validate a frontend production build from the container, run `docker compose exec frontend npm run build`.
 
-The Plant/Crop Scan camera requests access only after **Start Live Camera** is selected. Camera access requires HTTPS or localhost and browser permission. Live Gemini analysis uses resized JPEG frames at a default 7-second interval; configure `VITE_LIVE_ANALYSIS_INTERVAL_MS` in the private environment file (minimum 5 seconds) and recreate the frontend service to apply a different interval. Continuous frames update the live view only; **Capture Photo** or **Upload Photo** saves a scan to the selected registered plant's history.
+The Plant/Crop Scan camera requests access only after **Start Live Camera** is selected. Camera access requires HTTPS or localhost and browser permission. Live Gemini analysis uses resized JPEG frames at a default 7-second interval; configure `VITE_LIVE_ANALYSIS_INTERVAL_MS` in the private environment file (minimum 5 seconds) and recreate the frontend service to apply a different interval. Continuous frames update the live view only; **Capture Photo** or **Upload Photo** saves an authenticated scan to MySQL. If a plant is selected, the record is linked to it; otherwise it remains in the account's unassigned scan history.
 
-Permanent scans also request Gemini plant identification, a qualitative-confidence visual age range, and a crop-specific four-week growth projection. The scan request includes the selected plant's saved identity, planting date, recent scan summaries and image, and available care/watering history. Live camera frames do not generate or save future projections. Users must explicitly confirm an AI or manually entered crop name before the registered plant's species changes; Plant Monitoring also lets users update the planting date. Actual elapsed age from that date is shown separately from the approximate visual estimate. Projections are uncertain text timelines, not generated scan images or guaranteed outcomes. Each saved result remains attached to its `plant_id` in the existing scan history; no additional database migration is required.
+Gemini scanner results identify visible plants, summarize visible plant-health evidence, and estimate a current growth stage from the submitted image. The scanner does not currently return a visual age range or future growth projection, and it does not send saved plant, care, or weather context to Gemini. Those predictions remain unimplemented; do not treat the current growth-stage estimate as a harvest forecast. Plant-specific context is used by the care and chat features. Manual scans may be linked to a selected plant or saved without a plant association; all saved history is scoped to the signed-in account.
 
 ## Daily commands
 
@@ -204,24 +214,44 @@ Fresh database volumes apply the migration automatically during initialization.
 
 ## SMS verification and password reset
 
-UniSMS sends real Philippine SMS messages for new-account phone verification and password resets. Create a UniSMS account, add SMS credits, and use the Sender ID assigned to your account. In your private environment file, set:
+TextBee can send Philippine SMS messages for new-account phone verification and password resets through the PHP backend. Create and verify a TextBee account, register an Android 7+ phone as its SMS gateway, install/configure the TextBee gateway app, and keep the phone powered, online, and permitted to send SMS. SMS delivery also requires an active SIM. Each recipient counts as one TextBee plan message; check the current account plan and limits, plus any carrier charges, in the TextBee dashboard and with the mobile provider.
+
+For this Windows checkout, the private environment file is `%LOCALAPPDATA%\TanodBukid\.env`. Add the rotated TextBee key there, not in frontend files or `.env.example`:
 
 ```env
-TANODBUKID_UNISMS_API_KEY=your-private-secret-key
-TANODBUKID_UNISMS_SENDER_ID=your-account-sender-id
-TANODBUKID_DEV_OTP=0
+TEXTBEE_BASE_URL=https://api.textbee.dev/api/v1
+TEXTBEE_API_KEY=your-private-rotated-textbee-api-key
+TEXTBEE_ENABLED=true
+TEXTBEE_OTP_EXPIRY_MINUTES=5
+TEXTBEE_OTP_LENGTH=6
+TEXTBEE_OTP_RESEND_COOLDOWN=60
+TEXTBEE_OTP_MAX_ATTEMPTS=5
+TEXTBEE_DEVICE_ID=your-textbee-device-id
+TEXTBEE_SIM_SLOT_INDEX=0
 ```
 
-For this Windows checkout, the private file is `%LOCALAPPDATA%\TanodBukid\.env`. Never commit or share the API key. Recreate the backend after editing it:
+TextBee is the OTP SMS provider. Set its API key, registered device ID, and SIM slot in the private file; the device ID and SIM slot are required, and OTP requests fail closed if they are missing or invalid. Enable TextBee only after configuring the gateway. The key is passed only to backend containers; it is not exposed to Vite or frontend JavaScript. Never commit or share provider keys. SMS sends are triggered only by a user submitting registration or password-reset forms; startup, migrations, builds, and offline checks do not send SMS. Recreate the backend and reminders worker after editing the private file:
 
 ```powershell
 $envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
-docker compose --env-file $envFile up -d --force-recreate backend
+docker compose --env-file $envFile up -d --build backend reminders
 ```
 
-UniSMS authentication uses HTTP Basic Auth with the secret key as the username and an empty password. The API requires a Sender ID on every message; the UniSMS default Sender ID can be used for testing, while ongoing use may require an approved Sender ID. Signup creates the account only after the SMS code is verified. Codes expire after 10 minutes for signup and 15 minutes for password resets, allow at most five verification attempts, and are stored as hashes. Request limits prevent repeated sends to one number. The provider may charge for each SMS and delivery depends on the account, credits, Sender ID, and mobile network.
+TextBee requests use the backend-only `x-api-key` header and the API base URL `https://api.textbee.dev/api/v1`. The dashboard at `https://app.textbee.dev/dashboard` is for account setup, not the API base URL. Set `TEXTBEE_DEVICE_ID` and `TEXTBEE_SIM_SLOT_INDEX` in the private environment file to direct sends to the intended Android gateway and SIM. TextBee does not use a custom sender ID in this integration; messages are sent through the configured Android gateway SIM. HTTP 200 means accepted, not delivered. The backend records `accepted`, `dispatched`, `sent`, `delivered`, `failed`, or `unknown` only as reported by TextBee; the reminders worker checks batches and logs safe provider error codes without phone numbers, OTPs, or API keys. For `MODEM_ERROR`, TextBee reports that the phone modem failed during sending; check gateway signal and SIM, then restart the phone. OTPs are six digits, expire after five minutes, are stored as hashes, allow five incorrect attempts, and have a 60-second resend cooldown by default. A newly issued OTP invalidates the previous one. Password reset consumes the OTP on verification, then uses a short-lived, single-use server-side authorization before changing the password.
 
-For private local development only, `TANODBUKID_DEV_OTP=1` enables simulated codes when no Semaphore API key is configured. The app displays those codes locally. Keep this setting at `0` before using any public URL; never expose development codes or enable this mode on an internet-accessible tunnel.
+On an existing database volume, back up the database and apply the additive SMS-result migration once:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261130_add_otp_sms_delivery_metadata.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+Get-Content .\database\migrations\20261130_add_otp_sms_status_checked_at.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
+
+Fresh database volumes apply the migrations automatically. The OTP tables record provider status, TextBee batch ID when returned, HTTP status, status-check time, and a non-secret error code. They never store OTP plaintext. Reset requests use a generic response regardless of whether a mobile number is registered.
+
+If a previous version of the tracked environment sample contained real credentials, rotate those credentials before using them. Only placeholder values belong in `.env.example`.
 
 ## Temporary phone demo
 

@@ -37,6 +37,10 @@ function openDatabase() {
 }
 
 export async function saveScanRecord(record, imageBlob = null) {
+    if (!Number.isSafeInteger(record?.userId) || record.userId <= 0) {
+        throw new Error('An authenticated account is required to save scan history.')
+    }
+
     const database = await openDatabase()
 
     return new Promise((resolve, reject) => {
@@ -61,16 +65,18 @@ export async function saveScanRecord(record, imageBlob = null) {
     })
 }
 
-export async function listScanRecords(userId = null, plantId = null) {
+export async function listScanRecords(userId, plantId = null) {
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+        throw new Error('An authenticated account is required to load scan history.')
+    }
+
     const database = await openDatabase()
 
     return new Promise((resolve, reject) => {
         const transaction = database.transaction(RECORD_STORE, 'readonly')
         const request = transaction.objectStore(RECORD_STORE).getAll()
         request.onsuccess = () => {
-            let records = userId
-                ? request.result.filter((record) => record.userId === userId || record.userId === null || record.userId === undefined)
-                : request.result
+            let records = request.result.filter((record) => record.userId === userId)
             if (plantId) records = records.filter((record) => record.plantId === plantId)
             records.sort((left, right) => new Date(right.scannedAt) - new Date(left.scannedAt))
             resolve(records)

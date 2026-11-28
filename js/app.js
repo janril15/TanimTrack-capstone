@@ -11,6 +11,8 @@
   const dashboardHomePath = 'TanimTrack Dashboard/index (1).html'
   const state = { route: window.location.hash.slice(1) }
   let pendingRegistration = null
+  let resendCooldownTimer = null
+  let resetAuthorizationToken = null
 
   try {
     localStorage.removeItem('tanodbukid_users')
@@ -43,6 +45,7 @@
   }
 
   function authLayout(content) {
+    stopResendCooldown()
     landingApp.hidden = true
     authApp.hidden = false
     pageCard.innerHTML = `<p id="auth-feedback" class="auth-feedback" role="alert" hidden></p>${content}`
@@ -63,18 +66,54 @@
     authLayout(`<form data-auth-form="register"><div style="display:flex;gap:10px"><div style="flex:1">${field('First Name', 'reg-first', 'First name', 'text', 'given-name')}</div><div style="flex:1">${field('Last Name', 'reg-last', 'Last name', 'text', 'family-name')}</div></div>${field('Mobile Number', 'reg-mobile', '09XX XXX XXXX', 'tel', 'tel')}${field('Email address', 'reg-email', 'youremail@gmail.com', 'email', 'email')}${passwordField('reg-password', 'new-password')}<div aria-live="polite" style="margin:-8px 0 12px"><strong style="font-size:12px">Password requirements</strong><ul id="password-checklist" style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin:4px 0 6px;padding:0;list-style:none">${checklist}</ul><p id="password-strength" style="margin:0;font-size:12px">Strength: Weak</p><p id="password-match" role="status" style="margin:3px 0 0;font-size:12px"></p><p id="register-status" style="margin:3px 0 0;font-size:12px">Complete all required fields and password requirements.</p></div>${passwordField('reg-confirm-password', 'new-password', 'Confirm Password')}<button class="primary-btn" type="submit" disabled>CREATE ACCOUNT</button></form><div class="footer">Already Registered? <a href="#signin" class="link">Sign In</a></div>`)
   }
 
-  function renderRegistrationVerify(mobileNumber) {
+  function renderRegistrationVerify(mobileNumber, expiresInSeconds = 300, resendAfterSeconds = 60, requestMessage = '') {
     pageTitle.textContent = pages.verify[0]
     pageSubtitle.textContent = 'Enter the one-time code sent to your phone'
-    authLayout(`<form id="registration-otp-form" data-mobile-number="${mobileNumber}"><div style="text-align:center;font-size:14px;color:#333;margin-bottom:16px">A verification SMS was requested for ${mobileNumber}.</div><div class="field"><label class="label" for="registration-otp">Verification code</label><input id="registration-otp" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="primary-btn" type="submit">VERIFY PHONE</button></form><button type="button" class="link" id="resend-registration-otp">Resend code</button><button type="button" class="link" id="change-registration-details">Change registration details</button><div class="info-box">The code expires in 10 minutes.</div>`)
-    showFeedback('Enter the code from the SMS to finish creating your account.', false)
+    const expiresInMinutes = Math.ceil(Number(expiresInSeconds) / 60)
+    authLayout(`<form id="registration-otp-form" data-mobile-number="${mobileNumber}"><div style="text-align:center;font-size:14px;color:#333;margin-bottom:16px">An SMS request was accepted for ${mobileNumber}. Delivery is not guaranteed.</div><div class="field"><label class="label" for="registration-otp">Verification code</label><input id="registration-otp" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="primary-btn" type="submit">VERIFY PHONE</button></form><button type="button" class="link" id="resend-registration-otp" data-default-label="Resend code">Resend code</button><button type="button" class="link" id="change-registration-details">Change registration details</button><div class="info-box">The code expires in ${expiresInMinutes} minutes. Only the latest code can be used.</div>`)
+    startResendCountdown(pageCard.querySelector('#resend-registration-otp'), resendAfterSeconds)
+    showFeedback(requestMessage || 'Enter the code from the SMS to finish creating your account.', false)
     pageCard.querySelector('#registration-otp').focus()
   }
 
   function renderReset() {
     pageTitle.textContent = pages.reset[0]
     pageSubtitle.textContent = pages.reset[1]
-    authLayout(`<form id="password-reset-request">${field('Mobile Number', 'reset-mobile', '09XX XXX XXXX', 'tel', 'tel')}<button class="primary-btn" type="submit">SEND RESET CODE</button></form><form id="password-reset-confirm" hidden><div class="field"><label class="label" for="reset-otp">6-digit reset code</label><input id="reset-otp" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>${passwordField('reset-password', 'new-password', 'New Password')}${passwordField('reset-confirm-password', 'new-password', 'Confirm New Password')}<button class="primary-btn" type="submit">RESET PASSWORD</button></form><div class="info-box">Codes are sent by SMS and expire after 15 minutes.</div><div class="footer">Remember password? <a href="#signin" class="link">Sign In</a></div>`)
+    resetAuthorizationToken = null
+    authLayout(`<form id="password-reset-request">${field('Mobile Number', 'reset-mobile', '09XX XXX XXXX', 'tel', 'tel')}<button class="primary-btn" type="submit">SEND RESET CODE</button></form><form id="password-reset-confirm" hidden><div class="field"><label class="label" for="reset-otp">6-digit reset code</label><input id="reset-otp" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="primary-btn" type="submit">VERIFY CODE</button></form><form id="password-reset-new-password" hidden>${passwordField('reset-password', 'new-password', 'New Password')}${passwordField('reset-confirm-password', 'new-password', 'Confirm New Password')}<button class="primary-btn" type="submit">RESET PASSWORD</button></form><button type="button" class="link" id="resend-reset-otp" data-default-label="Resend reset code" hidden>Resend reset code</button><button type="button" class="link" id="change-reset-number" hidden>Change mobile number</button><div class="info-box">Reset codes expire after 5 minutes. Only the latest code can be used. For privacy, TanimTrack will not confirm whether a number is registered.</div><div class="footer">Remember password? <a href="#signin" class="link">Sign In</a></div>`)
+  }
+
+  function stopResendCooldown() {
+    if (resendCooldownTimer !== null) {
+      window.clearInterval(resendCooldownTimer)
+      resendCooldownTimer = null
+    }
+  }
+
+  function startResendCountdown(button, cooldownSeconds) {
+    stopResendCooldown()
+    if (!button) return
+
+    const defaultLabel = button.dataset.defaultLabel || button.textContent
+    let remainingSeconds = Math.max(0, Math.ceil(Number(cooldownSeconds) || 0))
+    if (remainingSeconds === 0) {
+      button.disabled = false
+      button.textContent = defaultLabel
+      return
+    }
+
+    button.disabled = true
+    button.textContent = `RESEND IN ${remainingSeconds}s`
+    resendCooldownTimer = window.setInterval(() => {
+      remainingSeconds -= 1
+      if (remainingSeconds <= 0) {
+        stopResendCooldown()
+        button.disabled = false
+        button.textContent = defaultLabel
+      } else {
+        button.textContent = `RESEND IN ${remainingSeconds}s`
+      }
+    }, 1000)
   }
 
   function showFeedback(message, isError = true) {
@@ -171,7 +210,9 @@
 
     if (!response.ok || !result.success) {
       const validationMessages = result.errors ? Object.values(result.errors).join(' ') : ''
-      throw new Error(validationMessages || result.message || 'Authentication failed.')
+      const error = new Error(validationMessages || result.message || 'Authentication failed.')
+      error.resendAfterSeconds = result.resend_after_seconds
+      throw error
     }
     return result
   }
@@ -201,7 +242,7 @@
         }
         const result = await requestAuth('register.php', registration)
         pendingRegistration = registration
-        renderRegistrationVerify(result.mobile_number)
+        renderRegistrationVerify(result.mobile_number, result.expires_in_seconds, result.resend_after_seconds, result.message)
         return
       }
 
@@ -251,29 +292,20 @@
       return
     }
 
-    const originalText = button.textContent
     button.disabled = true
     button.textContent = 'PLEASE WAIT'
     showFeedback('')
+    let cooldownSeconds = 60
     try {
       const result = await requestAuth('register.php', pendingRegistration)
+      pageCard.querySelector('#registration-otp').value = ''
       showFeedback(result.message, false)
+      cooldownSeconds = result.resend_after_seconds || cooldownSeconds
     } catch (error) {
       showFeedback(error.message)
+      cooldownSeconds = error.resendAfterSeconds || cooldownSeconds
     } finally {
-      let remainingSeconds = 60
-      button.disabled = true
-      button.textContent = `RESEND IN ${remainingSeconds}s`
-      const cooldown = window.setInterval(() => {
-        remainingSeconds -= 1
-        if (remainingSeconds <= 0) {
-          window.clearInterval(cooldown)
-          button.disabled = false
-          button.textContent = originalText
-        } else {
-          button.textContent = `RESEND IN ${remainingSeconds}s`
-        }
-      }, 1000)
+      startResendCountdown(button, cooldownSeconds)
     }
   }
 
@@ -291,18 +323,102 @@
     showFeedback('')
 
     try {
+      const mobileNumber = form.querySelector('#reset-mobile').value
       const result = await requestAuth('password-reset.php', {
         action: 'send',
-        mobile_number: form.querySelector('#reset-mobile').value
+        mobile_number: mobileNumber
       })
       const confirmForm = pageCard.querySelector('#password-reset-confirm')
-      confirmForm.dataset.mobileNumber = form.querySelector('#reset-mobile').value
+      confirmForm.dataset.mobileNumber = mobileNumber
       confirmForm.hidden = false
+      pageCard.querySelector('#password-reset-new-password').dataset.mobileNumber = mobileNumber
+      form.hidden = true
+      const resendButton = pageCard.querySelector('#resend-reset-otp')
+      resendButton.hidden = false
+      pageCard.querySelector('#change-reset-number').hidden = false
+      const expiryMinutes = Math.ceil(Number(result.expires_in_seconds || 300) / 60)
+      pageCard.querySelector('.info-box').textContent = `If the number is registered, a reset code was requested. SMS delivery is not guaranteed. The code expires in ${expiryMinutes} minutes; only the latest code works. If no code arrives, use Resend after the countdown.`
       showFeedback(result.message, false)
+      startResendCountdown(resendButton, result.resend_after_seconds || 60)
       confirmForm.querySelector('#reset-otp').focus()
     } catch (error) {
       showFeedback(error.message)
     } finally {
+      button.disabled = false
+      button.textContent = originalText
+    }
+  }
+
+  async function resendPasswordResetCode(button) {
+    const confirmForm = pageCard.querySelector('#password-reset-confirm')
+    const mobileNumber = confirmForm.dataset.mobileNumber
+    resetAuthorizationToken = null
+    confirmForm.hidden = false
+    pageCard.querySelector('#password-reset-new-password').hidden = true
+    pageCard.querySelector('#reset-otp').value = ''
+    button.disabled = true
+    button.textContent = 'PLEASE WAIT'
+    showFeedback('')
+    let cooldownSeconds = 60
+    try {
+      const result = await requestAuth('password-reset.php', {
+        action: 'send',
+        mobile_number: mobileNumber
+      })
+      cooldownSeconds = result.resend_after_seconds || cooldownSeconds
+      showFeedback(result.message, false)
+    } catch (error) {
+      cooldownSeconds = error.resendAfterSeconds || cooldownSeconds
+      showFeedback(error.message)
+    } finally {
+      startResendCountdown(button, cooldownSeconds)
+    }
+  }
+
+  function changeResetNumber() {
+    stopResendCooldown()
+    resetAuthorizationToken = null
+    pageCard.querySelector('#password-reset-confirm').hidden = true
+    pageCard.querySelector('#password-reset-new-password').hidden = true
+    pageCard.querySelector('#password-reset-request').hidden = false
+    pageCard.querySelector('#resend-reset-otp').hidden = true
+    pageCard.querySelector('#change-reset-number').hidden = true
+    pageCard.querySelector('#reset-otp').value = ''
+    pageCard.querySelector('#reset-password').value = ''
+    pageCard.querySelector('#reset-confirm-password').value = ''
+    pageCard.querySelector('#reset-mobile').focus()
+  }
+
+  async function verifyPasswordResetCode(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    if (!form.checkValidity()) {
+      form.reportValidity()
+      return
+    }
+
+    const button = form.querySelector('button[type="submit"]')
+    const originalText = button.textContent
+    button.disabled = true
+    button.textContent = 'PLEASE WAIT'
+    showFeedback('')
+    try {
+      const result = await requestAuth('password-reset.php', {
+        action: 'verify',
+        mobile_number: form.dataset.mobileNumber,
+        otp: form.querySelector('#reset-otp').value
+      })
+      resetAuthorizationToken = result.reset_token
+      button.disabled = false
+      button.textContent = originalText
+      form.hidden = true
+      pageCard.querySelector('#password-reset-new-password').hidden = false
+      const expiryMinutes = Math.ceil(Number(result.expires_in_seconds || 300) / 60)
+      pageCard.querySelector('.info-box').textContent = `Code verified. Set your new password within ${expiryMinutes} minutes.`
+      showFeedback(result.message, false)
+      pageCard.querySelector('#reset-password').focus()
+    } catch (error) {
+      showFeedback(error.message)
       button.disabled = false
       button.textContent = originalText
     }
@@ -328,9 +444,10 @@
       const result = await requestAuth('password-reset.php', {
         action: 'reset',
         mobile_number: form.dataset.mobileNumber,
-        otp: form.querySelector('#reset-otp').value,
+        reset_token: resetAuthorizationToken,
         password
       })
+      resetAuthorizationToken = null
       showFeedback(result.message, false)
       window.setTimeout(() => { window.location.hash = 'signin' }, 1000)
     } catch (error) {
@@ -353,7 +470,10 @@
       updateRegistrationState(authForm)
     }
     pageCard.querySelector('#password-reset-request')?.addEventListener('submit', requestPasswordReset)
-    pageCard.querySelector('#password-reset-confirm')?.addEventListener('submit', confirmPasswordReset)
+    pageCard.querySelector('#password-reset-confirm')?.addEventListener('submit', verifyPasswordResetCode)
+    pageCard.querySelector('#password-reset-new-password')?.addEventListener('submit', confirmPasswordReset)
+    pageCard.querySelector('#resend-reset-otp')?.addEventListener('click', event => resendPasswordResetCode(event.currentTarget))
+    pageCard.querySelector('#change-reset-number')?.addEventListener('click', changeResetNumber)
     pageCard.querySelector('#registration-otp-form')?.addEventListener('submit', verifyRegistrationCode)
     pageCard.querySelector('#resend-registration-otp')?.addEventListener('click', event => resendRegistrationCode(event.currentTarget))
     pageCard.querySelector('#change-registration-details')?.addEventListener('click', () => {

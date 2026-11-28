@@ -11,6 +11,10 @@ if ($sessionUser === null) {
 }
 
 $plantId = '';
+$persistScan = $_POST['persist_scan'] ?? '';
+if (!is_string($persistScan) || !in_array($persistScan, ['', '1'], true)) {
+    json_response(['success' => false, 'message' => 'The scan history option is invalid.'], 422);
+}
 if (array_key_exists('plant_id', $_POST)) {
     if (!is_string($_POST['plant_id']) || preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iD', $_POST['plant_id']) !== 1) {
         json_response(['success' => false, 'message' => 'Choose a valid registered plant before scanning.'], 422);
@@ -150,7 +154,7 @@ foreach (['visible_symptoms', 'possible_causes', 'recommendations', 'prevention_
     }
 }
 
-if ($plantId !== '') {
+if ($plantId !== '' || $persistScan === '1') {
     $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
     $filename = null;
     try {
@@ -178,7 +182,7 @@ if ($plantId !== '') {
         $insert->execute([
             'id' => $scanId,
             'user_id' => $sessionUser['id'],
-            'plant_id' => $plantId,
+            'plant_id' => $plantId !== '' ? $plantId : null,
             'image_path' => 'uploads/plant-scans/' . $filename,
             'image_mime_type' => $mimeType,
             'plant_name' => $result['plant_name'],
@@ -191,14 +195,16 @@ if ($plantId !== '') {
         $result['scan_id'] = $scanId;
         $result['plant_id'] = $plantId;
         $result['scan_saved'] = true;
-        try {
-            $wateringUpdate = pdo_connection()->prepare(
-                'UPDATE watering_plans SET needs_reassessment = 1
-                 WHERE user_id = :user_id AND plant_id = :plant_id'
-            );
-            $wateringUpdate->execute(['user_id' => $sessionUser['id'], 'plant_id' => $plantId]);
-        } catch (Throwable $error) {
-            error_log('TanimTrack watering plan could not be marked for reassessment: ' . $error->getMessage());
+        if ($plantId !== '') {
+            try {
+                $wateringUpdate = pdo_connection()->prepare(
+                    'UPDATE watering_plans SET needs_reassessment = 1
+                     WHERE user_id = :user_id AND plant_id = :plant_id'
+                );
+                $wateringUpdate->execute(['user_id' => $sessionUser['id'], 'plant_id' => $plantId]);
+            } catch (Throwable $error) {
+                error_log('TanimTrack watering plan could not be marked for reassessment: ' . $error->getMessage());
+            }
         }
     } catch (Throwable $error) {
         $imagePath = is_string($filename) ? __DIR__ . '/../uploads/plant-scans/' . $filename : '';
@@ -207,7 +213,7 @@ if ($plantId !== '') {
         }
         error_log('TanimTrack plant scan could not be persisted: ' . $error->getMessage());
         $result['scan_saved'] = false;
-        $result['scan_save_error'] = 'The analysis completed, but this scan could not be saved to the selected plant. Please try again.';
+        $result['scan_save_error'] = 'The analysis completed, but this scan could not be saved to account history. Please try again.';
     }
 }
 

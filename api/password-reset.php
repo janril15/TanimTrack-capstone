@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/common.php';
+require __DIR__ . '/sms-service.php';
 
 require_method('POST');
 $data = read_json_request();
@@ -11,90 +11,219 @@ if ($mobile === null) {
     json_response(['success' => false, 'message' => 'Enter a valid Philippine mobile number.'], 422);
 }
 
-$pdo = pdo_connection();
+$otpSettings = sms_otp_settings();
+
 if ($action === 'send') {
-    if (!unisms_sms_configured()) {
+    if (!otp_sms_configured()) {
         json_response([
             'success' => false,
-            'message' => 'SMS delivery is not configured. Add your UniSMS API key and sender ID to the private environment file.',
+            'message' => 'SMS delivery is not configured in the backend. Please contact support.',
         ], 503);
     }
 
-    $lookup = $pdo->prepare('SELECT id FROM users WHERE mobile_number = :mobile_number LIMIT 1');
-    $lookup->execute(['mobile_number' => $mobile]);
-    $user = $lookup->fetch();
-    if ($user === false) {
-        json_response(['success' => true, 'message' => 'If the number is registered, a reset code has been queued for SMS delivery.']);
-    }
-
-    $userId = (int) $user['id'];
-    $limits = $pdo->prepare(
-        'SELECT COUNT(*) AS recent_count, MAX(created_at) AS latest_created
-         FROM password_reset_otps
-         WHERE user_id = :user_id AND created_at >= UTC_TIMESTAMP() - INTERVAL 1 HOUR'
-    );
-    $limits->execute(['user_id' => $userId]);
-    $rate = $limits->fetch();
-    if ((int) ($rate['recent_count'] ?? 0) >= 5) {
-        json_response(['success' => false, 'message' => 'Too many reset requests. Try again later.'], 429);
-    }
-    if (is_string($rate['latest_created'] ?? null)
-        && strtotime($rate['latest_created'] . ' UTC') > time() - 60
-    ) {
-        json_response(['success' => false, 'message' => 'Wait one minute before requesting another reset code.'], 429);
-    }
+    $pdo = pdo_connection();
+    $genericResponse = [
+        'success' => true,
+        'message' => 'For privacy, TanimTrack cannot confirm whether a number is registered. If it is and TextBee accepts the request, a reset code may arrive; SMS delivery is not confirmed.',
+        'expires_in_seconds' => $otpSettings['expiry_minutes'] * 60,
+        'resend_after_seconds' => $otpSettings['resend_cooldown_seconds'],
+    ];
 
     try {
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $pdo->beginTransaction();
+        $lookup = $pdo->prepare(
+            'SELECT id FROM users
+             WHERE mobile_number = :mobile_number
+             LIMIT 1
+             FOR UPDATE'
+        );
+        $lookup->execute(['mobile_number' => $mobile]);
+        $user = $lookup->fetch();
+        if ($user === false) {
+            $pdo->commit();
+            json_response($genericResponse);
+        }
+
+        $userId = (int) $user['id'];
+        $limits = $pdo->prepare(
+            'SELECT COUNT(*) AS recent_count, MAX(created_at) AS latest_created
+             FROM password_reset_otps
+             WHERE user_id = :user_id AND created_at >= UTC_TIMESTAMP() - INTERVAL 1 HOUR'
+        );
+        $limits->execute(['user_id' => $userId]);
+        $rate = $limits->fetch();
+        $recentCount = (int) ($rate['recent_count'] ?? 0);
+        $latestCreated = is_string($rate['latest_created'] ?? null) ? strtotime($rate['latest_created'] . ' UTC') : false;
+        if (
+            $recentCount >= 5
+            || ($latestCreated !== false && $latestCreated > time() - $otpSettings['resend_cooldown_seconds'])
+        ) {
+            $pdo->commit();
+            json_response($genericResponse);
+        }
+
+        $code = generate_sms_otp($otpSettings['length']);
         $codeHash = password_hash($code, PASSWORD_DEFAULT);
         if ($codeHash === false) {
             throw new RuntimeException('Password reset code hashing failed.');
         }
-        $pdo->prepare('DELETE FROM password_reset_otps WHERE user_id = :user_id AND created_at < UTC_TIMESTAMP() - INTERVAL 1 DAY')
-            ->execute(['user_id' => $userId]);
+        $expiresAt = otp_expiry_utc($otpSettings['expiry_minutes']);
+
+        $pdo->prepare(
+            'UPDATE password_reset_otps
+             SET consumed_at = IF(consumed_at IS NULL, UTC_TIMESTAMP(), consumed_at),
+                 verified_token_hash = NULL,
+                 verified_until = NULL
+             WHERE user_id = :user_id'
+        )->execute(['user_id' => $userId]);
+        $pdo->prepare(
+            'DELETE FROM password_reset_otps
+             WHERE user_id = :user_id AND created_at < UTC_TIMESTAMP() - INTERVAL 1 DAY'
+        )->execute(['user_id' => $userId]);
         $insert = $pdo->prepare(
-            'INSERT INTO password_reset_otps (user_id, otp_hash, expires_at)
-             VALUES (:user_id, :otp_hash, UTC_TIMESTAMP() + INTERVAL 15 MINUTE)'
+            'INSERT INTO password_reset_otps
+                (user_id, code_hash, expires_at, last_sent_at, sms_status)
+             VALUES
+                (:user_id, :code_hash, :expires_at, UTC_TIMESTAMP(), :sms_status)'
         );
-        $insert->execute(['user_id' => $userId, 'otp_hash' => $codeHash]);
+        $insert->execute([
+            'user_id' => $userId,
+            'code_hash' => $codeHash,
+            'expires_at' => $expiresAt,
+            'sms_status' => 'pending',
+        ]);
+        $otpId = (int) $pdo->lastInsertId();
+        $pdo->commit();
     } catch (Throwable $error) {
-        error_log('TanimTrack password reset code creation failed: ' . $error->getMessage());
-        json_response(['success' => false, 'message' => 'Unable to create a reset code right now.'], 500);
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('TanimTrack password reset request could not be prepared (' . get_class($error) . ').');
+        json_response($genericResponse);
     }
 
     try {
-        send_unisms_otp($mobile, $code, 'password reset', 15);
+        $smsResult = send_otp_sms($mobile, $code, 'password reset', $otpSettings['expiry_minutes']);
+        record_otp_sms_result($pdo, 'password_reset_otps', $otpId, $smsResult);
     } catch (Throwable $error) {
-        $pdo->prepare('UPDATE password_reset_otps SET consumed_at = UTC_TIMESTAMP() WHERE user_id = :user_id AND consumed_at IS NULL')
-            ->execute(['user_id' => $userId]);
-        error_log('TanimTrack password reset SMS delivery failed: ' . $error->getMessage());
-        json_response([
-            'success' => false,
-            'message' => $error instanceof RuntimeException
-                ? $error->getMessage()
-                : 'Unable to send the reset code right now. Try again later.',
-        ], 502);
+        $failure = sms_failure_result($error);
+        try {
+            $pdo->beginTransaction();
+            $pdo->prepare('UPDATE password_reset_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
+                ->execute(['id' => $otpId]);
+            record_otp_sms_result($pdo, 'password_reset_otps', $otpId, $failure);
+            $pdo->commit();
+        } catch (Throwable $recordError) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('TanimTrack password reset SMS result could not be recorded (' . $failure['error_code'] . ', ' . get_class($recordError) . ').');
+        }
+        error_log('TanimTrack password reset SMS request failed (' . $failure['error_code'] . ').');
+    }
+
+    json_response($genericResponse);
+}
+
+if ($action === 'verify') {
+    $code = is_string($data['otp'] ?? null) ? trim($data['otp']) : '';
+    if (!sms_otp_code_is_valid($code, $otpSettings['length'])) {
+        json_response(['success' => false, 'message' => 'Enter the six-digit reset code.'], 422);
+    }
+
+    $pdo = pdo_connection();
+    $pdo->beginTransaction();
+    try {
+        $lookup = $pdo->prepare(
+            'SELECT requests.id, requests.user_id, requests.code_hash, requests.expires_at, requests.attempts
+             FROM password_reset_otps AS requests
+             INNER JOIN users ON users.id = requests.user_id
+             WHERE users.mobile_number = :mobile_number
+               AND requests.consumed_at IS NULL
+               AND requests.attempts < :max_attempts
+             ORDER BY requests.id DESC
+             LIMIT 1
+             FOR UPDATE'
+        );
+        $lookup->execute([
+            'mobile_number' => $mobile,
+            'max_attempts' => $otpSettings['max_attempts'],
+        ]);
+        $reset = $lookup->fetch();
+        if ($reset === false) {
+            $pdo->commit();
+            json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
+        }
+
+        $expiresAt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', (string) $reset['expires_at'], new DateTimeZone('UTC'));
+        if ($expiresAt === false || $expiresAt <= new DateTimeImmutable('now', new DateTimeZone('UTC'))) {
+            $pdo->prepare('UPDATE password_reset_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
+                ->execute(['id' => $reset['id']]);
+            $pdo->commit();
+            json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
+        }
+
+        $storedHash = (string) $reset['code_hash'];
+        $codeIsValid = password_verify($code, $storedHash);
+        if (!$codeIsValid && preg_match('/^[a-f0-9]{64}$/iD', $storedHash) === 1) {
+            $codeIsValid = hash_equals(strtolower($storedHash), hash('sha256', $code));
+        }
+        if (!$codeIsValid) {
+            $attempts = (int) $reset['attempts'] + 1;
+            $update = $pdo->prepare(
+                'UPDATE password_reset_otps
+                 SET attempts = :attempts,
+                     consumed_at = IF(:attempts_for_lock >= :max_attempts, UTC_TIMESTAMP(), consumed_at)
+                 WHERE id = :id'
+            );
+            $update->execute([
+                'attempts' => $attempts,
+                'attempts_for_lock' => $attempts,
+                'max_attempts' => $otpSettings['max_attempts'],
+                'id' => $reset['id'],
+            ]);
+            $pdo->commit();
+            json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
+        }
+
+        $resetToken = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $resetToken);
+        $pdo->prepare(
+            'UPDATE password_reset_otps
+             SET consumed_at = UTC_TIMESTAMP(),
+                 verified_token_hash = :verified_token_hash,
+                 verified_until = UTC_TIMESTAMP() + INTERVAL 5 MINUTE
+             WHERE id = :id'
+        )->execute([
+            'verified_token_hash' => $tokenHash,
+            'id' => $reset['id'],
+        ]);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('TanimTrack password reset code verification failed (' . get_class($error) . ').');
+        json_response(['success' => false, 'message' => 'Unable to verify the reset code right now. Please try again.'], 500);
     }
 
     json_response([
         'success' => true,
-        'message' => 'If the number is registered, a reset code SMS request was accepted.',
-        'expires_in_seconds' => 900,
+        'message' => 'The code is verified. Set your new password to complete the reset.',
+        'reset_token' => $resetToken,
+        'expires_in_seconds' => 300,
     ]);
 }
 
 if ($action !== 'reset') {
     json_response(['success' => false, 'message' => 'Choose a valid password reset action.'], 422);
 }
-if (!unisms_sms_configured()) {
-    json_response(['success' => false, 'message' => 'SMS delivery is not configured. Add your UniSMS API key and sender ID to the private environment file.'], 503);
-}
 
-$code = is_string($data['otp'] ?? null) ? trim($data['otp']) : '';
+$resetToken = is_string($data['reset_token'] ?? null) ? trim($data['reset_token']) : '';
 $password = is_string($data['password'] ?? null) ? $data['password'] : '';
 $errors = [];
-if (preg_match('/^\d{6}$/', $code) !== 1) {
-    $errors['otp'] = 'Enter the six-digit reset code.';
+if (preg_match('/^[a-f0-9]{64}$/iD', $resetToken) !== 1) {
+    $errors['reset_token'] = 'Verify a valid reset code before choosing a new password.';
 }
 if (strlen($password) < 8 || strlen($password) > 72
     || preg_match('/[A-Z]/', $password) !== 1
@@ -109,44 +238,28 @@ if ($errors !== []) {
     json_response(['success' => false, 'message' => 'Please correct the reset information.', 'errors' => $errors], 422);
 }
 
+$pdo = pdo_connection();
 $pdo->beginTransaction();
 try {
     $lookup = $pdo->prepare(
-        'SELECT requests.id, requests.user_id, requests.otp_hash, requests.expires_at, requests.attempts
+        'SELECT requests.id, requests.user_id
          FROM password_reset_otps AS requests
          INNER JOIN users ON users.id = requests.user_id
          WHERE users.mobile_number = :mobile_number
-           AND requests.consumed_at IS NULL
-           AND requests.attempts < 5
+           AND requests.verified_token_hash = :token_hash
+           AND requests.verified_until > UTC_TIMESTAMP()
          ORDER BY requests.id DESC
          LIMIT 1
          FOR UPDATE'
     );
-    $lookup->execute(['mobile_number' => $mobile]);
+    $lookup->execute([
+        'mobile_number' => $mobile,
+        'token_hash' => hash('sha256', $resetToken),
+    ]);
     $reset = $lookup->fetch();
     if ($reset === false) {
         $pdo->commit();
-        json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
-    }
-
-    $expiresAt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', (string) $reset['expires_at'], new DateTimeZone('UTC'));
-    if ($expiresAt === false || $expiresAt <= new DateTimeImmutable('now', new DateTimeZone('UTC'))) {
-        $pdo->prepare('UPDATE password_reset_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
-            ->execute(['id' => $reset['id']]);
-        $pdo->commit();
-        json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
-    }
-
-    if (!password_verify($code, (string) $reset['otp_hash'])) {
-        $attempts = (int) $reset['attempts'] + 1;
-        $update = $pdo->prepare(
-            'UPDATE password_reset_otps
-             SET attempts = :attempts, consumed_at = IF(:attempts_for_lock >= 5, UTC_TIMESTAMP(), consumed_at)
-             WHERE id = :id'
-        );
-        $update->execute(['attempts' => $attempts, 'attempts_for_lock' => $attempts, 'id' => $reset['id']]);
-        $pdo->commit();
-        json_response(['success' => false, 'message' => 'The code is invalid or has expired.'], 422);
+        json_response(['success' => false, 'message' => 'Reset authorization is invalid or has expired. Verify a new reset code.'], 422);
     }
 
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -155,14 +268,19 @@ try {
     }
     $pdo->prepare('UPDATE users SET password_hash = :password_hash WHERE id = :user_id')
         ->execute(['password_hash' => $passwordHash, 'user_id' => $reset['user_id']]);
-    $pdo->prepare('UPDATE password_reset_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
-        ->execute(['id' => $reset['id']]);
+    $pdo->prepare(
+        'UPDATE password_reset_otps
+         SET consumed_at = IF(consumed_at IS NULL, UTC_TIMESTAMP(), consumed_at),
+             verified_token_hash = NULL,
+             verified_until = NULL
+         WHERE user_id = :user_id'
+    )->execute(['user_id' => $reset['user_id']]);
     $pdo->commit();
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('TanimTrack password reset failed: ' . $error->getMessage());
+    error_log('TanimTrack password reset failed (' . get_class($error) . ').');
     json_response(['success' => false, 'message' => 'Unable to reset the password right now.'], 500);
 }
 

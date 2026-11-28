@@ -4263,9 +4263,9 @@
                 class="home-weather-temp" id="home-weather-banner-temperature">--°C<small>Loading weather…<br>Sta. Maria, Bulacan</small></span></div>
           </article>
           <article class="home-slide scanner">
-            <div class="home-slide-content"><span class="home-slide-kicker">Farm Scanner</span>
-              <h2>Check Your Crops &amp; Livestock</h2>
-              <p>AI-powered diagnostics to help identify possible crop and livestock health problems.</p><button
+            <div class="home-slide-content"><span class="home-slide-kicker">Plant Scanner</span>
+              <h2>Check Plant Health</h2>
+              <p>AI-powered plant analysis to help identify possible visible stress, disease, or pest concerns.</p><button
                 class="home-slide-action" type="button" data-home-action="scan">Explore More →</button>
             </div>
             <div class="home-scanner-visual" aria-hidden="true">
@@ -4278,7 +4278,7 @@
             class="home-carousel-dot active" type="button" role="tab" aria-label="Show plant guide" aria-selected="true"
             data-carousel-slide="0"></button><button class="home-carousel-dot" type="button" role="tab"
             aria-label="Show weather update" aria-selected="false" data-carousel-slide="1"></button><button
-            class="home-carousel-dot" type="button" role="tab" aria-label="Show crop scanner" aria-selected="false"
+            class="home-carousel-dot" type="button" role="tab" aria-label="Show plant scanner" aria-selected="false"
             data-carousel-slide="2"></button></div>
       </section>
       <section class="stats" aria-label="Farm metrics">
@@ -4358,10 +4358,9 @@
       <section class="new-screen" id="scan-screen">
         <div class="dark-head"><span class="scan-symbol">⌾</span>
           <div class="scan-title">
-            <h1>Crop &amp; Livestock<br>Health Scanner</h1>
-            <p>Experimental plant classification for supported crops</p>
+            <h1>TanımTrack AI-Powered Plant Analysis</h1>
+            <p>AI-powered plant scanning and plant health analysis</p>
           </div>
-          <div class="segment"><button class="active" type="button">♧ &nbsp; Crops</button><button type="button" disabled title="The current model classifies plant images only">♧ &nbsp; Livestock</button></div>
         </div>
         <div class="upload" id="scan-upload">
           <div class="camera-panel" id="camera-panel">
@@ -4395,7 +4394,7 @@
             <div class="result-head"><span class="result-icon">⌾</span>
               <h2 id="scan-result-title">No scan submitted <small id="scan-result-confidence">No confidence score</small></h2>
             </div>
-            <p id="scan-result-copy">Upload a crop image and submit it to see an experimental PlantVillage model result. This tool is not a diagnosis.</p>
+            <p id="scan-result-copy">Upload a plant photo and submit it for AI analysis. Results are not a diagnosis.</p>
           </article>
           <div class="screen-title"><span>SCANS THIS SESSION</span></div>
           <div id="scan-history-list"><p>No completed scans are available yet.</p></div>
@@ -5520,6 +5519,7 @@
             registeredPlants = [result.plant, ...registeredPlants.filter((plant) => plant.id !== result.plant.id)];
             renderRegisteredPlants();
             renderActivityPlantOptions(result.plant.id);
+            window.dispatchEvent(new CustomEvent('tanodbukid:plants-changed'));
             setRegisteredPlantsFeedback('Plant registered. Select it to open its monitoring details.', 'success');
             backdrop.remove();
           } catch (requestError) {
@@ -6032,7 +6032,7 @@
         scanUpload.insertBefore(image, scanUpload.firstChild);
         const existingAnalyze = document.getElementById('analyze-photo');
         if (existingAnalyze) existingAnalyze.remove();
-        setScanFeedback('Image ready. Submit it to request a model prediction.');
+        setScanFeedback('Image ready. Submit it to request an AI plant analysis.');
         const analyzeButton = document.createElement('button');
         analyzeButton.type = 'button';
         analyzeButton.className = 'analyze';
@@ -6043,7 +6043,7 @@
           analyzeButton.disabled = true;
           analyzeButton.textContent = 'Analyzing...';
           analyzeButton.classList.add('loading');
-          setScanFeedback('Submitting image to the experimental classifier. The first prediction may take longer while the model loads.');
+          setScanFeedback('Submitting image for AI plant analysis.');
           const formData = new FormData();
           formData.append('scan_image', selectedScanFile, selectedScanFile.name || 'crop-image.jpg');
           try {
@@ -6072,7 +6072,7 @@
               : 'No reliable result';
             scanResultConfidence.textContent = `${(confidence * 100).toFixed(1)}% model confidence`;
             scanResultCopy.textContent = prediction.accepted
-              ? `${result.disclaimer || 'Experimental PlantVillage classifier; not a diagnosis.'} Confirm uncertain results with a local agricultural expert.`
+              ? `${result.disclaimer || 'AI plant analysis; not a diagnosis.'} Confirm uncertain results with a local agricultural expert.`
               : `The top model class was ${prediction.label}, below the classifier confidence threshold. Try a clear, close-up crop image. This is not a diagnosis.`;
             detectionLabel.textContent = prediction.accepted
               ? `${prediction.crop}: ${prediction.condition}`
@@ -6154,7 +6154,6 @@
         modal('Camera switch unavailable', '<p>This device could not switch cameras. You can continue using the current camera or upload a photo instead.</p>');
       };
 
-      document.querySelectorAll('.segment button').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('.segment button').forEach((tab) => tab.classList.toggle('active', tab === button)); const upload = document.querySelector('.upload p'); if (upload) upload.textContent = button.textContent.includes('Livestock') ? 'Take or upload a clear livestock photo for AI analysis' : 'Take or upload a clear photo for AI analysis'; }));
       document.getElementById('choose-photo').addEventListener('click', () => document.getElementById('photo-input').click());
       document.getElementById('camera-photo').addEventListener('click', () => startCamera('environment'));
       document.getElementById('camera-switch').addEventListener('click', switchCamera);
@@ -6263,21 +6262,27 @@
       window.addEventListener('hashchange', showRoute); showRoute();
     })();
   </script>
-  <script type="module">
-    import { listScanRecords } from '../js/scan-history.js'
-
+  <script>
     const plantsMonitoredCount = document.getElementById('plants-monitored-count')
     const updatePlantsMonitoredCount = async () => {
       try {
-        const records = await listScanRecords()
-        plantsMonitoredCount.textContent = String(records.length)
+        const response = await fetch('/api/plants.php', {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        })
+        const result = await response.json()
+        if (!response.ok || result?.success !== true || !Array.isArray(result.plants)) {
+          throw new Error(result?.message || 'Unable to load registered plants.')
+        }
+        plantsMonitoredCount.textContent = String(result.plants.length)
       } catch (error) {
-        console.error('Unable to load saved scan count:', error)
+        console.error('Unable to load registered plant count:', error)
       }
     }
 
     updatePlantsMonitoredCount()
-    window.addEventListener('tanodbukid:scan-history-changed', updatePlantsMonitoredCount)
+    window.addEventListener('tanodbukid:plants-changed', updatePlantsMonitoredCount)
   </script>
   <script type="module" src="../js/chat-widget.js"></script>
   <script type="module" src="../js/dashboard-profile.js"></script>

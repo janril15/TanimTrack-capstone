@@ -38,8 +38,15 @@ services:
       TANODBUKID_AI_URL: http://ai:8080/predict
       TANODBUKID_AI_CHAT_URL: http://ai:8080/chat
       TANODBUKID_AI_FERTILIZER_URL: http://ai:8080/fertilizer-recommendation
-      TANODBUKID_UNISMS_API_KEY: ${TANODBUKID_UNISMS_API_KEY:-}
-      TANODBUKID_UNISMS_SENDER_ID: ${TANODBUKID_UNISMS_SENDER_ID:-}
+      TEXTBEE_BASE_URL: ${TEXTBEE_BASE_URL:-https://api.textbee.dev/api/v1}
+      TEXTBEE_API_KEY: ${TEXTBEE_API_KEY:-}
+      TEXTBEE_ENABLED: ${TEXTBEE_ENABLED:-true}
+      TEXTBEE_OTP_EXPIRY_MINUTES: ${TEXTBEE_OTP_EXPIRY_MINUTES:-5}
+      TEXTBEE_OTP_LENGTH: ${TEXTBEE_OTP_LENGTH:-6}
+      TEXTBEE_OTP_RESEND_COOLDOWN: ${TEXTBEE_OTP_RESEND_COOLDOWN:-60}
+      TEXTBEE_OTP_MAX_ATTEMPTS: ${TEXTBEE_OTP_MAX_ATTEMPTS:-5}
+      TEXTBEE_DEVICE_ID: ${TEXTBEE_DEVICE_ID:-}
+      TEXTBEE_SIM_SLOT_INDEX: ${TEXTBEE_SIM_SLOT_INDEX:-0}
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
@@ -90,6 +97,10 @@ services:
       TANODBUKID_DB_NAME: tanodbukid_db
       TANODBUKID_DB_USER: tanodbukid
       TANODBUKID_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your private .env file}
+      TEXTBEE_BASE_URL: ${TEXTBEE_BASE_URL:-https://api.textbee.dev/api/v1}
+      TEXTBEE_API_KEY: ${TEXTBEE_API_KEY:-}
+      TEXTBEE_ENABLED: ${TEXTBEE_ENABLED:-true}
+      TEXTBEE_DEVICE_ID: ${TEXTBEE_DEVICE_ID:-}
     depends_on:
       database:
         condition: service_healthy

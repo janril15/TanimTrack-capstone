@@ -17,7 +17,7 @@
   <main class="dashboard-page app-shell">
     <section class="monitor-shell" aria-label="Plant and crop scanner">
       <header class="monitor-header">
-        <div class="monitor-brand"><span class="brand-mark"><img src="scannerlogo.jpg" alt="" aria-hidden="true"></span><span><strong>Plant / Crop Scan</strong><small>Camera preview · Gemini-powered plant analysis</small></span></div><button class="history-button" type="button"
+        <div class="monitor-brand"><span class="brand-mark"><img src="scannerlogo.jpg" alt="" aria-hidden="true"></span><span><strong>TanımTrack AI-Powered Plant Analysis</strong><small>AI-powered plant scanning and plant health analysis</small></span></div><button class="history-button" type="button"
           id="scan-history-button" aria-haspopup="dialog" aria-controls="scan-history-dialog">History</button>
         <button class="history-button" id="scanner-return-to-watering" type="button" hidden>Watering Schedule</button>
       </header>
@@ -126,7 +126,7 @@
         <section class="analysis-unavailable" id="analysis-unavailable" aria-live="polite" hidden>
           <div class="analysis-unavailable-image"><img id="analysis-unavailable-photo" alt="Submitted crop scan"
               hidden><span id="analysis-unavailable-placeholder" aria-hidden="true">🌱</span></div>
-          <div class="analysis-result-copy"><span class="analysis-unavailable-label">GEMINI AI RESULT</span>
+          <div class="analysis-result-copy"><span class="analysis-unavailable-label">TANIMTRACK AI RESULT</span>
             <h2 id="analysis-unavailable-title">Result unavailable</h2>
             <div class="scan-result-health" id="scan-result-health" hidden>
               <span class="scan-result-health-icon" id="result-status-icon" aria-hidden="true">✓</span>
@@ -271,6 +271,7 @@
       let liveAnalysisTimer = null
       let analysisRequestPromise = null
       let analysisRequestController = null
+      let manualScanController = null
       let lastFrameSignature = null
       let latestAnalysisAt = null
       let capturedPhotoBlob = null
@@ -451,7 +452,7 @@
             ? userId
             : null
         } catch {
-          console.warn('[scanner history] Authenticated user ID is unavailable; saving without an account association.')
+          console.warn('[scanner history] Authenticated user ID is unavailable.')
           return null
         }
       })()
@@ -464,13 +465,14 @@
         const image = selectedScanPhoto
         const analysisReceived = result?.success === true
         const plantName = typeof result?.plant_name === 'string' ? result.plant_name : null
-        const serverPersistenceWarning = selectedPlantId && analysisReceived && result.scan_saved !== true
-          ? (typeof result.scan_save_error === 'string' ? result.scan_save_error : 'The analysis completed, but this scan could not be saved to the selected plant.')
+        const serverPersistenceWarning = analysisReceived && result.scan_saved !== true
+          ? (typeof result.scan_save_error === 'string' ? result.scan_save_error : 'The analysis completed, but this scan could not be saved to account history.')
           : ''
         setScanHistoryStatus('Saving scan to history...')
         scanSavePromise = (async () => {
           try {
             const userId = await authenticatedUserIdPromise
+            if (!userId) throw new Error('Your session could not be verified. Sign in again before saving scan history.')
             await saveScanRecord({
               id: scanId,
               userId,
@@ -503,7 +505,10 @@
             }, image)
             if (scanId === selectedScanId) {
               selectedScanSaved = true
-              setScanHistoryStatus(serverPersistenceWarning || 'Scan result saved to history.')
+              const historyMessage = serverPersistenceWarning || (analysisReceived
+                ? 'Scan result saved to history.'
+                : 'Scan attempt saved on this device; analysis result is unavailable.')
+              setScanHistoryStatus(historyMessage)
             }
           } catch (storageError) {
             console.error('[scanner history] Unable to save scan', storageError)
@@ -590,16 +595,24 @@
           }, 180)
         }
 
-        async function loadImage(scanId) {
-          if (imageUrls.has(scanId)) return imageUrls.get(scanId)
-          const blob = await getScanImage(scanId)
+        async function loadImage(record) {
+          if (imageUrls.has(record.id)) return imageUrls.get(record.id)
+          let blob = await getScanImage(record.id)
+          if (!blob && typeof record.imageUrl === 'string' && record.imageUrl) {
+            const response = await fetch(record.imageUrl, {
+              credentials: 'same-origin',
+              headers: { Accept: 'image/*' },
+              cache: 'no-store'
+            })
+            if (response.ok) blob = await response.blob()
+          }
           if (!blob) return ''
           const url = URL.createObjectURL(blob)
           if (closed) {
             URL.revokeObjectURL(url)
             return ''
           }
-          imageUrls.set(scanId, url)
+          imageUrls.set(record.id, url)
           return url
         }
 
@@ -620,7 +633,7 @@
             const record = records.find((item) => item.id === host.dataset.scanImage)
             if (!record) continue
             try {
-              const url = await loadImage(record.id)
+              const url = await loadImage(record)
               if (url && !closed && version === renderVersion && host.isConnected) host.innerHTML = `<img src="${url}" alt="Saved scan of ${escapeScanHistoryHtml(record.cropName || record.plantName || 'unidentified crop')}">`
             } catch (imageError) {
               console.warn('[scanner history] Unable to load saved thumbnail', imageError)
@@ -654,7 +667,7 @@
               if (button.dataset.scanRecord === record.id) button.focus()
             })
           })
-          void loadImage(record.id).then((url) => {
+          void loadImage(record).then((url) => {
             const target = detailView.querySelector('[data-detail-image]')
             if (url && target?.isConnected) target.outerHTML = `<img class="scan-history-detail-image" src="${url}" alt="Saved scan of ${escapeScanHistoryHtml(crop)}">`
           }).catch((imageError) => console.warn('[scanner history] Unable to load saved scan image', imageError))
@@ -682,14 +695,140 @@
             void renderImages(version)
           }
           footerCount.textContent = `${records.length} ${records.length === 1 ? 'scan' : 'scans'} recorded · ${filtered.length} shown`
-          loadMoreButton.hidden = visibleRecords.length >= filtered.length
+          if (serverHistoryError) footerCount.textContent += ` · ${serverHistoryError}`
+          loadMoreButton.hidden = visibleRecords.length >= filtered.length && !serverHistoryHasMore
+        }
+
+        function serverScanRecord(scan, userId) {
+          const analysis = scan.analysis_result && typeof scan.analysis_result === 'object'
+            ? scan.analysis_result : {}
+          const health = analysis.plant_health || scan.health_status
+          const plantName = scan.plant_display_name || ''
+          return {
+            id: `server-${scan.id}`,
+            serverScanId: scan.id,
+            userId,
+            plantId: scan.plant_id,
+            scannedAt: scan.scanned_at,
+            cropName: scan.plant_name || null,
+            plantName: plantName || null,
+            fieldName: plantName ? `Plant: ${plantName}` : null,
+            imageUrl: scan.image_url,
+            analysisStatus: 'complete',
+            analysisResult: {
+              summary: scan.plant_name ? `${scan.plant_name}: ${health}` : health,
+              healthStatus: scan.health_status,
+              plantHealth: health,
+              leafCondition: analysis.leaf_condition,
+              growthStage: analysis.growth_stage,
+              diseaseRisk: analysis.disease_risk,
+              discoloration: analysis.discoloration,
+              detectedIssue: scan.detected_issue,
+              visibleSymptoms: analysis.visible_symptoms,
+              possibleCauses: analysis.possible_causes,
+              severity: scan.severity,
+              confidence: scan.confidence,
+              analysis: analysis.analysis,
+              recommendations: analysis.recommendations,
+              preventionTips: analysis.prevention_tips
+            }
+          }
+        }
+
+        function mergeServerRecords(existingRecords, serverRecords) {
+          const serverIds = new Set(serverRecords.map((record) => record.serverScanId))
+          const deviceOnlyRecords = existingRecords.filter((record) => !record.serverScanId || !serverIds.has(record.serverScanId))
+          return [...serverRecords, ...deviceOnlyRecords]
+            .sort((left, right) => new Date(right.scannedAt) - new Date(left.scannedAt))
+        }
+
+        async function fetchServerRecords(userId, cursor = null) {
+          const params = new URLSearchParams({ history: 'all' })
+          if (cursor) {
+            params.set('before_created_at', cursor.created_at)
+            params.set('before_id', cursor.id)
+          }
+          const response = await fetch(`/api/plant-monitoring.php?${params}`, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+          })
+          const result = await response.json()
+          if (response.status === 401) throw new Error('Your session has expired. Sign in again to view scan history.')
+          if (!response.ok || result?.success !== true || !Array.isArray(result.scans)) {
+            throw new Error(result?.message || 'Unable to load saved scan history.')
+          }
+          return {
+            records: result.scans.map((scan) => serverScanRecord(scan, userId)),
+            hasMore: result.has_more === true,
+            cursor: result.next_cursor || null
+          }
+        }
+
+        let serverHistoryCursor = null
+        let serverHistoryHasMore = false
+        let loadingMoreHistory = false
+        let serverHistoryError = ''
+
+        async function loadMoreHistory() {
+          const filtered = records.filter(matchesFilters)
+          if (visibleLimit < filtered.length) {
+            visibleLimit += 8
+            renderList()
+            return
+          }
+          if (!serverHistoryHasMore || loadingMoreHistory) return
+          loadingMoreHistory = true
+          loadMoreButton.disabled = true
+          try {
+            const userId = await authenticatedUserIdPromise
+            if (!userId) throw new Error('Your session could not be verified. Sign in again to view scan history.')
+            const page = await fetchServerRecords(userId, serverHistoryCursor)
+            const nextRecords = selectedPlantId
+              ? page.records.filter((record) => record.plantId === selectedPlantId)
+              : page.records
+            records = mergeServerRecords(records, nextRecords)
+            serverHistoryCursor = page.cursor
+            serverHistoryHasMore = page.hasMore
+            serverHistoryError = ''
+            visibleLimit += 8
+            renderList()
+          } catch (historyError) {
+            console.error('[scanner history] Unable to load more saved scans', historyError)
+            serverHistoryError = `Server history unavailable: ${historyError.message || 'Please try again.'}`
+          } finally {
+            loadingMoreHistory = false
+            loadMoreButton.disabled = false
+            renderList()
+          }
         }
 
         async function refreshRecords() {
           list.setAttribute('aria-busy', 'true')
           if (!records.length) list.innerHTML = '<div class="scan-history-state"><span>Loading saved scans...</span></div>'
           try {
-            records = await listScanRecords(await authenticatedUserIdPromise, selectedPlantId)
+            const userId = await authenticatedUserIdPromise
+            const deviceRecords = await listScanRecords(userId, selectedPlantId)
+            records = deviceRecords
+            serverHistoryCursor = null
+            serverHistoryHasMore = false
+            serverHistoryError = ''
+            try {
+              const page = await fetchServerRecords(userId)
+              const serverRecords = selectedPlantId
+                ? page.records.filter((record) => record.plantId === selectedPlantId)
+                : page.records
+              records = mergeServerRecords(deviceRecords, serverRecords)
+              serverHistoryCursor = page.cursor
+              serverHistoryHasMore = page.hasMore
+            } catch (serverError) {
+              console.error('[scanner history] Unable to load server history', serverError)
+              serverHistoryError = `Server history unavailable: ${serverError.message || 'Please try again.'}`
+              if (!closed) {
+                renderList()
+                return
+              }
+            }
             if (!closed) renderList()
           } catch (storageError) {
             console.error('[scanner history] Unable to read saved scans', storageError)
@@ -734,7 +873,7 @@
           backdrop.querySelectorAll('[data-scan-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)))
           renderList()
         }))
-        loadMoreButton.addEventListener('click', () => { visibleLimit += 8; renderList() })
+        loadMoreButton.addEventListener('click', loadMoreHistory)
         backdrop.querySelector('.scan-history-close').addEventListener('click', close)
         backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close() })
         document.addEventListener('keydown', onKeyDown)
@@ -891,6 +1030,7 @@
         if (scanId !== selectedScanId) return
         const formData = new FormData()
         formData.append('scan_image', image, image.name || 'crop-image.jpg')
+        formData.append('persist_scan', '1')
         if (selectedPlantId) formData.append('plant_id', selectedPlantId)
         analysisUnavailable.hidden = false
         analysisUnavailable.setAttribute('aria-busy', 'true')
@@ -903,8 +1043,12 @@
         if (capturedPhotoUrl) analysisUnavailablePhoto.src = capturedPhotoUrl
         setScanHistoryStatus('Submitting image for analysis...')
         const controller = new AbortController()
-        analysisRequestController = controller
-        const requestTimeout = window.setTimeout(() => controller.abort(), 115000)
+        manualScanController = controller
+        let timedOut = false
+        const requestTimeout = window.setTimeout(() => {
+          timedOut = true
+          controller.abort()
+        }, 115000)
         tag.textContent = 'Analyzing Plant'
         tag.className = monitoring ? 'monitoring-tag' : 'paused-tag'
         liveAnalysisError.hidden = true
@@ -933,15 +1077,16 @@
             }
             renderLiveAnalysis(result)
             unavailableReason = result.needs_verification ? 'Gemini marked this result as requiring manual verification.' : ''
-            if (selectedPlantId && result.scan_saved !== true) {
+            if (result.scan_saved !== true) {
               unavailableReason = typeof result.scan_save_error === 'string'
                 ? result.scan_save_error
-                : 'The analysis completed, but this scan could not be saved to the selected plant.'
+                : 'The analysis completed, but this scan could not be saved to account history.'
             }
           } catch (scanError) {
             if (scanId !== selectedScanId) return
             unavailableReason = scanError instanceof Error ? scanError.message : 'The scanner is unavailable. Please try again.'
-            if (controller.signal.aborted && !pageLeaving) unavailableReason = 'The analysis request was cancelled.'
+            if (timedOut) unavailableReason = 'The AI analysis timed out. Please try again.'
+            else if (controller.signal.aborted && !pageLeaving) unavailableReason = 'The analysis request was cancelled.'
             currentAnalysis = null
             result = null
             analysisError = unavailableReason
@@ -997,9 +1142,9 @@
           }
         })().finally(() => {
           window.clearTimeout(requestTimeout)
-          if (analysisRequestController === controller) {
-            analysisRequestController = null
-            analysisRequestPromise = null
+          if (manualScanController === controller) {
+            manualScanController = null
+            if (analysisRequestPromise === scanRequestPromise) analysisRequestPromise = null
           }
           scanRequestPromise = null
           if (!scanAnalysisView.hidden && selectedScanPhoto && !analysisAttempted) {
@@ -1554,6 +1699,7 @@
         pageLeaving = true
         stopLiveAnalysisTimer()
         analysisRequestController?.abort()
+        manualScanController?.abort()
         stopCameraStream(stream)
         if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl)
       }, { once: true })

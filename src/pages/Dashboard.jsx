@@ -264,7 +264,7 @@ export default function Dashboard() {
     <main className="dashboard-page">
       <section className={`monitor-shell ${activeTab === 'analysis' ? 'showing-analysis' : ''}`} aria-label="Plant and crop scanner">
         <header className="monitor-header">
-          <div className="monitor-brand"><span className="brand-mark">+</span><span><strong>Plant / Crop Scan</strong><small>Live analysis and monitoring powered by AI</small></span></div>
+          <div className="monitor-brand"><span className="brand-mark">+</span><span><strong>TanımTrack AI-Powered Plant Analysis</strong><small>AI-powered plant scanning and plant health analysis</small></span></div>
           <button className="history-button" type="button">History</button>
         </header>
 

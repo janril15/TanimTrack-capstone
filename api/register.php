@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/common.php';
+require __DIR__ . '/sms-service.php';
 
 require_method('POST');
 $data = read_json_request();
@@ -42,10 +42,11 @@ if ($errors !== []) {
     json_response(['success' => false, 'message' => 'Please correct the highlighted information.', 'errors' => $errors], 422);
 }
 
-if (!unisms_sms_configured()) {
+$otpSettings = sms_otp_settings();
+if (!otp_sms_configured()) {
     json_response([
         'success' => false,
-        'message' => 'SMS verification is not configured. Add your UniSMS API key and sender ID to the private environment file.',
+        'message' => 'SMS verification is not configured. Configure TextBee in the private environment file.',
     ], 503);
 }
 
@@ -75,18 +76,23 @@ if ((int) ($rate['recent_count'] ?? 0) >= 5) {
     json_response(['success' => false, 'message' => 'Too many verification requests. Try again later.'], 429);
 }
 if (is_string($rate['latest_created'] ?? null)
-    && strtotime($rate['latest_created'] . ' UTC') > time() - 60
+    && strtotime($rate['latest_created'] . ' UTC') > time() - $otpSettings['resend_cooldown_seconds']
 ) {
-    json_response(['success' => false, 'message' => 'Wait one minute before requesting another verification code.'], 429);
+    json_response([
+        'success' => false,
+        'message' => 'Wait before requesting another verification code.',
+        'resend_after_seconds' => $otpSettings['resend_cooldown_seconds'],
+    ], 429);
 }
 
 try {
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-    $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $code = generate_sms_otp($otpSettings['length']);
     $codeHash = password_hash($code, PASSWORD_DEFAULT);
     if ($passwordHash === false || $codeHash === false) {
         throw new RuntimeException('Registration data hashing failed.');
     }
+    $expiresAt = otp_expiry_utc($otpSettings['expiry_minutes']);
 
     $pdo->beginTransaction();
     $pdo->prepare(
@@ -100,9 +106,9 @@ try {
     )->execute();
     $insert = $pdo->prepare(
         'INSERT INTO registration_otps
-            (full_name, mobile_number, email, password_hash, otp_hash, expires_at)
+            (full_name, mobile_number, email, password_hash, otp_hash, expires_at, sms_status)
          VALUES
-            (:full_name, :mobile_number, :email, :password_hash, :otp_hash, UTC_TIMESTAMP() + INTERVAL 10 MINUTE)'
+            (:full_name, :mobile_number, :email, :password_hash, :otp_hash, :expires_at, :sms_status)'
     );
     $insert->execute([
         'full_name' => $fullName,
@@ -110,6 +116,8 @@ try {
         'email' => $email,
         'password_hash' => $passwordHash,
         'otp_hash' => $codeHash,
+        'expires_at' => $expiresAt,
+        'sms_status' => 'pending',
     ]);
     $otpId = (int) $pdo->lastInsertId();
     $pdo->commit();
@@ -122,11 +130,23 @@ try {
 }
 
 try {
-    send_unisms_otp($mobile, $code, 'registration', 10);
+    $smsResult = send_otp_sms($mobile, $code, 'registration', $otpSettings['expiry_minutes']);
+    record_otp_sms_result($pdo, 'registration_otps', $otpId, $smsResult);
 } catch (Throwable $error) {
-    $pdo->prepare('UPDATE registration_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
-        ->execute(['id' => $otpId]);
-    error_log('TanimTrack registration SMS delivery failed: ' . $error->getMessage());
+    $failure = sms_failure_result($error);
+    try {
+        $pdo->beginTransaction();
+        $pdo->prepare('UPDATE registration_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
+            ->execute(['id' => $otpId]);
+        record_otp_sms_result($pdo, 'registration_otps', $otpId, $failure);
+        $pdo->commit();
+    } catch (Throwable $recordError) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('TanimTrack registration SMS result could not be recorded (' . $failure['error_code'] . ').');
+    }
+    error_log('TanimTrack registration SMS request failed (' . $failure['error_code'] . ').');
     json_response([
         'success' => false,
         'message' => $error instanceof RuntimeException
@@ -137,7 +157,13 @@ try {
 
 json_response([
     'success' => true,
-    'message' => 'A verification code SMS request was accepted.',
+    'message' => ($smsResult['error_code'] ?? null) === 'sms_permission_missing'
+        ? 'TextBee accepted the request with an SMS permission warning. Delivery is not confirmed; check the gateway phone.'
+        : (($smsResult['status'] ?? null) === 'dispatched'
+            ? 'TextBee dispatched the verification SMS to the gateway. Carrier delivery is not confirmed.'
+            : 'TextBee accepted the verification request. Delivery is not confirmed.'),
+    'sms_status' => $smsResult['status'],
     'mobile_number' => $mobile,
-    'expires_in_seconds' => 600,
+    'expires_in_seconds' => $otpSettings['expiry_minutes'] * 60,
+    'resend_after_seconds' => $otpSettings['resend_cooldown_seconds'],
 ]);

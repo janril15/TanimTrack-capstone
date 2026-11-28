@@ -66,7 +66,8 @@ function plant_monitoring_scan_response(array $row): array
 
     return [
         'id' => (string) $row['id'],
-        'plant_id' => (string) $row['plant_id'],
+        'plant_id' => $row['plant_id'] !== null ? (string) $row['plant_id'] : null,
+        'plant_display_name' => isset($row['registered_plant_name']) ? (string) $row['registered_plant_name'] : null,
         'scanned_at' => (string) $row['created_at'],
         'image_url' => !empty($row['image_path'])
             ? '/api/plant-monitoring.php?image=' . rawurlencode((string) $row['id'])
@@ -99,6 +100,59 @@ function plant_monitoring_scans(PDO $pdo, string $plantId, int $userId, ?string 
     $statement = $pdo->prepare($query);
     $statement->execute($parameters);
     return array_map('plant_monitoring_scan_response', $statement->fetchAll());
+}
+
+if ($requestMethod === 'GET' && ($_GET['history'] ?? '') === 'all') {
+    $beforeCreatedAt = $_GET['before_created_at'] ?? null;
+    $beforeId = $_GET['before_id'] ?? null;
+    $beforeDateValid = $beforeCreatedAt === null;
+    if (is_string($beforeCreatedAt)) {
+        $cursorDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $beforeCreatedAt);
+        $beforeDateValid = $cursorDate !== false && $cursorDate->format('Y-m-d H:i:s') === $beforeCreatedAt;
+    }
+    if (($beforeCreatedAt === null) !== ($beforeId === null)
+        || !$beforeDateValid
+        || ($beforeId !== null && (!is_string($beforeId)
+            || preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iD', $beforeId) !== 1))) {
+        json_response(['success' => false, 'message' => 'The scan history cursor is invalid.'], 422);
+    }
+
+    try {
+        $query = 'SELECT h.id, h.plant_id, h.created_at, h.image_path, h.image_mime_type, h.plant_name,
+                         h.health_status, h.detected_issue, h.severity, h.confidence, h.analysis_result,
+                         h.leaf_count, h.plant_size_cm, h.plant_height_cm, p.name AS registered_plant_name
+                  FROM plant_analysis_history AS h
+                  LEFT JOIN plants AS p ON p.user_id = h.user_id AND p.id = h.plant_id
+                  WHERE h.user_id = :user_id';
+        $parameters = ['user_id' => $sessionUser['id']];
+        if ($beforeCreatedAt !== null && $beforeId !== null) {
+            $query .= ' AND (h.created_at < :before_created_at
+                         OR (h.created_at = :before_created_at_equal AND h.id < :before_id))';
+            $parameters['before_created_at'] = $beforeCreatedAt;
+            $parameters['before_created_at_equal'] = $beforeCreatedAt;
+            $parameters['before_id'] = $beforeId;
+        }
+        $query .= ' ORDER BY h.created_at DESC, h.id DESC LIMIT 51';
+        $statement = $pdo->prepare($query);
+        $statement->execute($parameters);
+        $rows = $statement->fetchAll();
+        $hasMore = count($rows) > 50;
+        if ($hasMore) array_pop($rows);
+        $scans = array_map('plant_monitoring_scan_response', $rows);
+        $lastRow = $rows === [] ? null : $rows[count($rows) - 1];
+    } catch (Throwable $error) {
+        error_log('TanimTrack scan history lookup failed: ' . $error->getMessage());
+        json_response(['success' => false, 'message' => 'Unable to load scan history. Please try again.'], 503);
+    }
+
+    json_response([
+        'success' => true,
+        'scans' => $scans,
+        'has_more' => $hasMore,
+        'next_cursor' => $hasMore && $lastRow !== null
+            ? ['created_at' => (string) $lastRow['created_at'], 'id' => (string) $lastRow['id']]
+            : null,
+    ]);
 }
 
 if ($requestMethod === 'GET') {

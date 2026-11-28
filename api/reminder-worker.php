@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/common.php';
+require __DIR__ . '/sms-service.php';
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -69,9 +69,23 @@ function process_care_reminders(PDO $pdo): void
 
 while (true) {
     try {
-        process_care_reminders(pdo_connection());
+        $pdo = pdo_connection();
+    } catch (Throwable $error) {
+        error_log('TanimTrack reminder worker database connection failed (' . get_class($error) . ').');
+        sleep(60);
+        continue;
+    }
+
+    try {
+        process_care_reminders($pdo);
     } catch (Throwable $error) {
         error_log('TanimTrack care reminder worker failed: ' . $error->getMessage());
+    }
+
+    try {
+        sync_textbee_otp_delivery_statuses($pdo);
+    } catch (Throwable $error) {
+        error_log('TanimTrack TextBee delivery-status worker failed (' . get_class($error) . ').');
     }
     sleep(60);
 }

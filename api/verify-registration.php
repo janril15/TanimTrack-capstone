@@ -1,17 +1,18 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/common.php';
+require __DIR__ . '/sms-service.php';
 
 require_method('POST');
 $data = read_json_request();
 $mobile = normalize_mobile_number(is_string($data['mobile_number'] ?? null) ? $data['mobile_number'] : '');
 $code = is_string($data['otp'] ?? null) ? trim($data['otp']) : '';
+$otpSettings = sms_otp_settings();
 $errors = [];
 if ($mobile === null) {
     $errors['mobile_number'] = 'Enter the mobile number used to register.';
 }
-if (preg_match('/^\d{6}$/', $code) !== 1) {
+if (!sms_otp_code_is_valid($code, $otpSettings['length'])) {
     $errors['otp'] = 'Enter the six-digit verification code.';
 }
 if ($errors !== []) {
@@ -26,12 +27,15 @@ try {
          FROM registration_otps
          WHERE mobile_number = :mobile_number
            AND consumed_at IS NULL
-           AND attempts < 5
+           AND attempts < :max_attempts
          ORDER BY id DESC
          LIMIT 1
          FOR UPDATE'
     );
-    $lookup->execute(['mobile_number' => $mobile]);
+    $lookup->execute([
+        'mobile_number' => $mobile,
+        'max_attempts' => $otpSettings['max_attempts'],
+    ]);
     $pending = $lookup->fetch();
     if ($pending === false) {
         $pdo->commit();
@@ -55,11 +59,12 @@ try {
         $pdo->prepare(
             'UPDATE registration_otps
              SET attempts = :attempts,
-                 consumed_at = IF(:attempts_for_lock >= 5, UTC_TIMESTAMP(), consumed_at)
+                 consumed_at = IF(:attempts_for_lock >= :max_attempts, UTC_TIMESTAMP(), consumed_at)
              WHERE id = :id'
         )->execute([
             'attempts' => $attempts,
             'attempts_for_lock' => $attempts,
+            'max_attempts' => $otpSettings['max_attempts'],
             'id' => $pending['id'],
         ]);
         $pdo->commit();
