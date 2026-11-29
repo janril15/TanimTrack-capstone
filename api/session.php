@@ -7,7 +7,12 @@ require_method('GET');
 start_app_session();
 $sessionUser = session_user();
 if ($sessionUser === null) {
-    json_response(['success' => true, 'authenticated' => false, 'user' => null]);
+    json_response([
+        'success' => true,
+        'authenticated' => false,
+        'profile_setup_pending' => pending_profile_user_id() !== null,
+        'user' => null,
+    ]);
 }
 
 $statement = pdo_connection()->prepare(

@@ -189,7 +189,7 @@
       const details = []
       details.push(typeof location === 'string' && location.trim() ? location.trim() : 'Location not set')
       const year = registrationYear(createdAt)
-      if (year) details.push(`Farmer since ${year}`)
+      if (year) details.push(`Member since ${year}`)
       profileDetailsText = details.join(' · ')
       profileDetails.textContent = profileDetailsText
     } catch (error) {

@@ -19,6 +19,14 @@ if ($errors !== []) {
     json_response(['success' => false, 'message' => 'Please enter a valid mobile number and verification code.', 'errors' => $errors], 422);
 }
 
+start_app_session();
+if (session_user() !== null) {
+    json_response(['success' => false, 'message' => 'Sign out before verifying a new account.'], 409);
+}
+if (pending_profile_user_id() !== null) {
+    json_response(['success' => false, 'message' => 'Finish the pending profile setup before registering another account.'], 409);
+}
+
 $pdo = pdo_connection();
 $pdo->beginTransaction();
 try {
@@ -105,19 +113,18 @@ try {
     json_response(['success' => false, 'message' => 'Unable to verify the code right now. Please try again.'], 500);
 }
 
-start_app_session();
-session_regenerate_id(true);
-$_SESSION['user_id'] = $userId;
-$_SESSION['full_name'] = (string) $pending['full_name'];
-$_SESSION['role'] = 'farmer';
+try {
+    begin_profile_setup_session($userId);
+} catch (Throwable $error) {
+    error_log('TanimTrack profile setup session could not be started: ' . $error->getMessage());
+    json_response([
+        'success' => false,
+        'message' => 'Your account was created, but setup could not be opened. Sign in to resume profile setup.',
+    ], 500);
+}
 
 json_response([
     'success' => true,
-    'message' => 'Your phone number is verified and your account has been created.',
-    'user' => [
-        'id' => $userId,
-        'full_name' => (string) $pending['full_name'],
-        'email' => (string) $pending['email'],
-        'role' => 'farmer',
-    ],
+    'message' => 'Your phone number is verified. Complete your profile setup before signing in.',
+    'profile_setup_required' => true,
 ], 201);

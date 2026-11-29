@@ -1,118 +1,302 @@
 (() => {
   'use strict'
 
-  const STORAGE_KEY = 'tanodbukid_profile_setup'
-  const TOTAL_STEPS = 4
-  const projectBaseUrl = new URL('/', window.location.origin)
-  const defaultNotifications = { climateAlerts: true, communityAlerts: true }
-  const cropOptions = ['Plants', 'Vegetable', 'Rice Crops', 'Onion', 'Mais (Corn)', 'Kangkong', 'Tomato', 'Eggplant']
-  const farmScaleOptions = ['Small Farm', 'Backyard Garden']
-  const livestockOptions = ['Cattle', 'Swine', 'Poultry', 'Goat']
-  const notificationOptions = [
-    ['climateAlerts', 'Climate Alerts', 'Typhoon, floods, etc.'],
-    ['communityAlerts', 'Community Alerts', 'Nearby farm requests']
+  const TOTAL_STEPS = 3
+  const PROFILE_URL = new URL('api/profile.php', new URL('/', window.location.origin))
+  const DASHBOARD_URL = new URL('TanimTrack Dashboard/index (1).html', new URL('/', window.location.origin))
+  const LOGIN_URL = new URL('index.html#signin', new URL('/', window.location.origin))
+  const BARANGAYS = [
+    'Bagbaguin', 'Balasing', 'Buenavista', 'Bulac', 'Camangyanan', 'Catmon',
+    'Caypombo', 'Caysio', 'Guyong', 'Lalakhan', 'Mag-asawang Sapa',
+    'Mahabang Parang', 'Manggahan', 'Parada', 'Poblacion', 'Pulong Buhangin',
+    'San Gabriel', 'San Jose Patag', 'San Vicente', 'Silangan', 'Sta. Clara',
+    'Sta. Cruz', 'Tabing Bakod', 'Tumana',
   ]
-
-  const saved = readSavedProfile()
-  const state = {
-    step: 1,
-    data: {
-      barangay: saved.barangay || '', municipality: saved.municipality || '',
-      profilePhoto: '', farmName: saved.farmName || '',
-      farmArea: saved.farmArea || '', farmType: saved.farmType || 'Plants', waterSource: saved.waterSource || '',
-      crops: Array.isArray(saved.crops) && saved.crops.length ? saved.crops : ['Plants', 'Vegetable', 'Rice Crops', 'Onion'],
-      farmScale: saved.farmScale || 'Small Farm',
-      livestock: Array.isArray(saved.livestock) && saved.livestock.length ? saved.livestock : ['Poultry'],
-      notifications: { ...defaultNotifications, ...(saved.notifications || {}) }
-    },
-    errors: {}, otherType: null
+  const MULTI_OPTIONS = {
+    currentGardeningPractices: [
+      'Watering', 'Weeding', 'Pruning', 'Fertilizing/composting',
+      'Pest and disease management', 'Other',
+    ],
+    commonPlantProblems: ['Plant diseases', 'Pest problems', 'No known problems', 'Not sure', 'Other'],
+    weatherRelatedRisks: [
+      'Heavy rain/flooding', 'Dry periods/water shortage', 'Extreme heat',
+      'Strong winds/typhoons', 'None experienced', 'Not sure', 'Other',
+    ],
   }
+  const API_MULTI_KEYS = {
+    currentGardeningPractices: 'current_gardening_practices',
+    commonPlantProblems: 'common_plant_problems',
+    weatherRelatedRisks: 'weather_related_risks',
+  }
+  const EMPTY_DATA = {
+    barangay: '',
+    municipality: 'Santa Maria',
+    province: 'Bulacan',
+    profilePhoto: null,
+    currentGardeningPractices: [],
+    commonPlantProblems: [],
+    weatherRelatedRisks: [],
+  }
+  const STEP_COPY = [
+    ['Set Up Your Profile', 'Set your location to personalize TanimTrack.'],
+    ['Gardening Profile', 'Share your current gardening practices and common challenges.'],
+    ['Review and Confirm', 'Check your responses before saving them to your profile.'],
+  ]
 
   const content = document.querySelector('#step-content')
   const title = document.querySelector('#profile-title')
   const subtitle = document.querySelector('.profile-subtitle')
   const meta = document.querySelector('#step-meta')
   const progress = document.querySelector('#progress-fill')
-  const modalRoot = document.querySelector('#other-modal-root')
-  let profilePhotoChanged = false
+  const state = { step: 1, data: { ...EMPTY_DATA }, errors: {}, saveError: '', storageKey: '', saving: false }
 
-  function readSavedProfile() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') } catch { return {} }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>'"]/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      "'": '&#39;',
+      '"': '&quot;',
+    })[character])
   }
 
-  function validProfilePicture(path) { return typeof path === 'string' && /^uploads\/profile\/[a-f0-9]{32}\.(?:jpg|png|webp)$/i.test(path) }
-  function profilePictureUrl(path) { const url = new URL(path, projectBaseUrl); url.searchParams.set('v', Date.now().toString()); return url.href }
-
-  function persist(completed) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, profileSetupCompleted: Boolean(completed), currentStep: state.step })) } catch (error) { console.warn('Unable to save profile setup state:', error) }
+  function profilePictureUrl(path) {
+    if (typeof path !== 'string' || !/^uploads\/profile\/[a-f0-9]{32}\.(?:jpg|png|webp)$/i.test(path)) return ''
+    const url = new URL(path, new URL('/', window.location.origin))
+    url.searchParams.set('v', Date.now().toString())
+    return url.href
   }
 
-  function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]) }
-  function errorFor(field) { return state.errors[field] ? `<span class="field-error">${state.errors[field]}</span>` : '' }
-  function fieldClass(field) { return state.errors[field] ? 'profile-input has-error' : 'profile-input' }
-  function setField(field, value) { state.data[field] = value; delete state.errors[field]; render() }
-  function inputField(label, field, placeholder, type = 'text', required = false) { return `<label class="profile-field"><span class="field-label">${label}${required ? ' <span class="asterisk">*</span>' : ''}</span><input class="${fieldClass(field)}" type="${type}" data-field="${field}" value="${escapeHtml(state.data[field])}" placeholder="${placeholder}">${errorFor(field)}</label>` }
-  function locationField(label, field, placeholder, icon) { return `<label class="profile-field location-field"><span class="field-label"><span class="location-icon" aria-hidden="true">${icon}</span>${label} <span class="asterisk">*</span></span><span class="profile-input-wrap"><input class="${fieldClass(field)}" type="text" data-field="${field}" value="${escapeHtml(state.data[field])}" placeholder="${placeholder}"><span class="profile-select-chevron" aria-hidden="true">⌄</span></span>${errorFor(field)}</label>` }
-  function iconInputField(label, field, placeholder, icon, type = 'text', required = false) { return `<label class="profile-field step-two-field"><span class="field-label">${label}${required ? ' <span class="asterisk">*</span>' : ''}</span><span class="profile-input-wrap"><span class="step-two-field-icon" aria-hidden="true">${icon}</span><input class="${fieldClass(field)}" type="${type}" data-field="${field}" value="${escapeHtml(state.data[field])}" placeholder="${placeholder}" ${type === 'number' ? 'min="0" step="0.1" inputmode="decimal"' : ''}></span>${errorFor(field)}</label>` }
-  function waterSourceField() { const options = ['Rainwater', 'Irrigation', 'Well', 'River or stream', 'Other']; return `<label class="profile-field step-two-field"><span class="field-label">Primary Water Source <span class="asterisk">*</span></span><span class="profile-input-wrap"><span class="step-two-field-icon" aria-hidden="true">♧</span><select class="${fieldClass('waterSource')} step-two-select" data-field="waterSource"><option value="">Select water source</option>${options.map(option => `<option value="${option}" ${state.data.waterSource === option ? 'selected' : ''}>${option}</option>`).join('')}</select><span class="profile-select-chevron" aria-hidden="true">⌄</span></span>${errorFor('waterSource')}</label>` }
+  function readDraft(storageKey) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '{}')
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
+    } catch (error) {
+      console.warn('Unable to read the profile setup draft:', error)
+      return {}
+    }
+  }
 
-  function avatar() { return state.data.profilePhoto ? `<img src="${escapeHtml(profilePictureUrl(state.data.profilePhoto))}" alt="Profile preview" class="profile-avatar-image">` : '<svg viewBox="0 0 120 120" class="profile-avatar-svg" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="rgba(53,86,62,0.12)" stroke="#2a3f2d" stroke-width="2.5"/><circle cx="60" cy="48" r="18" fill="none" stroke="#2a3f2d" stroke-width="2.6"/><path d="M38 86c4-11 18-18 22-18s18 7 22 18" fill="none" stroke="#2a3f2d" stroke-width="2.6" stroke-linecap="round"/></svg>' }
-  function button(text, action, className = 'profile-continue-button') { return `<button type="button" class="${className}" data-action="${action}">${text}</button>` }
-  function choices(field, options) { const fieldValue = state.data[field]; const selectedValues = Array.isArray(fieldValue) ? fieldValue : [fieldValue]; const extraOptions = Array.isArray(fieldValue) ? fieldValue.filter(item => !options.includes(item)) : fieldValue && !options.includes(fieldValue) ? [fieldValue] : []; const action = ['farmType', 'farmScale'].includes(field) ? 'data-select' : 'data-toggle'; return options.concat(extraOptions).map(item => `<button type="button" class="selection-pill ${selectedValues.includes(item) ? 'selected' : ''}" ${action}="${field}" data-value="${escapeHtml(item)}">${escapeHtml(item)}</button>`).join('') }
+  function persistDraft() {
+    if (!state.storageKey) return
+    try {
+      localStorage.setItem(state.storageKey, JSON.stringify({
+        ...state.data,
+        currentStep: state.step,
+      }))
+    } catch (error) {
+      console.warn('Unable to save the profile setup draft:', error)
+    }
+  }
 
-  function renderStepOne() { return `<div class="profile-photo-wrap"><button type="button" class="profile-avatar-button" data-action="choose-photo" aria-label="Upload profile photo">${avatar()}<span class="profile-camera-badge" aria-hidden="true">▣</span></button><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-upload-text">Tap to upload photo</div><div class="profile-upload-hint">JPG, PNG, WebP · Max 5MB</div></div><div class="profile-form">${locationField('Barangay', 'barangay', 'e.g. San Jose', '♦')}${locationField('Municipality', 'municipality', 'e.g. Santa Maria', '▤')}</div>${button('CONTINUE <span class="button-arrow" aria-hidden="true">→</span>', 'continue')}` }
-  function renderStepTwo() { return `<div class="profile-step-content step-two-content">${iconInputField('Farm Name (optional)', 'farmName', 'e.g. Santos Family Farm', '♧')}${iconInputField('Total Farm Area (hectares)', 'farmArea', 'e.g. 3', '⬚', 'number', true)}<div class="profile-field step-two-field"><span class="field-label">Farm Type <span class="asterisk">*</span></span><div class="selection-grid farm-type-grid">${choices('farmType', ['Plants', 'Vegetable', 'Crop Farming'])}</div>${errorFor('farmType')}</div>${waterSourceField()}<div class="step-actions">${button('BACK', 'back', 'back-button')}${button('CONTINUE <span class="button-arrow" aria-hidden="true">→</span>', 'continue')}</div></div>` }
-  function selectionGroup(label, field, options) { const gridClass = field === 'crops' ? 'crop-grid' : field === 'farmScale' ? 'farm-scale-grid' : 'livestock-grid'; return `<div class="profile-field selection-section"><span class="field-label">${label} <span class="asterisk">*</span></span><div class="selection-grid ${gridClass}">${choices(field, options)}</div><button type="button" class="add-other-button" data-other="${field}">+ Add other</button>${errorFor(field)}</div>` }
-  function renderStepThree() { return `<div class="profile-step-content step-three-content">${selectionGroup('Select all crops you grow', 'crops', cropOptions)}${selectionGroup('Select your farm type', 'farmScale', farmScaleOptions)}<div class="step-actions">${button('BACK', 'back', 'back-button')}${button('CONTINUE <span class="button-arrow" aria-hidden="true">→</span>', 'continue')}</div></div>` }
-  function renderStepFour() { return `<div class="profile-step-content"><div class="notification-section"><div class="field-label">Notification Preferences</div>${notificationOptions.map(([key, title, description]) => `<div class="notification-row"><div><strong>${title}</strong><small>${description}</small></div><button type="button" aria-label="Toggle ${title}" class="toggle ${state.data.notifications[key] ? 'enabled' : ''}" data-notification="${key}"><span></span></button></div>`).join('')}</div><div class="step-actions">${button('BACK', 'back', 'back-button')}${button('FINISH SETUP', 'finish')}</div></div>` }
+  function normalizeData(profile, saved) {
+    const serverGarden = profile.gardening_profile && typeof profile.gardening_profile === 'object'
+      ? profile.gardening_profile
+      : {}
+    const data = { ...EMPTY_DATA }
+
+    const savedBarangay = typeof saved.barangay === 'string' ? saved.barangay : profile.barangay
+    data.barangay = BARANGAYS.includes(savedBarangay) ? savedBarangay : ''
+    data.profilePhoto = profile.profile_picture || null
+
+    for (const [field, options] of Object.entries(MULTI_OPTIONS)) {
+      const apiKey = API_MULTI_KEYS[field]
+      const draftValue = saved[field]
+      const serverValue = serverGarden[apiKey]
+      const value = Array.isArray(draftValue) ? draftValue : serverValue
+      data[field] = Array.isArray(value) ? value.filter(item => options.includes(item)) : []
+    }
+
+    data.municipality = 'Santa Maria'
+    data.province = 'Bulacan'
+    return data
+  }
+
+  function fieldError(field) {
+    return state.errors[field] ? `<span class="field-error" id="error-${field}">${escapeHtml(state.errors[field])}</span>` : ''
+  }
+
+  function inputField(label, field, options = {}) {
+    const type = options.type || 'text'
+    const required = options.required ? ' <span class="asterisk">*</span>' : ''
+    const attributes = [
+      `type="${type}"`,
+      `name="${field}"`,
+      `data-field="${field}"`,
+      `value="${escapeHtml(state.data[field])}"`,
+      options.placeholder ? `placeholder="${escapeHtml(options.placeholder)}"` : '',
+      options.maxlength ? `maxlength="${options.maxlength}"` : '',
+      options.min !== undefined ? `min="${options.min}"` : '',
+      options.max !== undefined ? `max="${options.max}"` : '',
+      options.step !== undefined ? `step="${options.step}"` : '',
+      options.required && !options.readonly ? 'required' : '',
+      options.readonly ? 'readonly aria-readonly="true"' : '',
+      options.required ? 'aria-required="true"' : '',
+      state.errors[field] ? 'aria-invalid="true"' : '',
+      state.errors[field] ? `aria-describedby="error-${field}"` : '',
+    ].filter(Boolean).join(' ')
+    return `<label class="profile-field"><span class="field-label">${label}${required}</span><input class="profile-input${state.errors[field] ? ' has-error' : ''}" ${attributes}>${fieldError(field)}</label>`
+  }
+
+  function selectionGroup(label, field, helpText) {
+    const selected = state.data[field]
+    const buttons = MULTI_OPTIONS[field].map(option => (
+      `<button type="button" class="selection-pill${selected.includes(option) ? ' selected' : ''}" data-toggle="${field}" data-value="${escapeHtml(option)}" aria-pressed="${selected.includes(option)}">${escapeHtml(option)}</button>`
+    )).join('')
+    return `<section class="profile-field selection-section" role="group" aria-label="${escapeHtml(label)}"><span class="field-label">${escapeHtml(label)} <span class="optional-label">(optional; select all that apply)</span></span><p class="field-help">${escapeHtml(helpText)}</p><div class="selection-grid">${buttons}</div></section>`
+  }
+
+  function stepActions(backLabel = 'BACK', nextLabel = 'CONTINUE') {
+    return `<div class="step-actions"><button type="button" class="back-button" data-action="back">${backLabel}</button><button type="button" class="profile-continue-button" data-action="continue">${nextLabel} <span class="button-arrow" aria-hidden="true">→</span></button></div>`
+  }
+
+  function renderAvatar() {
+    const pictureUrl = profilePictureUrl(state.data.profilePhoto)
+    if (pictureUrl) {
+      return `<img src="${escapeHtml(pictureUrl)}" alt="Profile photo preview" class="profile-avatar-image">`
+    }
+    return '<svg viewBox="0 0 120 120" class="profile-avatar-svg" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="rgba(53,86,62,0.12)" stroke="#2a3f2d" stroke-width="2.5"/><circle cx="60" cy="48" r="18" fill="none" stroke="#2a3f2d" stroke-width="2.6"/><path d="M38 86c4-11 18-18 22-18s18 7 22 18" fill="none" stroke="#2a3f2d" stroke-width="2.6" stroke-linecap="round"/></svg>'
+  }
+
+  function renderStepOne() {
+    return `<div class="profile-photo-wrap"><button type="button" class="profile-avatar-button" data-action="choose-photo" aria-label="Upload optional profile photo">${renderAvatar()}<span class="profile-camera-badge" aria-hidden="true">▣</span></button><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-upload-text">Upload profile photo <span class="optional-label">(optional)</span></div><div class="profile-upload-hint">JPG, PNG, WebP · Max 5MB</div></div><div class="profile-form"><label class="profile-field"><span class="field-label">Barangay <span class="asterisk">*</span></span><select class="profile-input profile-select${state.errors.barangay ? ' has-error' : ''}" name="barangay" data-field="barangay" required aria-required="true"><option value="">Select your barangay</option>${BARANGAYS.map(barangay => `<option value="${escapeHtml(barangay)}" ${state.data.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select>${fieldError('barangay')}</label>${inputField('Municipality', 'municipality', { readonly: true, required: true })}${inputField('Province', 'province', { readonly: true, required: true })}</div>${state.errors.general ? `<p class="form-feedback error" role="alert">${escapeHtml(state.errors.general)}</p>` : ''}<button type="button" class="profile-continue-button" data-action="continue">CONTINUE <span class="button-arrow" aria-hidden="true">→</span></button>`
+  }
+
+  function renderStepTwo() {
+    return `<div class="profile-step-content step-two-content">${selectionGroup('Current Gardening Practices', 'currentGardeningPractices', 'Select any practices you currently use.')}${selectionGroup('Common Plant Diseases and Pest Problems', 'commonPlantProblems', 'Select any problems you commonly experience.')}${selectionGroup('Weather-Related Risks Experienced', 'weatherRelatedRisks', 'Select any risks you have experienced.')}${stepActions()}</div>`
+  }
+
+  function renderStepThree() {
+    const location = `Barangay ${state.data.barangay}, Santa Maria, Bulacan`
+    const photoUrl = profilePictureUrl(state.data.profilePhoto)
+    return `<div class="profile-step-content review-content"><div class="review-card"><div class="review-profile-picture">${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Profile photo">` : '<span aria-label="No profile photo">No photo</span>'}</div><dl class="review-list">${reviewRow('Location', location)}${reviewRow('Current Gardening Practices', state.data.currentGardeningPractices)}${reviewRow('Common Plant Diseases and Pest Problems', state.data.commonPlantProblems)}${reviewRow('Weather-Related Risks Experienced', state.data.weatherRelatedRisks)}</dl></div><div class="review-edit-actions"><button type="button" class="back-button" data-edit-step="1">EDIT LOCATION</button><button type="button" class="back-button" data-edit-step="2">EDIT GARDENING PROFILE</button></div>${state.saveError ? `<p class="form-feedback error" role="alert">${escapeHtml(state.saveError)}</p>` : ''}<div class="step-actions"><button type="button" class="back-button" data-action="back">BACK</button><button type="button" class="profile-continue-button" data-action="finish" ${state.saving ? 'disabled' : ''}>${state.saving ? 'SAVING…' : 'COMPLETE REGISTRATION'}</button></div></div>`
+  }
+
+  function displayValue(value) {
+    if (Array.isArray(value)) return value.length ? value.join(', ') : 'Not provided'
+    if (typeof value !== 'string') return value === null || value === undefined ? 'Not provided' : String(value)
+    return value.trim() ? value.trim() : 'Not provided'
+  }
+
+  function reviewRow(label, value) {
+    return `<div class="review-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(displayValue(value))}</dd></div>`
+  }
 
   function render() {
-    title.textContent = state.step === 2 ? 'Create Account' : 'Set Up Your Profile'
-    subtitle.textContent = state.step === 2
-      ? 'Join TanimTrack and be part of a smarter and healthier farming community.'
-      : state.step === 3
-        ? 'Tell us about your farm and what you’re growing. This helps us give you better and more relevant insights.'
-        : 'Let’s get to know you. This helps us provide a better and more personalized experience.'
+    title.textContent = STEP_COPY[state.step - 1][0]
+    subtitle.textContent = STEP_COPY[state.step - 1][1]
     meta.textContent = `Step ${state.step} of ${TOTAL_STEPS}`
-    progress.style.width = `${state.step / TOTAL_STEPS * 100}%`
-    content.innerHTML = [renderStepOne, renderStepTwo, renderStepThree, renderStepFour][state.step - 1]()
-    bindStepEvents()
-    renderModal()
-    persist(false)
+    progress.style.width = `${(state.step / TOTAL_STEPS) * 100}%`
+    const body = [renderStepOne, renderStepTwo, renderStepThree][state.step - 1]()
+    const feedback = state.saveError && state.step !== 3
+      ? `<p class="form-feedback error" role="alert">${escapeHtml(state.saveError)}</p>`
+      : ''
+    content.innerHTML = `${feedback}${body}`
+    persistDraft()
+    const photoInput = content.querySelector('#photo-input')
+    if (photoInput) photoInput.addEventListener('change', handlePhotoChange)
   }
 
-  function validate() {
+  function validateStepOne() {
     state.errors = {}
-    if (state.step === 1) { if (!state.data.barangay.trim()) state.errors.barangay = 'Barangay is required.'; if (!state.data.municipality.trim()) state.errors.municipality = 'Municipality is required.' }
-    if (state.step === 2) { if (!String(state.data.farmArea).trim()) state.errors.farmArea = 'Farm area is required.'; if (!state.data.farmType) state.errors.farmType = 'Farm type is required.'; if (!state.data.waterSource) state.errors.waterSource = 'Select a primary water source.' }
-    if (state.step === 3) { if (!state.data.crops.length) state.errors.crops = 'Select at least one crop.'; if (!state.data.farmScale) state.errors.farmScale = 'Select your farm type.' }
-    return !Object.keys(state.errors).length
+    if (!BARANGAYS.includes(state.data.barangay)) state.errors.barangay = 'Select a barangay in Santa Maria.'
+    if (state.data.municipality !== 'Santa Maria' || state.data.province !== 'Bulacan') {
+      state.errors.general = 'The profile location could not be verified. Please reload and try again.'
+    }
+    return Object.keys(state.errors).length === 0
   }
 
-  function bindStepEvents() {
-    content.querySelectorAll('[data-field]').forEach(element => { element.addEventListener('input', event => { const field = event.target.dataset.field; state.data[field] = event.target.value; delete state.errors[field]; event.target.classList.remove('has-error'); event.target.parentElement.querySelector('.field-error')?.remove(); persist(false) }) })
-    content.querySelectorAll('select[data-field]').forEach(element => element.addEventListener('change', event => { const field = event.target.dataset.field; state.data[field] = event.target.value; delete state.errors[field]; event.target.classList.remove('has-error'); event.target.closest('.profile-field').querySelector('.field-error')?.remove(); persist(false) }))
-    content.querySelectorAll('[data-toggle]').forEach(element => element.addEventListener('click', () => { const field = element.dataset.toggle; const { value } = element.dataset; state.data[field] = state.data[field].includes(value) ? state.data[field].filter(item => item !== value) : state.data[field].concat(value); delete state.errors[field]; render() }))
-    content.querySelectorAll('[data-select]').forEach(element => element.addEventListener('click', () => setField(element.dataset.select, element.dataset.value)))
-    content.querySelectorAll('[data-notification]').forEach(element => element.addEventListener('click', () => { const key = element.dataset.notification; state.data.notifications[key] = !state.data.notifications[key]; render() }))
-    content.querySelectorAll('[data-other]').forEach(element => element.addEventListener('click', () => { state.otherType = element.dataset.other; renderModal() }))
-    const photoInput = content.querySelector('#photo-input'); if (photoInput) { content.querySelector('[data-action="choose-photo"]').addEventListener('click', () => photoInput.click()); photoInput.addEventListener('change', handlePhoto) }
-    content.querySelectorAll('[data-action="continue"]').forEach(element => element.addEventListener('click', () => { if (validate()) { state.step += 1; render() } else render() }))
-    content.querySelectorAll('[data-action="back"]').forEach(element => element.addEventListener('click', () => { state.step -= 1; state.errors = {}; render() }))
-    content.querySelectorAll('[data-action="finish"]').forEach(element => element.addEventListener('click', finish))
+  function clearFieldError(field) {
+    delete state.errors[field]
+    const input = content.querySelector(`[data-field="${field}"]`)
+    if (input) {
+      input.classList.remove('has-error')
+      input.removeAttribute('aria-invalid')
+    }
+    content.querySelector(`#error-${field}`)?.remove()
+    if (field === 'barangay' && state.errors.general) delete state.errors.general
   }
 
-  async function handlePhoto(event) {
+  function handleFieldChange(event) {
+    const target = event.target
+    const field = target.dataset.field
+    if (!field || !Object.prototype.hasOwnProperty.call(state.data, field)) return
+    state.data[field] = target.value
+    clearFieldError(field)
+    state.saveError = ''
+    persistDraft()
+  }
+
+  function handleSelection(event) {
+    const button = event.target.closest('button[data-toggle]')
+    if (button) {
+      const field = button.dataset.toggle
+      const value = button.dataset.value
+      if (!MULTI_OPTIONS[field] || !MULTI_OPTIONS[field].includes(value)) return
+      const selected = state.data[field]
+      state.data[field] = selected.includes(value)
+        ? selected.filter(item => item !== value)
+        : [...selected, value]
+      const isSelected = state.data[field].includes(value)
+      button.classList.toggle('selected', isSelected)
+      button.setAttribute('aria-pressed', String(isSelected))
+      state.saveError = ''
+      persistDraft()
+      return
+    }
+
+    const editButton = event.target.closest('button[data-edit-step]')
+    if (editButton) {
+      state.step = Number(editButton.dataset.editStep)
+      state.errors = {}
+      state.saveError = ''
+      render()
+      return
+    }
+
+    const action = event.target.closest('button[data-action]')?.dataset.action
+    if (action === 'choose-photo') {
+      content.querySelector('#photo-input')?.click()
+    } else if (action === 'back') {
+      if (state.step > 1) {
+        state.step -= 1
+        state.errors = {}
+        state.saveError = ''
+        render()
+      } else {
+        window.location.assign(new URL('index.html#register', new URL('/', window.location.origin)))
+      }
+    } else if (action === 'continue') {
+      if (state.step === 1 && !validateStepOne()) {
+        render()
+        return
+      }
+      if (state.step < TOTAL_STEPS) {
+        state.step += 1
+        state.errors = {}
+        state.saveError = ''
+        render()
+      }
+    } else if (action === 'finish') {
+      finishSetup()
+    }
+  }
+
+  async function handlePhotoChange(event) {
     const input = event.target
     const file = input.files && input.files[0]
     input.value = ''
     if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      state.saveError = 'Choose a JPG, PNG, or WebP image no larger than 5MB.'
+      render()
+      return
+    }
 
-    profilePhotoChanged = true
     const formData = new FormData()
     formData.append('profile_picture', file)
     try {
-      const response = await fetch(new URL('api/profile.php', projectBaseUrl), {
+      const response = await fetch(PROFILE_URL, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { Accept: 'application/json' },
@@ -120,23 +304,72 @@
       })
       const result = await response.json()
       if (response.status === 401) {
-        window.location.replace(new URL('index.html#signin', projectBaseUrl))
+        window.location.replace(LOGIN_URL)
         return
       }
-      if (!response.ok || !result.success || !validProfilePicture(result.profile_picture)) {
-        throw new Error(result.message || 'Unable to upload the profile picture.')
+      if (!response.ok || !result.success || !profilePictureUrl(result.profile_picture)) {
+        throw new Error(result.message || 'Unable to save the profile photo.')
       }
       state.data.profilePhoto = result.profile_picture
+      state.saveError = ''
+      persistDraft()
       render()
     } catch (error) {
-      console.error('Unable to upload the profile picture:', error)
-      window.alert(error.message || 'Unable to upload the profile picture. Please try again.')
+      console.error('Unable to upload the profile photo:', error)
+      state.saveError = error.message || 'Unable to upload the profile photo. Please try again.'
+      render()
     }
   }
 
-  async function loadProfilePicture() {
+  function toApiGardeningProfile() {
+    const profile = {}
+    for (const [field, key] of Object.entries(API_MULTI_KEYS)) profile[key] = state.data[field]
+    return profile
+  }
+
+  async function finishSetup() {
+    if (state.saving) return
+    state.saving = true
+    state.saveError = ''
+    render()
     try {
-      const response = await fetch(new URL('api/profile.php', projectBaseUrl), {
+      const response = await fetch(PROFILE_URL, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          barangay: state.data.barangay,
+          municipality: 'Santa Maria',
+          province: 'Bulacan',
+          gardening_profile: toApiGardeningProfile(),
+        }),
+      })
+      const result = await response.json()
+      if (response.status === 401) {
+        window.location.replace(LOGIN_URL)
+        return
+      }
+      if (!response.ok || !result.success) {
+        const firstError = result.errors && Object.values(result.errors).find(Boolean)
+        throw new Error(firstError || result.message || 'Unable to save your profile.')
+      }
+      localStorage.removeItem(state.storageKey)
+      window.location.assign(result.login_required ? LOGIN_URL : DASHBOARD_URL)
+    } catch (error) {
+      console.error('Unable to save the profile:', error)
+      state.saveError = error.message || 'Unable to save your profile. Please try again.'
+      state.saving = false
+      render()
+    }
+  }
+
+  async function initialize() {
+    content.innerHTML = '<p class="form-feedback" role="status">Loading your profile…</p>'
+    try {
+      const response = await fetch(PROFILE_URL, {
         method: 'GET',
         credentials: 'same-origin',
         headers: { Accept: 'application/json' },
@@ -144,32 +377,38 @@
       })
       const result = await response.json()
       if (response.status === 401) {
-        window.location.replace(new URL('index.html#signin', projectBaseUrl))
+        window.location.replace(LOGIN_URL)
         return
       }
       if (!response.ok || !result.success || !result.profile) {
-        throw new Error(result.message || 'Unable to load the saved profile picture.')
+        throw new Error(result.message || 'Unable to load your profile.')
       }
-      if (!profilePhotoChanged && validProfilePicture(result.profile.profile_picture)) {
-        state.data.profilePhoto = result.profile.profile_picture
-        render()
-      }
+
+      state.storageKey = `tanodbukid_profile_setup:${result.profile.id}`
+      const draft = readDraft(state.storageKey)
+      state.data = normalizeData(result.profile, draft)
+      state.step = Number.isInteger(draft.currentStep) && draft.currentStep >= 1 && draft.currentStep <= 4
+        ? Math.min(draft.currentStep, TOTAL_STEPS)
+        : 1
+      render()
     } catch (error) {
-      console.error('Unable to load the saved profile picture:', error)
+      console.error('Unable to load the profile setup:', error)
+      content.innerHTML = `<p class="form-feedback error" role="alert">${escapeHtml(error.message || 'Unable to load your profile. Please sign in again.')}</p><a class="profile-continue-button" href="${escapeHtml(LOGIN_URL.href)}">RETURN TO SIGN IN</a>`
     }
   }
 
-  function finish() { persist(true); window.location.assign(new URL('TanimTrack Dashboard/index (1).html', projectBaseUrl)) }
-  function renderModal() { if (!state.otherType) { modalRoot.innerHTML = ''; return }; const noun = state.otherType === 'crops' ? 'crop' : state.otherType === 'farmScale' ? 'farm type' : 'livestock'; modalRoot.innerHTML = `<div class="other-modal-backdrop" data-close-modal><div class="other-modal" role="dialog" aria-modal="true" aria-labelledby="other-title"><h2 id="other-title">Add another ${noun}</h2><input id="other-value" autofocus class="profile-input" placeholder="Enter ${noun} type"><div class="modal-actions">${button('CANCEL', 'cancel-other', 'back-button')}${button('ADD', 'add-other')}</div></div></div>`; const value = modalRoot.querySelector('#other-value'); modalRoot.querySelector('[data-action="cancel-other"]').addEventListener('click', () => { state.otherType = null; renderModal() }); modalRoot.querySelector('[data-action="add-other"]').addEventListener('click', () => addOther(value.value)); value.addEventListener('keydown', event => { if (event.key === 'Enter') addOther(value.value) }); modalRoot.querySelector('[data-close-modal]').addEventListener('mousedown', event => { if (event.target === event.currentTarget) { state.otherType = null; renderModal() } }) }
-  function addOther(value) { const cleanValue = value.trim(); if (!cleanValue || !state.otherType) return; if (Array.isArray(state.data[state.otherType])) { if (!state.data[state.otherType].includes(cleanValue)) state.data[state.otherType].push(cleanValue) } else state.data[state.otherType] = cleanValue; state.otherType = null; render() }
-
-  function renderDashboard() { const profile = state.data; document.querySelector('.profile-setup-page').innerHTML = `<section class="dashboard-content"><p class="dashboard-kicker">TanimTrack</p><h1>Welcome${profile.barangay ? `, ${escapeHtml(profile.barangay)}` : ''}.</h1><p>Your farm profile is ready. Keep your farm information and alerts close at hand.</p><div class="dashboard-overview"><div><span>Farm type</span><strong>${escapeHtml(profile.farmType || 'Not set')}</strong></div><div><span>Farm area</span><strong>${profile.farmArea ? `${escapeHtml(profile.farmArea)} ha` : 'Not set'}</strong></div></div></section>` }
-
+  content.addEventListener('input', handleFieldChange)
+  content.addEventListener('change', handleFieldChange)
+  content.addEventListener('click', handleSelection)
   document.querySelector('[data-profile-back]').addEventListener('click', () => {
-    if (state.step > 1) { state.step -= 1; state.errors = {}; render() }
-    else window.location.assign(new URL('index.html#register', projectBaseUrl))
+    if (state.step > 1) {
+      state.step -= 1
+      state.errors = {}
+      render()
+    } else {
+      window.location.assign(new URL('index.html#register', new URL('/', window.location.origin)))
+    }
   })
 
-  if (window.location.hash === '#dashboard') renderDashboard()
-  else { render(); loadProfilePicture() }
+  initialize()
 })()

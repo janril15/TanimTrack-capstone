@@ -200,6 +200,39 @@ function session_user(): ?array
     ];
 }
 
+function begin_profile_setup_session(int $userId): void
+{
+    start_app_session();
+    if (session_user() !== null) {
+        throw new RuntimeException('An authenticated session cannot be replaced by profile setup.');
+    }
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Unable to secure the profile setup session.');
+    }
+
+    $_SESSION = [
+        'pending_profile_user_id' => $userId,
+        'pending_profile_expires_at' => time() + 86400,
+    ];
+}
+
+function pending_profile_user_id(): ?int
+{
+    $userId = filter_var($_SESSION['pending_profile_user_id'] ?? null, FILTER_VALIDATE_INT);
+    $expiresAt = filter_var($_SESSION['pending_profile_expires_at'] ?? null, FILTER_VALIDATE_INT);
+    if ($userId === false || $userId < 1 || $expiresAt === false || $expiresAt <= time()) {
+        clear_pending_profile_setup();
+        return null;
+    }
+
+    return $userId;
+}
+
+function clear_pending_profile_setup(): void
+{
+    unset($_SESSION['pending_profile_user_id'], $_SESSION['pending_profile_expires_at']);
+}
+
 function current_project_base_path(): string
 {
     $scriptDirectory = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));

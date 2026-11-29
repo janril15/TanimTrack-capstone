@@ -90,7 +90,7 @@ select {
 .profile-progress-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 25%;
+  width: 33.333%;
   background: #3f5d45;
   border-radius: 999px;
   transition: width .2s ease;
@@ -502,7 +502,7 @@ select {
   width: min(100%, 430px);
   margin: 0 auto;
   min-height: 100dvh;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
   background: #f4f8f2;
   padding: 0;
@@ -639,6 +639,156 @@ select {
   color: #82999a;
   font-size: 10px;
   text-align: center;
+}
+
+.optional-label {
+  color: #82999a;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.profile-select {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.profile-input[readonly] {
+  background: #edf3ed;
+  color: #53746a;
+}
+
+.profile-textarea {
+  height: auto;
+  min-height: 76px;
+  padding: 10px 15px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.field-help {
+  margin: 0 0 8px;
+  color: #708a8a;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.selection-grid .selection-pill {
+  height: auto;
+  min-height: 38px;
+  padding: 8px 11px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.step-actions .back-button {
+  flex: 0 0 34%;
+  min-height: 38px;
+}
+
+.profile-continue-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.form-feedback {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #315b35;
+  background: #e8f2e7;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.form-feedback.error {
+  color: #a63232;
+  background: #fff0ef;
+}
+
+.review-content {
+  gap: 12px;
+}
+
+.review-card {
+  padding: 12px;
+  border: 1px solid #dce8dd;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .82);
+}
+
+.review-profile-picture {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #397454;
+  border-radius: 50%;
+  background: #e4eee3;
+  color: #708a8a;
+  font-size: 10px;
+}
+
+.review-profile-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: minmax(105px, .75fr) minmax(0, 1.25fr);
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e8eee8;
+}
+
+.review-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.review-row dt {
+  color: #53746a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.review-row dd {
+  min-width: 0;
+  margin: 0;
+  color: #263d34;
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.review-edit-actions {
+  display: grid;
+  gap: 7px;
+}
+
+.review-edit-actions .back-button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.review-location {
+  margin: 0;
+  color: #53746a;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .profile-form,

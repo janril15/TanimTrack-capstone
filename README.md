@@ -73,6 +73,23 @@ The PHP image is built from `Dockerfile.backend` (not `docker/php/Dockerfile`); 
 
 On a fresh database volume, MySQL runs every SQL file in `database/migrations` in filename order during its first initialization. The initial `users` table and password-reset table are included, along with the climate, farm activity, and report tables. Existing volumes are not migrated again automatically. For an existing database, inspect its schema and migration state, back it up, and apply only migrations that have not already run; do not delete the volume to force initialization. In particular, apply `20261124_update_farm_activities_for_protocol.sql` once to an existing database before using the updated Add Farm Activity form. Existing rows using retired activity types remain stored but are hidden from the activity API and logs; the old cost column remains only to preserve existing values and is no longer used by the form or API.
 
+The three-step profile setup stores the Santa Maria barangay and current gardening practices, common plant/pest problems, and weather risks on the user's `users` record. It does not collect respondent name, age, gender, or plant-monitoring answers. Survey answers are stored as validated JSON in `users.gardening_profile`; existing database columns and saved values are retained for compatibility. After OTP verification, a new account receives a short-lived profile-setup-only session, not a dashboard login. Saving the required barangay completes setup and returns the user to Sign In; they must log in manually to access the dashboard. Existing accounts are marked as already set up by the completion migration and are not forced through onboarding again.
+
+Fresh volumes apply `20261129_add_gardening_profile.sql` automatically. For an existing volume, inspect `SHOW COLUMNS FROM users` first and back up the database. Apply the migration below only if all profile columns are absent; if the schema has only some of them, reconcile it before applying the migration.
+
+```powershell
+Get-Content .\database\migrations\20261129_add_gardening_profile.sql -Raw |
+  docker compose exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
+
+  The registration flow also uses `users.profile_setup_completed_at` to block dashboard login for incomplete new registrations while preserving existing accounts. Fresh volumes apply `20261129_add_profile_setup_completion.sql` automatically. On an existing volume, inspect the column first and back up the database; apply this migration once to add it and mark current accounts as complete:
+
+  ```powershell
+  $envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+  Get-Content .\database\migrations\20261129_add_profile_setup_completion.sql -Raw |
+    docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+  ```
+
 Plant Monitoring adds the `plants` table and extends the existing `plant_analysis_history` table with plant ownership, full scanner results, images, and optional measurements in `database/migrations/20261125_create_plant_monitoring.sql`. Before using the feature with an existing database volume, back up the database and apply that migration once:
 
 ```powershell

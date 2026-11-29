@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TanimTrack | Farm overview</title>
+  <title>TanimTrack | Home Dashboard</title>
   <meta name="application-name" content="TanimTrack">
   <link rel="icon" href="../TANIMTRACK/images/LOGO.png">
   <link rel="stylesheet" href="../css/responsive-tokens.css">
@@ -215,6 +215,7 @@
       width: 27px;
       height: 27px;
       margin-left: 14px;
+      padding: 0;
       border-radius: 50%;
       display: inline-grid;
       place-items: center;
@@ -222,6 +223,17 @@
       background: #558e35;
       font-size: 10px;
       font-weight: 700;
+      text-decoration: none;
+    }
+
+    .home-dashboard > header .avatar {
+      margin-left: 0;
+    }
+
+    .home-dashboard > header .avatar:focus-visible,
+    .home-dashboard > header .bell:focus-visible {
+      outline: 2px solid #397454;
+      outline-offset: 3px;
     }
 
     .avatar,
@@ -1218,13 +1230,7 @@
       display: block;
     }
 
-    .app-shell.new-route>header,
-    .app-shell.new-route>.welcome,
-    .app-shell.new-route>.stats,
-    .app-shell.new-route>.quick,
-    .app-shell.new-route>.activity,
-    .app-shell.new-route>.home-featured,
-    .app-shell.new-route>.home-articles {
+    .app-shell.new-route>.home-dashboard {
       display: none;
     }
 
@@ -4223,6 +4229,1347 @@
         font-size: 12px;
       }
     }
+
+    .home-dashboard {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+      padding: 0 16px 24px;
+    }
+
+    .home-dashboard > header {
+      margin: 0 -16px;
+      padding: 13px 20px 8px;
+    }
+
+    .home-dashboard .welcome {
+      margin: 0;
+      padding: 3px 4px 0;
+    }
+
+    .home-dashboard .welcome .eyebrow {
+      margin: 0 0 3px;
+      color: #647568;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .01em;
+    }
+
+    .home-dashboard .welcome h1 {
+      margin: 0;
+      color: #183c2b;
+      font: 800 27px/1.16 'Manrope', sans-serif;
+      letter-spacing: -.045em;
+    }
+
+    .home-dashboard .welcome .wave {
+      margin-left: 5px;
+      font-size: .78em;
+      vertical-align: 3px;
+    }
+
+    .home-dashboard .welcome .sub {
+      margin: 7px 0 0;
+      color: #718074;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .home-dashboard .home-featured {
+      min-height: 212px;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid #dfe9dd;
+      border-radius: 20px;
+      background: #e7f1e4;
+      box-shadow: 0 7px 20px #244b3010;
+      touch-action: auto;
+      cursor: default;
+    }
+
+    .home-dashboard .home-slide {
+      min-height: 212px;
+      padding: 0;
+      background: linear-gradient(110deg, #1d5038 0%, #397454 58%, #b8cf9e 100%);
+    }
+
+    .home-dashboard .home-slide::after {
+      background: linear-gradient(90deg, rgba(20, 57, 39, .94) 0%, rgba(32, 86, 60, .84) 48%, rgba(32, 86, 60, .14) 100%);
+    }
+
+    .home-dashboard .home-slide-content {
+      z-index: 2;
+      width: min(74%, 460px);
+      padding: 23px 20px;
+    }
+
+    .home-dashboard .home-slide-kicker {
+      border: 1px solid #d7edbd66;
+      background: #e7f1e4;
+      color: #285d3e;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .11em;
+    }
+
+    .home-dashboard .home-slide h2 {
+      max-width: 380px;
+      margin: 12px 0 7px;
+      color: #fff;
+      font: 800 clamp(21px, 5vw, 29px)/1.16 'Manrope', sans-serif;
+      letter-spacing: -.035em;
+    }
+
+    .home-dashboard .home-slide p {
+      max-width: 340px;
+      margin: 0;
+      color: #edf5e9;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .home-dashboard .home-slide-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 40px;
+      margin-top: 15px;
+      padding: 0 14px;
+      border: 1px solid #ffffff50;
+      border-radius: 999px;
+      background: #ffffff19;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .home-dashboard .home-slide-art {
+      width: 53%;
+      opacity: .8;
+      object-position: center;
+    }
+
+    .home-card {
+      min-width: 0;
+      padding: 17px;
+      border: 1px solid #e6ece4;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 5px 18px #203b2810;
+    }
+
+    .home-section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      margin-bottom: 15px;
+    }
+
+    .home-section-heading > div {
+      min-width: 0;
+    }
+
+    .home-kicker {
+      margin: 0 0 6px;
+      color: #56805d;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .11em;
+      line-height: 1.4;
+    }
+
+    .home-section-heading h2 {
+      margin: 0;
+      color: #1d3425;
+      font: 800 19px/1.25 'Manrope', sans-serif;
+      letter-spacing: -.025em;
+    }
+
+    .home-section-heading p:not(.home-kicker) {
+      max-width: 460px;
+      margin: 5px 0 0;
+      color: #718074;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .home-link,
+    .activity-view-all {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      min-height: 40px;
+      flex: 0 0 auto;
+      padding: 3px 0 3px 5px;
+      color: #397454;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-decoration: none;
+      white-space: normal;
+    }
+
+    .home-link:hover,
+    .activity-view-all:hover {
+      color: #20563c;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .home-plant-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    .home-plant-metrics article {
+      min-width: 0;
+      padding: 12px 9px;
+      border: 1px solid #e4eee2;
+      border-radius: 13px;
+      background: #f7faf6;
+    }
+
+    .home-plant-metrics article span {
+      display: block;
+      color: #6b796e;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .home-plant-metrics article strong {
+      display: block;
+      margin-top: 5px;
+      color: #285d3e;
+      font: 800 23px/1 'Manrope', sans-serif;
+    }
+
+    .home-data-note {
+      margin: 8px 0 14px;
+      color: #7a867d;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .home-list-block h3,
+    .home-forecast-block h3,
+    .home-garden-panel h3 {
+      margin: 0 0 8px;
+      color: #35463a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .home-plant-list,
+    .home-garden-panel > div {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .home-record-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid #edf1ec;
+      border-radius: 12px;
+      background: #fbfcfa;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .home-record-row > span:nth-child(2) {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .home-record-row strong {
+      overflow: hidden;
+      color: #2b3c30;
+      font-size: 13px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .home-record-row small {
+      overflow-wrap: anywhere;
+      color: #758078;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .home-record-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      border-radius: 10px;
+      background: #edf5eb;
+      font-size: 15px;
+    }
+
+    .home-record-chevron {
+      color: #829286;
+      font-size: 20px;
+    }
+
+    a.home-record-row:hover {
+      border-color: #b7d5b5;
+      background: #f7fbf5;
+    }
+
+    .home-empty {
+      margin: 0;
+      padding: 10px 11px;
+      border: 1px dashed #dfe8de;
+      border-radius: 11px;
+      background: #fafcf9;
+      color: #778178;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .home-inline-retry {
+      min-height: 36px;
+      margin: 6px 0;
+      padding: 0 11px;
+      border: 1px solid #cfe0cc;
+      border-radius: 10px;
+      background: #f4f9f2;
+      color: #285d3e;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .home-weather-current {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid #e4eee2;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #f3f8f1, #fbfcfa);
+    }
+
+    .home-weather-now {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .home-current-icon {
+      display: grid;
+      width: 45px;
+      height: 45px;
+      flex: 0 0 45px;
+      place-items: center;
+      border-radius: 14px;
+      background: #e5f0e2;
+      font-size: 27px;
+    }
+
+    .home-weather-now p {
+      margin: 0 0 3px;
+      color: #627366;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .home-weather-now strong {
+      color: #254f37;
+      font: 800 24px/1.1 'Manrope', sans-serif;
+    }
+
+    .home-weather-details {
+      display: grid;
+      gap: 8px;
+      min-width: 72px;
+    }
+
+    .home-weather-details div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #748075;
+      font-size: 11px;
+    }
+
+    .home-weather-details strong {
+      color: #35483a;
+      font-size: 11px;
+    }
+
+    .home-risk-panel {
+      margin: 0 0 14px;
+      padding: 13px;
+      border: 1px solid #e5eee3;
+      border-radius: 14px;
+      background: #f9fbf8;
+    }
+
+    .home-risk-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .home-risk-icon {
+      display: grid;
+      width: 33px;
+      height: 33px;
+      flex: 0 0 33px;
+      place-items: center;
+      border-radius: 11px;
+      background: #eaf3e7;
+      color: #397454;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .home-risk-label {
+      color: #7a867d;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+
+    .home-risk-heading h3 {
+      margin: 2px 0 0;
+      color: #2b4533;
+      font-size: 14px;
+    }
+
+    .home-risk-panel > p {
+      margin: 9px 0 0;
+      color: #66746a;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .home-risk-panel .home-recommendation {
+      padding-top: 8px;
+      border-top: 1px solid #e6ece4;
+      color: #3e5946;
+      font-weight: 600;
+    }
+
+    .home-forecast-block {
+      min-width: 0;
+    }
+
+    .home-forecast {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .home-forecast-day {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 10px 4px;
+      border: 1px solid #e8eee6;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .home-forecast-day > span:first-child {
+      color: #627366;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .home-forecast-icon {
+      min-height: 24px;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .home-forecast-day strong {
+      color: #2b4634;
+      font-size: 13px;
+    }
+
+    .home-forecast-day small {
+      color: #7a867d;
+      font-size: 10px;
+    }
+
+    .home-forecast-day .home-forecast-rain {
+      color: #5f7c68;
+    }
+
+    .home-climate-alerts {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .home-local-alert {
+      display: grid;
+      gap: 4px;
+      padding: 10px 11px;
+      border: 1px solid #f1dfd4;
+      border-radius: 12px;
+      background: #fff9f5;
+    }
+
+    .home-alert-badge {
+      width: fit-content;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #f7e5d8;
+      color: #995636;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+
+    .home-local-alert strong {
+      color: #624232;
+      font-size: 12px;
+    }
+
+    .home-local-alert p,
+    .home-local-alert small,
+    .home-alert-source,
+    .home-no-alerts {
+      margin: 0;
+      color: #806b5e;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .home-no-alerts {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #f6f9f5;
+      color: #6b796e;
+    }
+
+    .home-alert-source {
+      color: #778178;
+    }
+
+    .home-alert-source a {
+      color: #397454;
+      font-weight: 700;
+    }
+
+    .home-garden-grid {
+      display: grid;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .home-garden-panel {
+      min-width: 0;
+    }
+
+    .home-garden-panel h3 {
+      padding-bottom: 7px;
+      border-bottom: 1px solid #edf1ec;
+    }
+
+    .home-activity {
+      margin: 0;
+      padding: 17px;
+    }
+
+    .home-activity .section-head {
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 9px;
+    }
+
+    .home-activity .section-head h2 {
+      margin: 0;
+      color: #1d3425;
+      font: 800 18px/1.25 'Manrope', sans-serif;
+    }
+
+    .home-activity .home-kicker {
+      margin-bottom: 5px;
+    }
+
+    .home-activity .activity-view-all {
+      max-width: 145px;
+      font-size: 10px;
+      text-align: right;
+    }
+
+    .home-activity .activity-list {
+      display: grid;
+      gap: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .home-activity .activity-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 64px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1ec;
+      background: transparent;
+    }
+
+    .home-activity .activity-row:last-child {
+      border-bottom: 0;
+    }
+
+    .home-activity .activity-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border: 1px solid #e4eee2;
+      border-radius: 11px;
+      background: #f1f7ef;
+      font-size: 15px;
+    }
+
+    .home-activity .activity-copy {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .home-activity .activity-copy b {
+      color: #2c3c30;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .home-activity .activity-copy small {
+      color: #778178;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .home-activity .activity-copy .activity-preview {
+      color: #607066;
+    }
+
+    .home-activity .chevron {
+      display: none;
+    }
+
+    @media (max-width: 360px) {
+      .home-dashboard {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .home-dashboard > header {
+        margin-right: -12px;
+        margin-left: -12px;
+      }
+
+      .home-card,
+      .home-activity {
+        padding: 13px;
+      }
+
+      .home-section-heading {
+        gap: 7px;
+      }
+
+      .home-link {
+        font-size: 10px;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .home-garden-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 14px;
+        row-gap: 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .home-dashboard {
+        gap: 14px;
+        padding: 0 14px calc(32px + env(safe-area-inset-bottom));
+      }
+
+      .home-dashboard > header {
+        margin-right: -14px;
+        margin-left: -14px;
+        padding: 9px 14px 4px;
+      }
+
+      .home-dashboard .home-slide-content {
+        width: 100%;
+        max-width: 80%;
+        padding: 19px 15px;
+      }
+
+      .home-dashboard .home-slide h2 {
+        font-size: clamp(20px, 5.8vw, 25px);
+      }
+
+      .home-dashboard .home-slide p {
+        font-size: 12px;
+      }
+
+      .home-card,
+      .home-activity {
+        padding: 15px;
+      }
+
+      .home-section-heading {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .home-section-heading h2 {
+        font-size: clamp(16px, 4.8vw, 19px);
+      }
+
+      .home-section-heading p:not(.home-kicker) {
+        font-size: 12px;
+      }
+
+      .home-link {
+        max-width: 108px;
+        min-height: 44px;
+        font-size: 11px;
+      }
+
+      .home-plant-metrics {
+        gap: 6px;
+      }
+
+      .home-plant-metrics article {
+        padding: 10px 7px;
+      }
+
+      .home-plant-metrics article span {
+        font-size: 10px;
+      }
+
+      .home-activity .section-head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .home-activity .activity-view-all {
+        max-width: none;
+        min-height: 44px;
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .home-section-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .home-link {
+        width: fit-content;
+        max-width: none;
+        justify-content: flex-start;
+        padding-left: 0;
+        text-align: left;
+      }
+
+      .home-activity .section-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .home-dashboard .home-slide-content {
+        max-width: 88%;
+      }
+    }
+
+    @media (min-width: 768px) {
+      body {
+        background: #f0f3ef;
+      }
+
+      .phone-frame {
+        justify-content: center;
+        background: #f0f3ef;
+      }
+
+      .app-shell:not(.new-route) {
+        width: min(100%, 430px);
+        max-width: 430px;
+        min-height: 100dvh;
+        border: 1px solid #e4e9e3;
+        border-radius: 24px;
+        background: var(--paper);
+        box-shadow: 0 12px 40px #1c33211a;
+      }
+
+      .home-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 0 16px 32px;
+      }
+
+      .home-dashboard > header {
+        grid-column: auto;
+        margin-right: -16px;
+        margin-left: -16px;
+        padding: 13px 20px 8px;
+      }
+
+      .home-dashboard > .welcome,
+      .home-dashboard > .home-featured,
+      .home-dashboard > .home-plant-tracker,
+      .home-dashboard > .home-climate,
+      .home-dashboard > .home-garden-log,
+      .home-dashboard > .home-activity {
+        grid-column: auto;
+      }
+
+      .home-dashboard .home-featured,
+      .home-dashboard .home-slide {
+        min-height: 212px;
+      }
+
+      .home-dashboard .home-slide-content {
+        padding: 19px 15px;
+      }
+
+      .home-dashboard .home-slide h2 {
+        font-size: clamp(21px, 5vw, 25px);
+      }
+
+      .home-card,
+      .home-activity {
+        padding: 15px;
+      }
+
+      .home-garden-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+      }
+
+      .new-bottom-nav {
+        max-width: 430px;
+        padding-right: 10px;
+        padding-left: 10px;
+        border-right: 1px solid #edf0ec;
+        border-left: 1px solid #edf0ec;
+      }
+    }
+
+    .guide-modal-backdrop {
+      position: fixed;
+      z-index: 10002;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      background: rgba(15, 34, 23, .62);
+      backdrop-filter: blur(7px);
+      animation: guide-backdrop-in .18s ease-out both;
+    }
+
+    .guide-modal {
+      width: min(100%, 720px);
+      max-height: min(88dvh, calc(100dvh - 24px));
+      overflow: auto;
+      border: 1px solid #dfe9dc;
+      border-radius: 24px;
+      background: #fbfdf9;
+      box-shadow: 0 24px 70px rgba(9, 28, 17, .3);
+      animation: guide-modal-in .22s ease-out both;
+    }
+
+    .guide-modal-header {
+      position: relative;
+      min-height: 174px;
+      padding: 26px 26px 22px;
+      overflow: hidden;
+      background:
+        linear-gradient(105deg, rgba(20, 61, 41, .96), rgba(32, 86, 60, .82) 62%, rgba(32, 86, 60, .38)),
+        url('../garden.png') center 48% / cover no-repeat;
+      color: #fff;
+    }
+
+    .guide-modal-kicker {
+      display: inline-flex;
+      margin: 0 0 10px;
+      color: #d7edbd;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .guide-modal-header h2 {
+      max-width: 540px;
+      margin: 0;
+      color: #fff;
+      font: 800 clamp(21px, 4vw, 28px)/1.18 'Manrope', sans-serif;
+      letter-spacing: -.035em;
+    }
+
+    .guide-modal-header p {
+      max-width: 540px;
+      margin: 8px 48px 0 0;
+      color: #edf5e9;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guide-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #ffffff55;
+      border-radius: 50%;
+      background: #143d29a6;
+      color: #fff;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .guide-modal-close:hover,
+    .guide-modal-close:focus-visible {
+      background: #fff;
+      color: #20563c;
+    }
+
+    .guide-modal-content {
+      padding: 20px 22px 22px;
+    }
+
+    .guide-modal-content > .guide-intro {
+      margin: 0 0 14px;
+      color: #627366;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guide-topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .guide-topic-card {
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr);
+      min-height: 112px;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #e3ebe1;
+      border-radius: 15px;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      box-shadow: 0 3px 12px rgba(32, 59, 40, .06);
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    .guide-topic-card:hover,
+    .guide-topic-card:focus-visible {
+      border-color: #9dc39b;
+      box-shadow: 0 7px 18px rgba(32, 86, 60, .12);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .guide-topic-image,
+    .guide-detail-image {
+      min-height: 100%;
+      background-color: #e5efe2;
+      background-position: center;
+      background-size: cover;
+    }
+
+    .guide-topic-image--growth {
+      background-image: url('../TANIMTRACK/images/landingpage2.jpg');
+    }
+
+    .guide-topic-image--health {
+      background-image: url('../TanimTrack Dashboard/plants%20(1).jpg');
+    }
+
+    .guide-topic-image--climate {
+      background-image: url('../TANIMTRACK/images/landingpage3.jpg');
+    }
+
+    .guide-topic-image--records {
+      background-image: url('../TANIMTRACK/images/landingpage4.jpg');
+    }
+
+    .guide-topic-image--backyard {
+      background-image: url('../garden.png');
+    }
+
+    .guide-topic-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      min-width: 0;
+      padding: 12px;
+    }
+
+    .guide-topic-number {
+      margin-bottom: 5px;
+      color: #62846a;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .09em;
+    }
+
+    .guide-topic-copy strong {
+      color: #1f3f2b;
+      font: 800 14px/1.25 'Manrope', sans-serif;
+    }
+
+    .guide-topic-copy small {
+      margin-top: 5px;
+      color: #6d796f;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .guide-topic-arrow {
+      margin-top: 7px;
+      color: #397454;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .guide-detail {
+      display: grid;
+      gap: 18px;
+    }
+
+    .guide-back {
+      width: fit-content;
+      min-height: 44px;
+      padding: 7px 12px;
+      border: 1px solid #dce8da;
+      border-radius: 12px;
+      background: #f0f7ee;
+      color: #285d3e;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .guide-detail-hero {
+      display: grid;
+      grid-template-columns: minmax(140px, .75fr) minmax(0, 1.25fr);
+      min-height: 176px;
+      overflow: hidden;
+      border: 1px solid #e2ebe0;
+      border-radius: 17px;
+      background: #fff;
+    }
+
+    .guide-detail-image {
+      min-height: 176px;
+      border-radius: 0;
+    }
+
+    .guide-detail-copy {
+      align-self: center;
+      padding: 20px;
+    }
+
+    .guide-detail-copy span {
+      color: #608265;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .guide-detail-copy h2 {
+      margin: 7px 0;
+      color: #1f3f2b;
+      font: 800 20px/1.2 'Manrope', sans-serif;
+    }
+
+    .guide-detail-copy p {
+      margin: 0;
+      color: #66746a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guide-tips {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .guide-tips li {
+      position: relative;
+      padding: 12px 14px 12px 40px;
+      border: 1px solid #e6eee3;
+      border-radius: 13px;
+      background: #f6faf4;
+      color: #435448;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .guide-tips li::before {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      display: grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e0efdc;
+      color: #397454;
+      content: '✓';
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .guide-modal-note {
+      margin: 15px 0 0;
+      color: #778178;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    @keyframes guide-backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes guide-modal-in {
+      from { opacity: 0; transform: translateY(10px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .guide-modal {
+        border-radius: 19px;
+      }
+
+      .guide-modal-header {
+        min-height: 150px;
+        padding: 22px 18px 18px;
+      }
+
+      .guide-modal-header p {
+        margin-right: 28px;
+        font-size: 12px;
+      }
+
+      .guide-modal-content {
+        padding: 16px 14px 18px;
+      }
+
+      .guide-topic-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+      }
+
+      .guide-topic-card {
+        grid-template-columns: 82px minmax(0, 1fr);
+        min-height: 96px;
+      }
+
+      .guide-topic-copy {
+        padding: 10px;
+      }
+
+      .guide-detail-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .guide-detail-image {
+        min-height: 130px;
+      }
+
+      .guide-detail-copy {
+        padding: 15px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .guide-modal-backdrop,
+      .guide-modal,
+      .guide-topic-card {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    #profile-screen .profile-settings-section {
+      margin-top: 16px;
+      padding: 0 12px;
+    }
+
+    #profile-screen .profile-settings-section > .screen-title {
+      margin: 0 0 8px 3px;
+      color: #438174;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .profile-settings-card {
+      border: 1px solid #d6eeea;
+      border-radius: 17px;
+      background: #e8f7f5;
+      box-shadow: 0 3px 12px rgba(34, 96, 83, .06);
+    }
+
+    .profile-settings-card .profile-row {
+      width: 100%;
+      min-height: 57px;
+      padding: 8px 12px;
+      gap: 11px;
+      border-bottom: 1px solid #d5ece8;
+      background: transparent;
+      color: #294239;
+      font: inherit;
+      text-align: left;
+      transition: background .16s ease;
+    }
+
+    .profile-settings-card .profile-row:last-child {
+      border-bottom: 0;
+    }
+
+    .profile-settings-card .profile-row:hover,
+    .profile-settings-card .profile-row:active {
+      background: #def2ef;
+    }
+
+    .profile-settings-card .profile-row:focus-visible {
+      position: relative;
+      z-index: 1;
+      outline: 2px solid #397f70;
+      outline-offset: -3px;
+    }
+
+    .profile-settings-card .row-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 11px;
+      background: #d3efea;
+      color: #347e70;
+    }
+
+    .profile-settings-card .profile-row:nth-child(2) .row-icon,
+    .profile-settings-card .profile-row:nth-child(3) .row-icon {
+      background: #d3efea;
+      color: #347e70;
+    }
+
+    .profile-settings-card .row-icon svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .profile-settings-card .row-label {
+      min-width: 0;
+      color: #294239;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .profile-settings-card .row-value {
+      color: #6d8d85;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .profile-settings-card .profile-row-arrow {
+      color: #567d74;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .modal .profile-info-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .modal .profile-info-list > div {
+      display: grid;
+      gap: 4px;
+      padding: 11px 12px;
+      border: 1px solid #e4eee2;
+      border-radius: 11px;
+      background: #f7faf6;
+    }
+
+    .modal .profile-info-list span {
+      color: #718074;
+      font-size: 11px;
+    }
+
+    .modal .profile-info-list strong {
+      overflow-wrap: anywhere;
+      color: #294239;
+      font-size: 13px;
+    }
+
+    .modal .language-preference-note {
+      margin: 6px 0 12px;
+      color: #68766b;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 360px) {
+      .profile-settings-card .profile-row {
+        min-height: 54px;
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .profile-settings-card .row-label {
+        font-size: 12px;
+      }
+    }
   </style>
   <link rel="stylesheet" href="../css/watering-schedule.css">
   <link rel="stylesheet" href="../css/farm-reports.css">
@@ -4232,96 +5579,107 @@
 <body>
   <div class="phone-frame">
     <main class="app-shell">
-      <header><span class="menu-placeholder" aria-hidden="true"></span>
-        <div><button class="bell" id="notifications-button" type="button" aria-label="Notifications"
-          aria-haspopup="dialog" aria-expanded="false" data-unread-count="0"><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-              <path d="M10 21h4"></path>
-            </svg></button><span class="avatar"></span></div>
-      </header>
-      <section class="welcome">
-        <p class="eyebrow">Good morning,</p>
-        <h1><span class="wave">👋</span></h1>
-        <p class="sub">Here’s your farm overview</p>
-      </section>
-      <section class="home-featured" aria-label="Featured farm guides">
-        <div class="home-featured-track" id="home-carousel-track">
+      <div class="home-dashboard" id="home-dashboard">
+        <header><a class="avatar" href="#profile" aria-label="Open profile" title="Open profile"></a>
+          <button class="bell" id="notifications-button" type="button" aria-label="Notifications"
+              aria-haspopup="dialog" aria-expanded="false" data-unread-count="0"><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                <path d="M10 21h4"></path>
+              </svg></button>
+        </header>
+        <section class="welcome">
+          <p class="eyebrow">Good morning,</p>
+          <h1><span class="wave">👋</span></h1>
+          <p class="sub">Your backyard garden, growth, and local climate at a glance.</p>
+        </section>
+        <section class="home-featured" aria-label="Featured gardening guide">
           <article class="home-slide guide">
-            <div class="home-slide-content"><span class="home-slide-kicker">Featured Guide</span>
-              <h2>Healthy Plants, Bigger Harvests</h2>
-              <p>Learn the basics of plant health, soil care, and proper nutrition.</p><button class="home-slide-action"
-                type="button" data-home-action="guide">Explore More →</button>
-            </div><img class="home-slide-art" src="plants (1).jpg" alt="Healthy green farm plant">
+            <div class="home-slide-content"><span class="home-slide-kicker">FEATURED GUIDE · BACKYARD GARDENING</span>
+              <h2>Grow healthier plants, one stage at a time</h2>
+              <p>Simple, practical guidance for plant care, garden records, and resilient planting.</p>
+              <button class="home-slide-action" type="button" data-home-action="guide">Explore guide <span aria-hidden="true">→</span></button>
+            </div><img class="home-slide-art" src="plants (1).jpg" alt="Healthy green plants growing in a garden">
           </article>
-          <article class="home-slide weather">
-            <div class="home-slide-content"><span class="home-slide-kicker">Weather Update</span>
-              <h2 id="home-weather-title">Loading current weather…</h2>
-              <p id="home-weather-description">Current conditions will appear when weather data is available.</p><button
-                class="home-slide-action" type="button" data-home-action="climate">Explore More →</button>
+        </section>
+        <section class="home-card home-plant-tracker" aria-labelledby="home-plant-title">
+          <div class="home-section-heading">
+            <div><p class="home-kicker">01 · PLANT GROWTH TRACKER</p><h2 id="home-plant-title">Follow each plant’s growth</h2>
+              <p>Track registered backyard plants and their latest recorded health and growth stage.</p></div>
+            <a class="home-link" href="#farm-logs">Open tracker <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="home-plant-metrics" aria-label="Plant monitoring summary">
+            <article><span>Plants monitored</span><strong id="home-plants-total">—</strong></article>
+            <article><span>Healthy</span><strong id="home-plants-healthy">—</strong></article>
+            <article><span>Possible issues</span><strong id="home-plants-issues">—</strong></article>
+          </div>
+          <p class="home-data-note" id="home-plants-note" role="status" aria-live="polite">Loading registered plants…</p>
+          <div class="home-list-block"><h3>Recently monitored</h3>
+            <div class="home-plant-list" id="home-recent-monitored"><p class="home-empty">Loading monitoring records…</p></div>
+          </div>
+        </section>
+        <section class="home-card home-climate" aria-labelledby="home-climate-title">
+          <div class="home-section-heading">
+            <div><p class="home-kicker">02 · CLIMATE RISK FORECASTER</p><h2 id="home-climate-title">Local weather for Sta. Maria</h2>
+              <p>Current conditions and forecast-based guidance for garden planning.</p></div>
+            <a class="home-link" href="#climate">Open forecast <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="home-weather-current">
+            <div class="home-weather-now">
+              <span class="home-current-icon" id="home-current-weather-icon" role="img" aria-label="Weather unavailable">☁</span>
+              <div><p id="home-current-condition">Loading local conditions…</p><strong id="home-current-temperature">—°C</strong></div>
             </div>
-            <div class="home-weather-visual" aria-hidden="true"><span class="home-weather-icon" id="home-weather-icon">☁</span><span
-                class="home-weather-temp" id="home-weather-banner-temperature">--°C<small>Loading weather…<br>Sta. Maria, Bulacan</small></span></div>
-          </article>
-          <article class="home-slide scanner">
-            <div class="home-slide-content"><span class="home-slide-kicker">Plant Scanner</span>
-              <h2>Check Plant Health</h2>
-              <p>AI-powered plant analysis to help identify possible visible stress, disease, or pest concerns.</p><button
-                class="home-slide-action" type="button" data-home-action="scan">Explore More →</button>
+            <div class="home-weather-details">
+              <div><span>Rain chance</span><strong id="home-current-rain">—</strong></div>
+              <div><span>Humidity</span><strong id="home-current-humidity">—</strong></div>
             </div>
-            <div class="home-scanner-visual" aria-hidden="true">
-              <div class="home-scanner-frame"><span class="home-scanner-icon">⌾</span><span
-                  class="home-scanner-line"></span></div>
+          </div>
+          <p class="home-data-note" id="home-weather-meta" role="status" aria-live="polite">Loading weather data…</p>
+          <div class="home-risk-panel">
+            <div class="home-risk-heading"><span class="home-risk-icon" id="home-climate-risk-icon" aria-hidden="true">◌</span>
+              <div><span class="home-risk-label">NEXT 24 HOURS</span><h3 id="home-climate-risk-title">Checking forecast…</h3></div>
             </div>
-          </article>
-        </div>
-        <div class="home-carousel-dots" role="tablist" aria-label="Featured slides"><button
-            class="home-carousel-dot active" type="button" role="tab" aria-label="Show plant guide" aria-selected="true"
-            data-carousel-slide="0"></button><button class="home-carousel-dot" type="button" role="tab"
-            aria-label="Show weather update" aria-selected="false" data-carousel-slide="1"></button><button
-            class="home-carousel-dot" type="button" role="tab" aria-label="Show plant scanner" aria-selected="false"
-            data-carousel-slide="2"></button></div>
-      </section>
-      <section class="stats" aria-label="Farm metrics">
-        <article class="stat">
-          <div class="stat-icon">🌿</div><strong id="plants-monitored-count">0</strong>
-          <p>Plants<br>Monitored</p>
-        </article>
-        <article class="stat">
-          <div class="stat-icon">💧</div><strong id="tasks-due-today-count">0</strong>
-          <p>Tasks<br>Due Today</p>
-        </article>
-        <article class="stat">
-          <div class="stat-icon" id="home-weather-stat-icon">☁</div><strong id="home-weather-temperature">--<small>°C</small></strong>
-          <p>Weather<br><span id="home-weather-condition">Loading…</span></p>
-        </article>
-        <article class="stat">
-          <div class="stat-icon">🪴</div><strong id="fertilizers-in-use-count">0</strong>
-          <p>Fertilizers<br>In Use</p>
-        </article>
-      </section>
-      <section class="quick" aria-label="Farm tools"><button id="community-alerts-card" type="button"><span
-            class="quick-icon">♧</span><b>Community Alerts</b><small>Stay informed from fellow
-            farmers</small></button><button id="watering-shortcut" type="button"><span class="quick-icon">💧</span><b>Watering</b><small>Manage watering
-            schedule</small></button><button><span class="quick-icon">📒</span><b>Farm Logs</b><small>View farm
-            activities</small></button><button id="reports-shortcut" type="button"><span class="quick-icon">📊</span><b>Reports</b><small>View
-            farm<br>reports</small></button></section>
-      <section class="home-articles" aria-labelledby="latest-articles-title">
-        <div class="home-articles-head">
-          <h2 id="latest-articles-title">Latest Articles</h2><button type="button" data-home-action="articles">View All
-            →</button>
-        </div>
-        <div class="home-article-list" id="home-article-list"></div>
-        <p class="home-articles-empty" id="home-articles-empty">No articles yet.</p>
-      </section>
-      <section class="activity">
-        <div class="section-head">
-          <h2>Recent Farm Activities</h2><button class="activity-view-all" type="button">View All</button>
-        </div>
-        <p class="dashboard-activity-feedback" id="dashboard-activity-feedback" role="status" aria-live="polite" hidden></p>
-        <div class="activity-list" id="recent-activity-list">
-          <p class="farm-log-empty">No activity yet.</p>
-        </div>
-      </section>
+            <p id="home-climate-risk-copy">Rainfall risk will appear when forecast data is available.</p>
+            <p class="home-recommendation" id="home-climate-recommendation">Gardening guidance will appear with the forecast.</p>
+          </div>
+          <div class="home-forecast-block"><h3>Upcoming forecast</h3>
+            <div class="home-forecast" id="home-climate-forecast" aria-live="polite"><p class="home-empty">Loading forecast…</p></div>
+          </div>
+          <div class="home-climate-alerts" id="home-climate-alerts" aria-live="polite">
+            <p class="home-empty">Checking active local alerts…</p>
+          </div>
+        </section>
+        <section class="home-card home-garden-log" aria-labelledby="home-garden-title">
+          <div class="home-section-heading">
+            <div><p class="home-kicker">03 · GARDEN LOG &amp; HARVEST ADVISOR</p><h2 id="home-garden-title">Your garden records</h2>
+              <p>Recent plants, monitoring, garden notes, and recorded harvest readiness.</p></div>
+            <a class="home-link" href="#farm-logs">View all <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="home-garden-grid">
+            <section class="home-garden-panel"><h3>Recently added plants</h3>
+              <div id="home-recent-added"><p class="home-empty">Loading plants…</p></div>
+            </section>
+            <section class="home-garden-panel"><h3>Latest monitoring records</h3>
+              <div id="home-latest-monitoring"><p class="home-empty">Loading monitoring records…</p></div>
+            </section>
+            <section class="home-garden-panel"><h3>Harvest readiness</h3>
+              <div id="home-harvest-ready"><p class="home-empty">Checking recorded growth stages…</p></div>
+            </section>
+            <section class="home-garden-panel"><h3>Recent garden notes</h3>
+              <div id="home-garden-notes"><p class="home-empty">Loading garden records…</p></div>
+            </section>
+          </div>
+        </section>
+        <section class="home-card home-activity activity" aria-labelledby="home-activity-title">
+          <div class="section-head">
+            <div><p class="home-kicker">YOUR LATEST RECORDS</p><h2 id="home-activity-title">Recent Farm Activities</h2></div>
+            <a class="activity-view-all" href="#farm-logs">View all in Farm Logs <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="dashboard-activity-feedback" id="dashboard-activity-feedback" role="status" aria-live="polite" hidden></p>
+          <div class="activity-list" id="recent-activity-list">
+            <p class="home-empty">Loading your recent activities…</p>
+          </div>
+        </section>
+      </div>
       <section class="new-screen" id="climate-screen">
         <div class="topbar"><span class="location">⌖</span>
           <div>
@@ -4405,36 +5763,33 @@
           <h1>Loading profile…</h1>
           <p>Loading account information…</p>
         </div>
-        <section class="profile-section">
-          <div class="screen-title"><span>FARM INFO</span></div>
-          <div class="profile-card">
-            <div class="profile-row"><span class="row-icon">♧</span><span class="row-label">Farm Information</span><span class="row-value">Manage ›</span></div>
-            <div class="profile-row"><span class="row-icon">⌖</span><span class="row-label">Farm Location &amp;
-                Size</span><span class="row-value">Edit ›</span></div>
-            <div class="profile-row"><span class="row-icon">▣</span><span class="row-label">Farm Reports &amp;
-                History</span><span class="row-value">View ›</span></div>
-          </div>
-        </section>
-        <section class="profile-section">
-          <div class="screen-title"><span>NOTIFICATIONS</span></div>
-          <div class="profile-card">
-            <div class="profile-row"><span class="row-icon">⌂</span><span class="row-label">Climate Alerts</span><button
-                class="toggle on"><i></i></button></div>
-            <div class="profile-row"><span class="row-icon">♧</span><span class="row-label">Community
-                Alerts</span><button class="toggle on"><i></i></button></div>
-            <div class="profile-row"><span class="row-icon">♧</span><span class="row-label">Scan Reminders</span><button
-                class="toggle"><i></i></button></div>
-          </div>
-        </section>
-        <section class="profile-section">
-          <div class="screen-title"><span>ACCOUNT</span></div>
-          <div class="profile-card">
-            <div class="profile-row"><span class="row-icon">⊕</span><span class="row-label">Language</span><span
-                class="row-value">Filipino</span></div>
-            <div class="profile-row"><span class="row-icon">♧</span><span class="row-label">Change Password</span><span
-                class="row-value">›</span></div>
-            <div class="profile-row signout"><span class="row-icon">⇥</span><span class="row-label">Sign Out</span>
-            </div>
+        <section class="profile-section profile-settings-section" aria-labelledby="profile-settings-title">
+          <div class="screen-title"><span id="profile-settings-title">SETTINGS</span></div>
+          <div class="profile-card profile-settings-card">
+            <button class="profile-row" type="button" data-profile-setting="personal-information">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
+              <span class="row-label">Personal Information</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="notifications">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>
+              <span class="row-label">Notifications</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="language">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>
+              <span class="row-label">Language</span><span class="row-value" id="profile-language-value">Filipino</span><span class="row-value profile-row-arrow" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="privacy-security">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+              <span class="row-label">Privacy &amp; Security</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="help-support">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.8 1.2-1.8 2.7M12 17h.01"></path></svg></span>
+              <span class="row-label">Help &amp; Support</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="about">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></span>
+              <span class="row-label">About</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
           </div>
         </section>
       </section>
@@ -4739,6 +6094,11 @@
       let farmActivityRequestId = null;
       let farmActivityRequestFingerprint = '';
       let registeredPlants = [];
+      let farmActivities = [];
+      let homePlantsState = 'loading';
+      let homePlantsError = '';
+      let homeActivitiesState = 'loading';
+      let homeActivitiesError = '';
       let plantsLoading = false;
       let plantsLoadPromise = null;
       let plantRegistrationSaving = false;
@@ -4859,70 +6219,175 @@
       updateNotificationBadge();
       void loadSavedNotifications();
       window.setInterval(() => { void loadSavedNotifications(); }, 60000);
-      const carousel = document.querySelector('.home-featured');
-      const carouselTrack = document.getElementById('home-carousel-track');
-      const carouselDots = [...document.querySelectorAll('[data-carousel-slide]')];
-      let carouselIndex = 0;
-      let carouselTimer = null;
-      let carouselStartX = 0;
-      let carouselDragging = false;
-      let carouselMoved = false;
-      let carouselSuppressClick = false;
-      const showCarouselSlide = (index) => {
-        carouselIndex = (index + carouselDots.length) % carouselDots.length;
-        carouselTrack.style.transition = '';
-        carouselTrack.style.transform = `translateX(-${carouselIndex * 100}%)`;
-        carouselDots.forEach((dot, dotIndex) => { const selected = dotIndex === carouselIndex; dot.classList.toggle('active', selected); dot.setAttribute('aria-selected', String(selected)); });
+      const guideTopics = [
+        {
+          id: 'growth',
+          title: 'Plant Growth Guide',
+          summary: 'Follow seed-to-fruit development and note changes over time.',
+          detailTitle: 'Track each stage of growth',
+          detail: 'For fruit-bearing plants, keep a simple record from planting through harvest. Not every plant follows every stage.',
+          imageClass: 'growth',
+          tips: [
+            'Record the planting date, then note visible stages such as seedling, vegetative growth, flowering, fruiting, and harvest when they apply.',
+            'Add a short observation or photo during each check so you can compare plant development over time.',
+            'Note changes in plant health alongside its growth stage to keep the record useful.',
+          ],
+        },
+        {
+          id: 'health',
+          title: 'Common Plant Diseases and Pest Problems',
+          summary: 'Notice possible symptoms and keep useful crop-health notes.',
+          detailTitle: 'Look for changes and record them',
+          detail: 'Regular observation and clear notes can help you follow possible disease or pest concerns in your plants.',
+          imageClass: 'health',
+          tips: [
+            'Look at leaves, stems, and fruit for spots, discoloration, holes, wilting, or visible pests.',
+            'Record the plant, date, affected area, and what changed; a clear photo can help compare later checks.',
+            'Treat scanner results as possible indicators and confirm concerns with local agricultural guidance before taking action.',
+          ],
+        },
+        {
+          id: 'climate',
+          title: 'Climate and Weather Risk Guide',
+          summary: 'Use forecasts and alerts to prepare for changing conditions.',
+          detailTitle: 'Plan around local weather risks',
+          detail: 'The study protocol highlights localized weather risks and alerts to help growers prepare for changing conditions.',
+          imageClass: 'climate',
+          tips: [
+            'Check local forecasts and available alerts for heavy rain, flooding, strong winds, and extreme heat.',
+            'Before expected severe weather, secure exposed containers and supports and check whether garden drainage needs attention.',
+            'After a weather event, note any impacts and actions taken in your garden records.',
+          ],
+        },
+        {
+          id: 'records',
+          title: 'Garden Logs and Harvest Guide',
+          summary: 'Keep activity, growth, and harvest records in one simple log.',
+          detailTitle: 'Make garden records easy to use',
+          detail: 'Consistent activity and harvest notes support the Farm Log and Post-Harvest focus described in the study protocol.',
+          imageClass: 'records',
+          tips: [
+            'For each activity, note the date, plant or crop, what you did, and any useful observation.',
+            'Keep growth and weather-related notes together so changes can be reviewed over time.',
+            'Record harvest dates and amounts, and note storage or preservation concerns after harvest.',
+          ],
+        },
+        {
+          id: 'backyard',
+          title: 'Backyard Gardening and Planting Information',
+          summary: 'Find accessible planting information for the plants you grow.',
+          detailTitle: 'Choose information that fits your garden',
+          detail: 'The protocol includes a Knowledge Hub for accessible, localized agricultural best practices and guides.',
+          imageClass: 'backyard',
+          tips: [
+            'Choose vegetables, herbs, fruits, or other plants that suit your available space and local conditions.',
+            'Keep a note of your current gardening practices and where you learned a planting method.',
+            'Use clear, localized guides and check crop-specific questions with trusted agricultural sources in your area.',
+          ],
+        },
+      ];
+      let activeGuideModal = null;
+      const renderGuideOverview = () => `
+        <div class="guide-modal-header">
+          <span class="guide-modal-kicker">TANIMTRACK · BACKYARD GARDENING</span>
+          <button class="guide-modal-close" type="button" data-guide-close aria-label="Close gardening guide">×</button>
+          <h2 id="guide-modal-title">Practical guides for your garden</h2>
+          <p>Explore simple topics on plant health, climate risks, garden records, and planting information.</p>
+        </div>
+        <div class="guide-modal-content">
+          <p class="guide-intro">Choose a topic for concise guidance connected to the research protocol's focus on crop monitoring, climate preparedness, farm records and post-harvest practices, and accessible planting information.</p>
+          <div class="guide-topic-grid">
+            ${guideTopics.map((topic, index) => `
+              <button class="guide-topic-card" type="button" data-guide-topic="${topic.id}" aria-label="Open ${topic.title}">
+                <span class="guide-topic-image guide-topic-image--${topic.imageClass}" aria-hidden="true"></span>
+                <span class="guide-topic-copy">
+                  <span class="guide-topic-number">0${index + 1} · GARDEN GUIDE</span>
+                  <strong>${topic.title}</strong>
+                  <small>${topic.summary}</small>
+                  <span class="guide-topic-arrow" aria-hidden="true">Read guide →</span>
+                </span>
+              </button>`).join('')}
+          </div>
+          <p class="guide-modal-note">General learning information only. For crop-specific disease or pest concerns, seek guidance from local agricultural personnel.</p>
+        </div>`;
+      const renderGuideDetail = (topic) => `
+        <div class="guide-modal-header">
+          <span class="guide-modal-kicker">TANIMTRACK · BACKYARD GARDENING</span>
+          <button class="guide-modal-close" type="button" data-guide-close aria-label="Close gardening guide">×</button>
+          <h2 id="guide-modal-title">${topic.title}</h2>
+          <p>${topic.summary}</p>
+        </div>
+        <div class="guide-modal-content guide-detail">
+          <button class="guide-back" type="button" data-guide-back="${topic.id}">← All guide topics</button>
+          <div class="guide-detail-hero">
+            <div class="guide-detail-image guide-topic-image--${topic.imageClass}" aria-hidden="true"></div>
+            <div class="guide-detail-copy">
+              <span>Garden learning guide</span>
+              <h2>${topic.detailTitle}</h2>
+              <p>${topic.detail}</p>
+            </div>
+          </div>
+          <ul class="guide-tips">${topic.tips.map((tip) => `<li>${tip}</li>`).join('')}</ul>
+          <p class="guide-modal-note">General learning information only. For crop-specific disease or pest concerns, seek guidance from local agricultural personnel.</p>
+        </div>`;
+      const openGuideModal = (trigger) => {
+        if (activeGuideModal) return;
+        const backdrop = document.createElement('div');
+        backdrop.className = 'guide-modal-backdrop';
+        backdrop.innerHTML = `<section class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" tabindex="-1">${renderGuideOverview()}</section>`;
+        const previousOverflow = document.body.style.overflow;
+        const closeGuideModal = () => {
+          document.removeEventListener('keydown', onGuideKeydown);
+          backdrop.remove();
+          document.body.style.overflow = previousOverflow;
+          activeGuideModal = null;
+          trigger.focus({ preventScroll: true });
+        };
+        const onGuideKeydown = (event) => {
+          if (event.key === 'Escape') {
+            closeGuideModal();
+            return;
+          }
+          if (event.key !== 'Tab') return;
+          const focusable = [...backdrop.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        };
+        backdrop.addEventListener('click', (event) => {
+          if (event.target === backdrop || event.target.closest('[data-guide-close]')) {
+            closeGuideModal();
+            return;
+          }
+          const topicButton = event.target.closest('[data-guide-topic]');
+          if (topicButton) {
+            const topic = guideTopics.find((item) => item.id === topicButton.dataset.guideTopic);
+            if (!topic) return;
+            backdrop.querySelector('.guide-modal').innerHTML = renderGuideDetail(topic);
+            backdrop.querySelector('.guide-back').focus();
+            return;
+          }
+          const backButton = event.target.closest('[data-guide-back]');
+          if (backButton) {
+            const previousTopic = backButton.dataset.guideBack;
+            backdrop.querySelector('.guide-modal').innerHTML = renderGuideOverview();
+            backdrop.querySelector(`[data-guide-topic="${previousTopic}"]`)?.focus();
+          }
+        });
+        document.body.append(backdrop);
+        document.body.style.overflow = 'hidden';
+        activeGuideModal = backdrop;
+        document.addEventListener('keydown', onGuideKeydown);
+        backdrop.querySelector('.guide-modal-close').focus();
       };
-      const stopCarousel = () => { if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; } };
-      const startCarousel = () => { stopCarousel(); carouselTimer = setTimeout(() => { showCarouselSlide(carouselIndex + 1); startCarousel(); }, 4000); };
-      carouselDots.forEach((dot) => dot.addEventListener('click', () => { showCarouselSlide(Number(dot.dataset.carouselSlide)); startCarousel(); }));
-      carousel.addEventListener('pointerdown', (event) => {
-        if (event.button !== undefined && event.button !== 0) return;
-        carouselDragging = true;
-        carouselMoved = false;
-        carouselStartX = event.clientX;
-        stopCarousel();
-        try { carousel.setPointerCapture?.(event.pointerId); } catch { }
-        event.preventDefault();
-      });
-      carousel.addEventListener('pointermove', (event) => {
-        if (!carouselDragging) return;
-        const distance = event.clientX - carouselStartX;
-        if (Math.abs(distance) > 4) carouselMoved = true;
-        if (!carouselMoved) return;
-        event.preventDefault();
-        const width = carousel.clientWidth || 1;
-        carouselTrack.style.transition = 'none';
-        carouselTrack.style.transform = `translateX(calc(${-carouselIndex * 100}% + ${distance}px))`;
-      });
-      const finishCarouselDrag = (event) => {
-        if (!carouselDragging) return;
-        const distance = event.clientX - carouselStartX;
-        carouselDragging = false;
-        if (carousel.hasPointerCapture?.(event.pointerId)) carousel.releasePointerCapture(event.pointerId);
-        if (carouselMoved) {
-          carouselSuppressClick = true;
-          const threshold = Math.max(42, carousel.clientWidth * .14);
-          showCarouselSlide(Math.abs(distance) > threshold ? carouselIndex + (distance < 0 ? 1 : -1) : carouselIndex);
-        } else {
-          showCarouselSlide(carouselIndex);
-        }
-        startCarousel();
-      };
-      carousel.addEventListener('pointerup', finishCarouselDrag);
-      carousel.addEventListener('pointercancel', (event) => { if (carouselDragging) { carouselDragging = false; showCarouselSlide(carouselIndex); startCarousel(); } event.preventDefault(); });
-      window.addEventListener('pointerup', finishCarouselDrag);
-      window.addEventListener('pointercancel', () => { if (carouselDragging) { carouselDragging = false; showCarouselSlide(carouselIndex); startCarousel(); } });
-      carousel.addEventListener('click', (event) => { if (carouselSuppressClick) { event.preventDefault(); event.stopPropagation(); carouselSuppressClick = false; } }, true);
-      startCarousel();
-      document.querySelectorAll('[data-home-action]').forEach((action) => action.addEventListener('click', () => {
-        const actionName = action.dataset.homeAction;
-        if (actionName === 'climate' || actionName === 'scan') { location.hash = actionName; return; }
-        if (actionName === 'guide') modal('Plant health guide', '<p>Explore practical guidance for healthier crops, stronger soil, and better harvests.</p>');
-        if (actionName === 'articles') modal('Latest Articles', '<p>More practical farm guides and seasonal advice will appear here as they become available.</p>');
-        if (actionName === 'article') modal(action.closest('.home-article').querySelector('h3').textContent, `<p>${action.closest('.home-article').querySelector('p').textContent}</p><p><strong>${action.closest('.home-article').querySelector('.home-article-meta').textContent}</strong></p>`);
-      }));
+      document.querySelectorAll('[data-home-action="guide"]').forEach((action) => action.addEventListener('click', () => openGuideModal(action)));
       const climateScreen = document.getElementById('climate-screen');
       const climateStatus = document.getElementById('climate-status');
       const climateForecast = document.getElementById('climate-forecast');
@@ -4931,13 +6396,18 @@
       const climateRiskCopy = document.getElementById('climate-risk-copy');
       const climateCurrentSummary = document.getElementById('climate-current-summary');
       const climateAdvisory = document.getElementById('climate-advisory');
-      const homeWeatherTitle = document.getElementById('home-weather-title');
-      const homeWeatherDescription = document.getElementById('home-weather-description');
-      const homeWeatherIcon = document.getElementById('home-weather-icon');
-      const homeWeatherBannerTemperature = document.getElementById('home-weather-banner-temperature');
-      const homeWeatherStatIcon = document.getElementById('home-weather-stat-icon');
-      const homeWeatherTemperature = document.getElementById('home-weather-temperature');
-      const homeWeatherCondition = document.getElementById('home-weather-condition');
+      const homeCurrentWeatherIcon = document.getElementById('home-current-weather-icon');
+      const homeCurrentCondition = document.getElementById('home-current-condition');
+      const homeCurrentTemperature = document.getElementById('home-current-temperature');
+      const homeCurrentRain = document.getElementById('home-current-rain');
+      const homeCurrentHumidity = document.getElementById('home-current-humidity');
+      const homeWeatherMeta = document.getElementById('home-weather-meta');
+      const homeClimateRiskIcon = document.getElementById('home-climate-risk-icon');
+      const homeClimateRiskTitle = document.getElementById('home-climate-risk-title');
+      const homeClimateRiskCopy = document.getElementById('home-climate-risk-copy');
+      const homeClimateRecommendation = document.getElementById('home-climate-recommendation');
+      const homeClimateForecast = document.getElementById('home-climate-forecast');
+      const homeClimateAlerts = document.getElementById('home-climate-alerts');
       const pagasaWarningsUrl = 'https://www.pagasa.dost.gov.ph/weather';
       let climateData = null;
       let climateLoading = false;
@@ -4996,35 +6466,46 @@
       const renderHomeWeather = (data) => {
         const current = data?.current;
         if (!current) {
-          homeWeatherTitle.textContent = 'Weather unavailable';
-          homeWeatherDescription.textContent = 'Current conditions are unavailable.';
-          homeWeatherIcon.textContent = '☁';
-          homeWeatherBannerTemperature.innerHTML = '—°C<small>Weather unavailable</small>';
-          homeWeatherStatIcon.textContent = '☁';
-          homeWeatherTemperature.innerHTML = '—<small>°C</small>';
-          homeWeatherCondition.textContent = 'Unavailable';
+          homeCurrentWeatherIcon.textContent = '☁';
+          homeCurrentWeatherIcon.setAttribute('aria-label', 'Weather condition unavailable');
+          homeCurrentCondition.textContent = 'Weather unavailable';
+          homeCurrentTemperature.textContent = '—°C';
+          homeCurrentRain.textContent = '—';
+          homeCurrentHumidity.textContent = '—';
           return;
         }
 
         const [icon, description] = climateWeather(current.weather_code);
-        const weatherCode = Number(current.weather_code);
-        const isRaining = (weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82);
-        const condition = isRaining
-          ? 'Raining'
-          : description.replace(/\b[a-z]/g, (character) => character.toUpperCase());
-        const temperature = climateNumber(current.temperature);
-        const locationName = String(data.location?.name || 'Local forecast').replace(/, Philippines$/i, '');
-
-        homeWeatherTitle.textContent = condition;
-        homeWeatherDescription.textContent = `Current conditions in ${locationName}.`;
-        homeWeatherIcon.textContent = icon;
-        homeWeatherBannerTemperature.innerHTML = `${climateEscape(temperature)}°C<small>${climateEscape(condition)}<br>${climateEscape(locationName)}</small>`;
-        homeWeatherStatIcon.textContent = icon;
-        homeWeatherTemperature.innerHTML = `${climateEscape(temperature)}<small>°C</small>`;
-        homeWeatherCondition.textContent = condition;
+        homeCurrentWeatherIcon.textContent = icon;
+        homeCurrentWeatherIcon.setAttribute('aria-label', description);
+        homeCurrentCondition.textContent = description;
+        homeCurrentTemperature.textContent = `${climateNumber(current.temperature)}°C`;
+        homeCurrentRain.textContent = current.rain_probability === null || current.rain_probability === undefined
+          ? '—'
+          : `${climateNumber(current.rain_probability)}%`;
+        homeCurrentHumidity.textContent = current.relative_humidity === null || current.relative_humidity === undefined
+          ? '—'
+          : `${climateNumber(current.relative_humidity)}%`;
+        const freshness = data.freshness || {};
+        const updatedAt = freshness.observed_at
+          ? climateDate(freshness.observed_at, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+          : '';
+        const locationName = String(data.location?.name || 'Sta. Maria, Bulacan').replace(/, Philippines$/i, '');
+        homeWeatherMeta.textContent = [
+          locationName,
+          'Open-Meteo',
+          updatedAt ? `Updated ${updatedAt}` : '',
+          freshness.stale ? 'Saved weather snapshot' : '',
+          freshness.refresh_error ? 'Live refresh unavailable' : '',
+        ].filter(Boolean).join(' · ');
       };
       const climateDate = (value, options) => {
-        const date = new Date(String(value).replace(' ', 'T') + (String(value).includes('+') ? '' : '+08:00'));
+        const source = String(value || '');
+        const localValue = /^\d{4}-\d{2}-\d{2}$/.test(source)
+          ? `${source}T12:00:00`
+          : source.replace(' ', 'T');
+        const dateValue = /(?:Z|[+-]\d{2}:\d{2})$/i.test(localValue) ? localValue : `${localValue}+08:00`;
+        const date = new Date(dateValue);
         if (Number.isNaN(date.getTime())) return '—';
         return new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', ...options }).format(date);
       };
@@ -5119,12 +6600,49 @@
         ].filter(Boolean);
         climateCurrentSummary.textContent = summary.length ? `Current · ${summary.join(' · ')} · local forecast screening, not an official warning` : 'Current measurements unavailable';
         climateAdvisory.textContent = risk.startsWith('High')
-          ? `The next 24-hour forecast indicates a high chance of rain or at least ${thresholds.high_precipitation_mm} mm of forecast rainfall. Check field drainage and local conditions before exposed work. This screening is not an official warning.`
+          ? `The next 24-hour forecast indicates a high chance of rain or at least ${thresholds.high_precipitation_mm} mm of forecast rainfall. Check garden drainage and secure exposed containers or supports. This screening is not an official warning.`
           : risk.startsWith('Rain')
-            ? 'Rain is possible in the next 24 hours. Check the hourly forecast and local conditions when planning field work. This screening is not an official warning.'
+            ? 'Rain is possible in the next 24 hours. Check the hourly forecast and local conditions before watering or outdoor garden work. This screening is not an official warning.'
             : risk.startsWith('Low')
-              ? 'No elevated rain indicator was calculated from the next 24-hour forecast. Weather can change; check local conditions before field work.'
-              : 'Rainfall forecast values are unavailable for the next 24 hours. Check local conditions before field work.';
+              ? 'No elevated rain indicator was calculated from the next 24-hour forecast. Check soil moisture before watering, and keep an eye on changing local conditions.'
+              : 'Rainfall forecast values are unavailable for the next 24 hours. Check current local conditions and soil moisture before garden work.';
+      };
+      const renderHomeClimateSummary = (data) => {
+        const risk = climateRiskTitle.textContent;
+        homeClimateRiskIcon.textContent = risk.startsWith('High') ? '⚠' : risk.startsWith('Rain') ? '☂' : risk.startsWith('Low') ? '✓' : '◌';
+        homeClimateRiskTitle.textContent = risk;
+        homeClimateRiskCopy.textContent = climateRiskCopy.textContent;
+        homeClimateRecommendation.textContent = climateAdvisory.textContent;
+
+        const daily = Array.isArray(data.daily) ? data.daily.slice(0, 3) : [];
+        homeClimateForecast.innerHTML = daily.length
+          ? daily.map((day) => {
+            const [icon, description] = climateWeather(day.weather_code);
+            const date = String(day.forecast_at || '').slice(0, 10);
+            const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            const label = date === today ? 'Today' : climateDate(day.forecast_at, { weekday: 'short' });
+            const rainChance = day.precipitation_probability === null || day.precipitation_probability === undefined
+              ? '—'
+              : `${climateNumber(day.precipitation_probability)}%`;
+            return `<article class="home-forecast-day" aria-label="${climateEscape(`${label}: ${description}; high ${climateNumber(day.temperature_max)} degrees; low ${climateNumber(day.temperature_min)} degrees; rain chance ${rainChance}`)}"><span>${climateEscape(label)}</span><span class="home-forecast-icon" role="img" aria-label="${climateEscape(description)}">${icon}</span><strong>${climateNumber(day.temperature_max)}°</strong><small>${climateNumber(day.temperature_min)}° low</small><small class="home-forecast-rain">☂ ${climateEscape(rainChance)}</small></article>`;
+          }).join('')
+          : '<p class="home-empty">Forecast data is not available right now.</p>';
+
+        const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+        const alertMarkup = alerts.length
+          ? alerts.map((alert) => `<article class="home-local-alert"><span class="home-alert-badge">${climateEscape(String(alert.severity || 'Alert').toUpperCase())}</span><strong>${climateEscape(alert.title || 'Local weather alert')}</strong><p>${climateEscape(alert.description || 'Details are unavailable.')}</p><small>${climateEscape(alert.source || 'Local alert')} · ${climateEscape(alert.location || 'Sta. Maria')}</small></article>`).join('')
+          : '<p class="home-no-alerts">No active local alerts were returned.</p>';
+        homeClimateAlerts.innerHTML = `${alertMarkup}<p class="home-alert-source">Official PAGASA alerts are not connected in-app. <a href="${pagasaWarningsUrl}" target="_blank" rel="noopener noreferrer">Check PAGASA warnings</a>.</p>`;
+      };
+      const renderHomeClimateUnavailable = (message) => {
+        renderHomeWeather(null);
+        homeWeatherMeta.textContent = 'Weather data is currently unavailable.';
+        homeClimateRiskIcon.textContent = '◌';
+        homeClimateRiskTitle.textContent = 'Forecast unavailable';
+        homeClimateRiskCopy.textContent = message || 'No forecast is available to screen for local rainfall risk.';
+        homeClimateRecommendation.textContent = 'Check current local conditions and soil moisture before watering or outdoor garden work.';
+        homeClimateForecast.innerHTML = `<p class="home-empty">${climateEscape(message || 'Forecast data is not available right now.')}</p>`;
+        homeClimateAlerts.innerHTML = `<p class="home-no-alerts">Local alerts could not be loaded.</p><p class="home-alert-source">Check <a href="${pagasaWarningsUrl}" target="_blank" rel="noopener noreferrer">PAGASA official warnings</a> for current advisories.</p>`;
       };
       const renderClimate = (data) => {
         climateData = data;
@@ -5133,6 +6651,7 @@
         renderClimateForecast(data);
         renderClimateAlerts(data);
         renderClimateRisk(data);
+        renderHomeClimateSummary(data);
       };
       const loadClimate = async () => {
         if (climateLoading || (climateData && Date.now() - climateLastRequestAt < 30000)) return;
@@ -5150,13 +6669,17 @@
           console.error('Unable to load climate data:', error);
           climateStatus.innerHTML = `<i class="dot"></i>${climateEscape(climateData ? 'Showing last saved weather · Live refresh failed' : 'Weather unavailable · ' + (error.message || 'Check the PHP service'))}`;
           if (!climateData) {
-            renderHomeWeather(null);
+            renderHomeClimateUnavailable(error.message || 'Try again when weather data is available.');
             climateForecast.innerHTML = '<div class="forecast-card today"><b>No data</b><div class="weather">—</div><strong>Unavailable</strong><div class="progress"><i></i></div></div>';
             climateAlertsList.innerHTML = `<article class="alert advisory"><span class="alert-icon">◦</span><span class="badge">INFO</span><h3>Weather data unavailable</h3><p>${climateEscape(error.message || 'Try again when the weather service is available.')}</p><a class="source" href="${pagasaWarningsUrl}" target="_blank" rel="noopener noreferrer">› &nbsp; Check PAGASA official warnings</a></article>`;
             climateRiskTitle.textContent = 'Risk unavailable';
             climateRiskCopy.textContent = 'No verified forecast is available to calculate local rainfall potential.';
             climateCurrentSummary.textContent = 'Live weather measurements unavailable';
-            climateAdvisory.textContent = 'No forecast is available for farm planning. Check current local conditions and official warnings.';
+            climateAdvisory.textContent = 'No forecast is available for garden planning. Check current local conditions and official warnings.';
+          } else {
+            renderHomeWeather(climateData);
+            renderHomeClimateSummary(climateData);
+            homeWeatherMeta.textContent = 'Showing the saved weather snapshot; live refresh failed.';
           }
         } finally {
           climateLoading = false;
@@ -5190,15 +6713,10 @@
       window.setInterval(() => {
         if ((!location.hash.slice(1) || location.hash.slice(1) === 'climate') && Date.now() - climateLastRequestAt >= climateRefreshIntervalSeconds * 1000) loadClimate();
       }, 60000);
-      const showRoute = () => { const route = location.hash.slice(1); const active = routes.includes(route) ? route : ''; const isCommunityRoute = active === 'community-alerts'; shell.classList.toggle('new-route', Boolean(active)); shell.classList.toggle('community-route', isCommunityRoute); addedScreens.forEach((screen) => screen.classList.toggle('active', screen.id === `${active}-screen`)); addedNav.style.display = isCommunityRoute ? 'none' : 'grid'; addedNav.querySelectorAll('button[data-route]').forEach((button) => button.classList.toggle('active', button.dataset.route === (active || 'home'))); if (active === 'farm-logs' || !active) { loadFarmActivities(); loadRegisteredPlants(); } if (active === 'climate') loadClimate(); };
-      const farmLogsCard = document.querySelector('.quick button:nth-child(3)');
-      farmLogsCard.addEventListener('click', () => { previousRoute = location.hash.slice(1) || ''; location.hash = 'farm-logs'; });
-      document.getElementById('watering-shortcut').addEventListener('click', () => { previousRoute = location.hash.slice(1) || ''; location.hash = 'watering'; });
+      const showRoute = () => { const route = location.hash.slice(1); const active = routes.includes(route) ? route : ''; const isCommunityRoute = active === 'community-alerts'; shell.classList.toggle('new-route', Boolean(active)); shell.classList.toggle('community-route', isCommunityRoute); addedScreens.forEach((screen) => screen.classList.toggle('active', screen.id === `${active}-screen`)); addedNav.style.display = isCommunityRoute ? 'none' : 'grid'; addedNav.querySelectorAll('button[data-route]').forEach((button) => button.classList.toggle('active', button.dataset.route === (active || 'home'))); if (active === 'farm-logs' || !active) { loadFarmActivities(); loadRegisteredPlants(); } if (active === 'climate' || !active) loadClimate(); };
       document.getElementById('watering-back').addEventListener('click', () => { location.hash = previousRoute || ''; previousRoute = ''; });
-      document.getElementById('reports-shortcut').addEventListener('click', () => { previousRoute = location.hash.slice(1) || ''; location.hash = 'reports'; });
       document.getElementById('reports-back').addEventListener('click', () => { location.hash = previousRoute || ''; });
       document.getElementById('reports-view-watering').addEventListener('click', () => { previousRoute = 'reports'; location.hash = 'watering'; });
-      document.getElementById('community-alerts-card').addEventListener('click', () => { previousRoute = location.hash.slice(1) || ''; location.hash = 'community-alerts'; });
       document.getElementById('community-back').addEventListener('click', () => { location.hash = previousRoute; });
       document.getElementById('community-notifications-button').addEventListener('click', openNotifications);
       const communityCategoryLabels = { pest: 'Pest Report', flood: 'Flood Update', weather: 'Weather', tips: 'Tips' };
@@ -5390,7 +6908,6 @@
       document.getElementById('farm-logs-back').addEventListener('click', () => { location.hash = previousRoute; });
       document.getElementById('farm-log-add').addEventListener('click', () => { previousRoute = 'farm-logs'; location.hash = 'add'; });
       const dateFromToday = (offset) => { const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); };
-      let farmActivities = [];
       const escapeHtml = (value) => String(value || '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
       const createFarmActivityRequestId = () => {
         const webCrypto = window.crypto;
@@ -5413,6 +6930,92 @@
         return dateValue && !Number.isNaN(date.getTime())
           ? date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
           : 'Not scanned yet';
+      };
+      const homePlantTimestamp = (value) => {
+        const timestamp = new Date(String(value || '').replace(' ', 'T')).getTime();
+        return Number.isFinite(timestamp) ? timestamp : 0;
+      };
+      const homePlantRow = (plant, subtitle, icon = '🌱') => `<div class="home-record-row"><span class="home-record-icon" aria-hidden="true">${icon}</span><span><strong>${escapeHtml(plant.name || 'Unnamed plant')}</strong><small>${escapeHtml(subtitle)}</small></span></div>`;
+      const homeMonitoredPlantRow = (plant) => {
+        const scan = plant.latest_scan || {};
+        const health = scan.health_status || 'Status not recorded';
+        const stage = plant.growth_stage || scan.growth_stage || 'Growth stage not recorded';
+        const date = plantDateLabel(scan.scanned_at);
+        const url = `/plant-monitoring.html?plant_id=${encodeURIComponent(String(plant.id))}`;
+        return `<a class="home-record-row home-monitored-row" href="${url}"><span class="home-record-icon" aria-hidden="true">🌿</span><span><strong>${escapeHtml(plant.name || 'Unnamed plant')}</strong><small>${escapeHtml(health)} · ${escapeHtml(stage)}</small><small>Last monitored ${escapeHtml(date)}</small></span><span class="home-record-chevron" aria-hidden="true">›</span></a>`;
+      };
+      const renderHomePlantTracker = () => {
+        const total = document.getElementById('home-plants-total');
+        const healthyCount = document.getElementById('home-plants-healthy');
+        const issueCount = document.getElementById('home-plants-issues');
+        const note = document.getElementById('home-plants-note');
+        const list = document.getElementById('home-recent-monitored');
+        if (homePlantsState === 'loading') {
+          total.textContent = healthyCount.textContent = issueCount.textContent = '—';
+          note.textContent = 'Loading registered plants and monitoring records…';
+          list.innerHTML = '<p class="home-empty">Loading monitoring records…</p>';
+          return;
+        }
+        if (homePlantsState === 'error') {
+          total.textContent = healthyCount.textContent = issueCount.textContent = '—';
+          note.textContent = 'Plant monitoring data could not be loaded.';
+          list.innerHTML = `<p class="home-empty">${escapeHtml(homePlantsError || 'Unable to load monitoring records.')}</p><button class="home-inline-retry" type="button" data-home-retry-plants>Retry</button>`;
+          return;
+        }
+        const monitored = registeredPlants.filter((plant) => plant.latest_scan).sort((a, b) => homePlantTimestamp(b.latest_scan.scanned_at) - homePlantTimestamp(a.latest_scan.scanned_at));
+        const healthy = monitored.filter((plant) => String(plant.latest_scan.health_status || '').toLowerCase() === 'healthy').length;
+        const possibleIssues = monitored.filter((plant) => {
+          const status = String(plant.latest_scan.health_status || '').trim().toLowerCase();
+          return status && status !== 'healthy';
+        }).length;
+        total.textContent = String(monitored.length);
+        healthyCount.textContent = String(healthy);
+        issueCount.textContent = String(possibleIssues);
+        note.textContent = `${registeredPlants.length} registered plant${registeredPlants.length === 1 ? '' : 's'} · counts use each plant’s latest saved monitoring record.`;
+        list.innerHTML = monitored.length
+          ? monitored.slice(0, 3).map(homeMonitoredPlantRow).join('')
+          : '<p class="home-empty">No monitoring records yet. Add a plant scan to start tracking growth and health.</p>';
+      };
+      const renderHomeGardenLog = () => {
+        const recentAdded = document.getElementById('home-recent-added');
+        const latestMonitoring = document.getElementById('home-latest-monitoring');
+        const harvestReady = document.getElementById('home-harvest-ready');
+        const gardenNotes = document.getElementById('home-garden-notes');
+        if (homePlantsState === 'loading') {
+          recentAdded.innerHTML = '<p class="home-empty">Loading plants…</p>';
+          latestMonitoring.innerHTML = '<p class="home-empty">Loading monitoring records…</p>';
+          harvestReady.innerHTML = '<p class="home-empty">Checking recorded growth stages…</p>';
+        } else if (homePlantsState === 'error') {
+          const error = `<p class="home-empty">${escapeHtml(homePlantsError || 'Unable to load plant records.')}</p><button class="home-inline-retry" type="button" data-home-retry-plants>Retry</button>`;
+          recentAdded.innerHTML = latestMonitoring.innerHTML = harvestReady.innerHTML = error;
+        } else {
+          const byNewest = (a, b) => homePlantTimestamp(b.created_at || b.planted_on) - homePlantTimestamp(a.created_at || a.planted_on);
+          const newestPlants = [...registeredPlants].sort(byNewest).slice(0, 3);
+          recentAdded.innerHTML = newestPlants.length
+            ? newestPlants.map((plant) => homePlantRow(plant, plant.species || (plant.created_at ? `Registered ${plantDateLabel(plant.created_at)}` : 'Registered plant'))).join('')
+            : '<p class="home-empty">No plants registered yet.</p>';
+          const monitored = registeredPlants.filter((plant) => plant.latest_scan).sort((a, b) => homePlantTimestamp(b.latest_scan.scanned_at) - homePlantTimestamp(a.latest_scan.scanned_at)).slice(0, 3);
+          latestMonitoring.innerHTML = monitored.length
+            ? monitored.map((plant) => homePlantRow(plant, `${plant.latest_scan.health_status || 'Status not recorded'} · ${plantDateLabel(plant.latest_scan.scanned_at)}`, '🔎')).join('')
+            : '<p class="home-empty">No plant monitoring records yet.</p>';
+          const readyPlants = registeredPlants.filter((plant) => String(plant.growth_stage || plant.latest_scan?.growth_stage || '').trim().toLowerCase() === 'ready for harvest');
+          harvestReady.innerHTML = readyPlants.length
+            ? readyPlants.map((plant) => homePlantRow(plant, 'Recorded growth stage: Ready for Harvest', '🌾')).join('')
+            : '<p class="home-empty">No plants have a recorded “Ready for Harvest” stage.</p>';
+        }
+        if (homeActivitiesState === 'loading') {
+          gardenNotes.innerHTML = '<p class="home-empty">Loading garden records…</p>';
+        } else if (homeActivitiesState === 'error') {
+          gardenNotes.innerHTML = `<p class="home-empty">${escapeHtml(homeActivitiesError || 'Unable to load garden records.')}</p>`;
+        } else {
+          const notes = farmActivities
+            .filter((activity) => activity.type === 'Garden Log' || activity.type === 'Harvest')
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+            .slice(0, 3);
+          gardenNotes.innerHTML = notes.length
+            ? notes.map((activity) => `<div class="home-record-row"><span class="home-record-icon" aria-hidden="true">${activityIconForType(activity.type)}</span><span><strong>${escapeHtml(activity.title)}</strong><small>${escapeHtml(activityDisplayLabel(activity))} · ${escapeHtml(activity.related || 'No plant linked')}</small><small>${escapeHtml(farmActivityDateLabel(activity.date))}</small></span></div>`).join('')
+            : '<p class="home-empty">No garden notes or harvest records yet.</p>';
+        }
       };
       const plantMeasurementLabel = (value) => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
       const renderRegisteredPlants = () => {
@@ -5441,6 +7044,8 @@
             image.replaceWith(fallback);
           }, { once: true });
         });
+        renderHomePlantTracker();
+        renderHomeGardenLog();
       };
       const renderActivityPlantOptions = (selectedId = '') => {
         if (!activityPlantSelect) return;
@@ -5452,6 +7057,12 @@
       const loadRegisteredPlants = () => {
         if (plantsLoadPromise) return plantsLoadPromise;
         plantsLoading = true;
+        if (homePlantsState !== 'ready') {
+          homePlantsState = 'loading';
+          renderHomePlantTracker();
+          renderHomeGardenLog();
+        }
+        homePlantsError = '';
         plantsLoadPromise = (async () => {
           try {
             const response = await fetch('/api/plants.php', {
@@ -5469,14 +7080,17 @@
               ...registeredPlants.filter((plant) => !fetchedPlantIds.has(plant.id)),
               ...result.plants,
             ];
+            homePlantsState = 'ready';
             renderRegisteredPlants();
             setRegisteredPlantsFeedback('', '');
             return true;
           } catch (error) {
             console.error('Unable to load registered plants:', error);
             registeredPlants = [];
+            homePlantsState = 'error';
+            homePlantsError = error.message || 'Unable to load registered plants. Please try again.';
             renderRegisteredPlants();
-            setRegisteredPlantsFeedback(error.message || 'Unable to load registered plants. Please try again.', 'error');
+            setRegisteredPlantsFeedback(homePlantsError, 'error');
             return false;
           } finally {
             plantsLoading = false;
@@ -5485,6 +7099,11 @@
         })();
         return plantsLoadPromise;
       };
+      window.addEventListener('tanodbukid:plants-changed', () => { void loadRegisteredPlants(); });
+      document.getElementById('home-dashboard').addEventListener('click', (event) => {
+        if (event.target.closest('[data-home-retry-plants]')) loadRegisteredPlants();
+        if (event.target.closest('a[href="#farm-logs"]')) previousRoute = location.hash.slice(1) || '';
+      });
       const openPlantRegistration = () => {
         const backdrop = modal('Register a plant', '<form class="plant-registration-form" id="plant-registration-form"><label for="plant-name">Plant name</label><input id="plant-name" name="name" maxlength="120" placeholder="e.g. North field tomato" required><label for="plant-species">Species or variety <span>(optional)</span></label><input id="plant-species" name="species" maxlength="120" placeholder="e.g. Tomato"><label for="plant-location">Location <span>(optional)</span></label><input id="plant-location" name="location" maxlength="200" placeholder="e.g. Greenhouse bed 2"><label for="plant-planted-on">Planting date <span>(optional)</span></label><input id="plant-planted-on" name="planted_on" type="date"><p class="plant-registration-error" id="plant-registration-error" role="alert"></p></form>', '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="plant-registration-form" id="save-registered-plant">Save plant</button>');
         const form = backdrop.querySelector('#plant-registration-form');
@@ -5517,6 +7136,8 @@
               throw new Error(fieldErrors?.join(' ') || result.message || 'Unable to register this plant.');
             }
             registeredPlants = [result.plant, ...registeredPlants.filter((plant) => plant.id !== result.plant.id)];
+            homePlantsState = 'ready';
+            homePlantsError = '';
             renderRegisteredPlants();
             renderActivityPlantOptions(result.plant.id);
             window.dispatchEvent(new CustomEvent('tanodbukid:plants-changed'));
@@ -5656,6 +7277,10 @@
         if (!force && (farmActivityRequestPending || farmActivitySaving)) return false;
         if (force) farmActivityLoadVersion += 1;
         farmActivityRequestPending = true;
+        homeActivitiesState = 'loading';
+        homeActivitiesError = '';
+        renderHomeGardenLog();
+        renderRecentActivities();
         const requestVersion = ++farmActivityLoadVersion;
         try {
           const response = await fetch('/api/farm-activities.php', {
@@ -5675,14 +7300,20 @@
           }
           if (requestVersion !== farmActivityLoadVersion) return;
           farmActivities = result.activities.map(normalizeFarmActivity);
+          homeActivitiesState = 'ready';
           renderFarmLogs(selectedFarmLogFilter);
           renderRecentActivities();
+          renderHomeGardenLog();
           if (farmLogFeedback.dataset.kind === 'error') setFarmLogFeedback('', '');
           if (dashboardActivityFeedback.dataset.kind === 'error') setDashboardActivityFeedback('', '');
           return true;
         } catch (error) {
           if (requestVersion !== farmActivityLoadVersion) return false;
           console.error('Unable to load farm activities:', error);
+          homeActivitiesState = 'error';
+          homeActivitiesError = error.message || 'Unable to load farm activities. Please try again.';
+          renderRecentActivities();
+          renderHomeGardenLog();
           setFarmLogFeedback(error.message || 'Unable to load farm activities. Please try again.', 'error');
           setDashboardActivityFeedback(error.message || 'Unable to load farm activities. Please try again.', 'error');
           return false;
@@ -5708,7 +7339,15 @@
           : date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
       };
       const renderRecentActivities = () => {
-        const activities = farmActivities.slice(0, 5);
+        if (homeActivitiesState === 'loading') {
+          recentActivityList.innerHTML = '<p class="home-empty">Loading your recent activities…</p>';
+          return;
+        }
+        if (homeActivitiesState === 'error') {
+          recentActivityList.innerHTML = `<p class="home-empty">${escapeHtml(homeActivitiesError || 'Unable to load recent activities.')}</p><button class="home-inline-retry" type="button" data-home-retry-activities>Retry</button>`;
+          return;
+        }
+        const activities = [...farmActivities].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 5);
         recentActivityList.innerHTML = activities.length
           ? activities.map((activity) => {
             const icon = activityIconForType(activity.type);
@@ -5722,9 +7361,12 @@
               : '';
             return `<article class="activity-row"><span class="activity-icon" aria-hidden="true">${icon}</span><span class="activity-copy"><b>${escapeHtml(activity.title)}</b><small>${escapeHtml(activityDisplayLabel(activity))} · ${escapeHtml(relatedPlant)} · ${escapeHtml(farmActivityDateLabel(activity.date))}</small>${growthStage}<small class="activity-preview">${escapeHtml(activityDetails)}</small></span><span class="chevron" aria-hidden="true">›</span></article>`;
           }).join('')
-          : '<p class="farm-log-empty">No activity yet.</p>';
+          : '<p class="home-empty">No gardening activities have been recorded yet. Add a garden log to see it here.</p>';
       };
       renderRecentActivities();
+      recentActivityList.addEventListener('click', (event) => {
+        if (event.target.closest('[data-home-retry-activities]')) loadFarmActivities(true);
+      });
       const openRecentActivity = () => {
         const trigger = document.querySelector('.activity-view-all');
         const savedActivities = farmActivities.map((activity) => ({
@@ -5801,7 +7443,6 @@
           backdrop.querySelector('[data-close-activity]').focus();
         });
       };
-      document.querySelector('.activity-view-all').addEventListener('click', openRecentActivity);
       const renderFarmLogs = (selectedFilter = selectedFarmLogFilter) => {
         selectedFarmLogFilter = selectedFilter;
         const visibleActivities = farmActivities.filter((activity) => selectedFilter === 'all' || categoryForType(activity.type) === selectedFilter);
@@ -6196,93 +7837,52 @@
       document.querySelectorAll('.screen-title a').forEach((link) => link.addEventListener('click', (event) => { if (link.closest('#climate-screen')) return; event.preventDefault(); modal(link.textContent === 'See all' ? 'All active alerts' : 'Complete scan history', '<p>Showing every available item for your farm. New updates will appear here after each scan or advisory.</p>'); }));
       document.querySelectorAll('.action').forEach((action) => action.addEventListener('click', () => modal(action.textContent.replace('›', '').trim(), '<p>This recommendation has been opened. Follow the steps carefully and monitor the crop over the next few days.</p>')));
       document.querySelectorAll('.history-card').forEach((item) => item.addEventListener('click', () => modal(item.querySelector('.history-copy').firstChild.textContent, `<p>${item.querySelector('small').textContent}<br>Status: ${item.querySelector('.history-badge').textContent}</p><p>Review the recorded observations and compare them with the current crop condition.</p>`)));
-      document.querySelectorAll('#profile-screen .profile-row').forEach((row) => row.addEventListener('click', () => {
-        const label = row.querySelector('.row-label').textContent;
-        if (label.includes('Farm Information')) {
-          openFarmInformation();
-          return;
-        }
-        if (label.includes('Location')) {
-          const dialog = modal('Farm Location & Size', '<label>Farm location<input id="farm-location" value="Sta. Maria, Bulacan"></label><label>Farm size<input id="farm-size" value="3.5" type="number" step="0.1"></label><p class="modal-message" id="form-message"></p>', '<button class="secondary" data-close>Cancel</button><button class="primary" id="save-farm">Save</button>');
-          dialog.querySelector('#save-farm').addEventListener('click', () => {
-            localStorage.setItem('farm-location', dialog.querySelector('#farm-location').value);
-            localStorage.setItem('farm-size', dialog.querySelector('#farm-size').value);
-            dialog.querySelector('#form-message').style.color = '#397454';
-            dialog.querySelector('#form-message').textContent = 'Farm information saved.';
-          });
-        }
-        if (label.includes('Reports')) {
-          previousRoute = location.hash.slice(1) || '';
-          location.hash = 'reports';
-          return;
-        }
-        if (label === 'Language') {
-          const dialog = modal('Choose language', '<select id="language"><option>Filipino</option><option>English</option></select>', '<button class="primary" id="save-language">Save</button>');
-          dialog.querySelector('#language').value = localStorage.getItem('language') || 'Filipino';
-          dialog.querySelector('#save-language').addEventListener('click', () => {
-            row.querySelector('.row-value').textContent = dialog.querySelector('#language').value;
-            dialog.remove();
-          });
-        }
-        if (label.includes('Password')) {
-          const dialog = modal('Change Password', '<label>Current password<input type="password" id="current-password"></label><label>New password<input type="password" id="new-password"></label><label>Confirm new password<input type="password" id="confirm-password"></label><p class="modal-message" id="password-message"></p>', '<button class="secondary" data-close>Cancel</button><button class="primary" id="save-password">Update</button>');
-          dialog.querySelector('#save-password').addEventListener('click', () => {
-            const next = dialog.querySelector('#new-password').value;
-            const confirm = dialog.querySelector('#confirm-password').value;
-            const message = dialog.querySelector('#password-message');
-            if (!next || next.length < 6 || next !== confirm) {
-              message.textContent = 'Use at least 6 characters and make both new passwords match.';
-            } else {
-              message.style.color = '#397454';
-              message.textContent = 'Password updated in this browser only.';
+      document.querySelectorAll('#profile-screen [data-profile-setting]').forEach((row) => row.addEventListener('click', () => {
+        switch (row.dataset.profileSetting) {
+          case 'personal-information': {
+            const name = document.querySelector('#profile-screen .profile-head h1')?.textContent.trim() || '';
+            const details = document.querySelector('#profile-screen .profile-head p')?.textContent.trim() || '';
+            if (!name || name === 'Loading profile…' || name === 'Account unavailable' || details.startsWith('Loading')) {
+              modal('Personal Information', '<p>Your account information is not available right now. Please try again in a moment.</p>');
+              return;
             }
-          });
+            modal('Personal Information', `<div class="profile-info-list"><div><span>Full name</span><strong>${escapeHtml(name)}</strong></div><div><span>Location and membership</span><strong>${escapeHtml(details)}</strong></div></div>`);
+            return;
+          }
+          case 'notifications':
+            void openNotifications();
+            return;
+          case 'language': {
+            const dialog = modal('Language', '<p class="language-preference-note">This preference is saved on this browser. Full interface translation is not available yet.</p><label for="language">Preferred language<select id="language"><option>Filipino</option><option>English</option></select></label>', '<button class="primary" id="save-language">Save preference</button>');
+            const languageSelect = dialog.querySelector('#language');
+            const savedLanguage = localStorage.getItem('language');
+            languageSelect.value = savedLanguage === 'English' ? 'English' : 'Filipino';
+            dialog.querySelector('#save-language').addEventListener('click', () => {
+              localStorage.setItem('language', languageSelect.value);
+              document.getElementById('profile-language-value').textContent = languageSelect.value;
+              dialog.remove();
+            });
+            return;
+          }
+          case 'privacy-security': {
+            const dialog = modal('Privacy & Security', '<p>Keep your password and verification codes private, especially when using a shared device.</p><p>Password recovery is available from the sign-in page and uses a one-time verification code.</p>', '<button class="secondary" data-close>Close</button><button class="primary" id="open-password-recovery">Open password recovery</button>');
+            dialog.querySelector('#open-password-recovery').addEventListener('click', () => window.location.assign('../index.html#reset'));
+            return;
+          }
+          case 'help-support':
+            modal('Help & Support', '<p>For gardening questions, open the TanimTrack AI launcher on the dashboard. The Featured Guide on Home also provides short guides for plant growth, climate risks, garden logs, and backyard planting.</p><p>For account access, use the password recovery option on the sign-in page.</p>');
+            return;
+          case 'about':
+            modal('About TanimTrack', '<p>TanimTrack supports backyard gardeners in Sta. Maria, Bulacan with plant growth tracking, climate-risk information, and garden logs.</p><p>Its main modules are Plant Growth Tracker, Climate Risk Forecaster, and Garden Log and Harvest Advisor.</p>');
+            return;
         }
-        if (label.includes('Sign Out') && confirm('Sign out of TanimTrack?')) location.hash = '';
       }));
-      document.querySelectorAll('#profile-screen .profile-row .row-label').forEach((label) => { if (label.textContent === 'Language' && localStorage.getItem('language')) label.parentElement.querySelector('.row-value').textContent = localStorage.getItem('language'); });
-      const latestArticlesList = document.getElementById('home-article-list');
-      const latestArticlesEmpty = document.getElementById('home-articles-empty');
-      const renderLatestArticles = (articles) => {
-        const records = Array.isArray(articles) ? articles : [];
-        latestArticlesList.replaceChildren();
-        latestArticlesEmpty.hidden = records.length > 0;
-        records.forEach((article) => {
-          const item = document.createElement('button');
-          item.className = 'home-article';
-          item.type = 'button';
-          item.dataset.homeAction = 'article';
-          item.innerHTML = `<img src="${escapeHtml(article.image || 'plants (1).jpg')}" alt="${escapeHtml(article.imageAlt || article.title || 'Article')}"><span class="home-article-copy"><span class="home-article-tag">${escapeHtml(article.tag || '')}</span><h3>${escapeHtml(article.title || '')}</h3><p>${escapeHtml(article.summary || '')}</p><span class="home-article-meta">◷ ${escapeHtml(article.readTime || '')}</span></span><span class="home-article-chevron" aria-hidden="true">›</span>`;
-          latestArticlesList.appendChild(item);
-          item.addEventListener('click', () => modal(article.title || 'Article', `<p>${escapeHtml(article.summary || '')}</p>`));
-        });
-      };
-      window.renderLatestArticles = renderLatestArticles;
-      renderLatestArticles([]);
+      const savedLanguage = localStorage.getItem('language');
+      if (savedLanguage === 'Filipino' || savedLanguage === 'English') {
+        document.getElementById('profile-language-value').textContent = savedLanguage;
+      }
       window.addEventListener('hashchange', showRoute); showRoute();
     })();
-  </script>
-  <script>
-    const plantsMonitoredCount = document.getElementById('plants-monitored-count')
-    const updatePlantsMonitoredCount = async () => {
-      try {
-        const response = await fetch('/api/plants.php', {
-          credentials: 'same-origin',
-          headers: { Accept: 'application/json' },
-          cache: 'no-store'
-        })
-        const result = await response.json()
-        if (!response.ok || result?.success !== true || !Array.isArray(result.plants)) {
-          throw new Error(result?.message || 'Unable to load registered plants.')
-        }
-        plantsMonitoredCount.textContent = String(result.plants.length)
-      } catch (error) {
-        console.error('Unable to load registered plant count:', error)
-      }
-    }
-
-    updatePlantsMonitoredCount()
-    window.addEventListener('tanodbukid:plants-changed', updatePlantsMonitoredCount)
   </script>
   <script type="module" src="../js/chat-widget.js"></script>
   <script type="module" src="../js/dashboard-profile.js"></script>

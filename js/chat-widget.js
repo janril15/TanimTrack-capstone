@@ -19,6 +19,7 @@
     startTop: 0,
     launcherScreenLeft: null,
     launcherScreenTop: null,
+    launcherManuallyPositioned: false,
     pointerMoved: false,
     suppressClick: false,
     loadConversationData: null,
@@ -70,6 +71,12 @@
     setLauncherScreenPosition(clamp(launcherRect.left, minX, maxX), clamp(launcherRect.top, minY, maxY))
   }
 
+  function handleViewportChange() {
+    if (state.open) return
+    if (state.launcherManuallyPositioned) updateLauncherBounds()
+    else positionLauncherAtDefault()
+  }
+
   function positionLauncherAtDefault() {
     if (!state.launcher || !state.appContainer) return
     const containerRect = state.appContainer.getBoundingClientRect()
@@ -81,7 +88,8 @@
     const maxX = Math.max(minX, Math.min(window.innerWidth, containerRect.right) - launcherWidth)
     const maxY = Math.max(minY, Math.min(window.innerHeight, containerRect.bottom) - launcherHeight)
     const defaultLeft = clamp(containerRect.right - launcherWidth - padding, minX, maxX)
-    const defaultTop = clamp(containerRect.bottom - launcherHeight - 88, minY, maxY)
+    const visibleBottom = Math.min(window.innerHeight, containerRect.bottom)
+    const defaultTop = clamp(visibleBottom - launcherHeight - 88, minY, maxY)
     setLauncherScreenPosition(defaultLeft, defaultTop)
   }
 
@@ -158,6 +166,7 @@
       if (state.dragPointerId !== event.pointerId) return
       state.dragPointerId = null
       if (state.pointerMoved) {
+        state.launcherManuallyPositioned = true
         state.suppressClick = true
         setTimeout(() => { state.suppressClick = false }, 0)
       }
@@ -740,9 +749,9 @@
   window.closeChatbot = closeChatbot
   window.toggleChatbot = toggleChatbot
   window.setChatOpen = setChatOpen
-  window.addEventListener('resize', updateLauncherBounds)
+  window.addEventListener('resize', handleViewportChange)
   window.addEventListener('scroll', syncLauncherToScreenPosition, { capture: true, passive: true })
-  window.addEventListener('orientationchange', updateLauncherBounds)
+  window.addEventListener('orientationchange', handleViewportChange)
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && state.panel && !state.panel.hidden) closeChatbot()
   })

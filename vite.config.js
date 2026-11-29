@@ -38,7 +38,11 @@ function authPageGuard() {
         },
       })
       const session = await sessionResponse.json()
-      if (!sessionResponse.ok || !session.authenticated) {
+      const pendingProfileSetup = [
+        '/profile-setup.html',
+        '/dist/profile-setup.html',
+      ].includes(pathname) && session.profile_setup_pending
+      if (!sessionResponse.ok || (!session.authenticated && !pendingProfileSetup)) {
         response.statusCode = 302
         response.setHeader('Location', '/index.html#signin')
         response.end()

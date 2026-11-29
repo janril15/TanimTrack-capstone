@@ -56,7 +56,7 @@
   function renderSignin() {
     pageTitle.textContent = pages.signin[0]
     pageSubtitle.textContent = pages.signin[1]
-    authLayout(`<form data-auth-form="login">${field('Mobile Number', 'signin-mobile', '09XX XXX XXXX', 'tel', 'tel')}${passwordField('signin-password', 'current-password')}<div style="text-align:right;margin-bottom:12px"><a href="#reset" class="link">Forgot password?</a></div><button class="primary-btn" type="submit">SIGN IN</button></form><div class="footer">Don't have an account? <a href="#register" class="link">Register</a></div>`)
+    authLayout(`<form data-auth-form="login">${field('Email or Mobile Number', 'signin-identifier', 'Email or mobile number', 'text', 'username')}${passwordField('signin-password', 'current-password')}<div style="text-align:right;margin-bottom:12px"><a href="#reset" class="link">Forgot password?</a></div><button class="primary-btn" type="submit">SIGN IN</button></form><div class="footer">Don't have an account? <a href="#register" class="link">Register</a></div>`)
   }
 
   function renderRegister() {
@@ -212,6 +212,7 @@
       const validationMessages = result.errors ? Object.values(result.errors).join(' ') : ''
       const error = new Error(validationMessages || result.message || 'Authentication failed.')
       error.resendAfterSeconds = result.resend_after_seconds
+      error.profileSetupRequired = result.profile_setup_required === true
       throw error
     }
     return result
@@ -247,11 +248,15 @@
       }
 
       await requestAuth('login.php', {
-        mobile_number: values['signin-mobile'],
+        identifier: values['signin-identifier'],
         password: values['signin-password']
       })
       window.location.assign(new URL(dashboardHomePath, projectBaseUrl))
     } catch (error) {
+      if (error.profileSetupRequired) {
+        window.location.assign(new URL('profile-setup.html', projectBaseUrl))
+        return
+      }
       showFeedback(error.message)
       button.disabled = false
       button.textContent = originalText
