@@ -1,7 +1,6 @@
 (() => {
   'use strict'
 
-  const TOTAL_STEPS = 3
   const PROFILE_URL = new URL('api/profile.php', new URL('/', window.location.origin))
   const DASHBOARD_URL = new URL('TanimTrack Dashboard/index (1).html', new URL('/', window.location.origin))
   const LOGIN_URL = new URL('index.html#signin', new URL('/', window.location.origin))
@@ -39,8 +38,6 @@
   }
   const STEP_COPY = [
     ['Set Up Your Profile', 'Set your location to personalize TanimTrack.'],
-    ['Gardening Profile', 'Share your current gardening practices and common challenges.'],
-    ['Review and Confirm', 'Check your responses before saving them to your profile.'],
   ]
 
   const content = document.querySelector('#step-content')
@@ -48,7 +45,7 @@
   const subtitle = document.querySelector('.profile-subtitle')
   const meta = document.querySelector('#step-meta')
   const progress = document.querySelector('#progress-fill')
-  const state = { step: 1, data: { ...EMPTY_DATA }, errors: {}, saveError: '', storageKey: '', saving: false }
+  const state = { data: { ...EMPTY_DATA }, errors: {}, saveError: '', storageKey: '', saving: false }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>'"]/g, character => ({
@@ -82,7 +79,6 @@
     try {
       localStorage.setItem(state.storageKey, JSON.stringify({
         ...state.data,
-        currentStep: state.step,
       }))
     } catch (error) {
       console.warn('Unable to save the profile setup draft:', error)
@@ -138,18 +134,6 @@
     return `<label class="profile-field"><span class="field-label">${label}${required}</span><input class="profile-input${state.errors[field] ? ' has-error' : ''}" ${attributes}>${fieldError(field)}</label>`
   }
 
-  function selectionGroup(label, field, helpText) {
-    const selected = state.data[field]
-    const buttons = MULTI_OPTIONS[field].map(option => (
-      `<button type="button" class="selection-pill${selected.includes(option) ? ' selected' : ''}" data-toggle="${field}" data-value="${escapeHtml(option)}" aria-pressed="${selected.includes(option)}">${escapeHtml(option)}</button>`
-    )).join('')
-    return `<section class="profile-field selection-section" role="group" aria-label="${escapeHtml(label)}"><span class="field-label">${escapeHtml(label)} <span class="optional-label">(optional; select all that apply)</span></span><p class="field-help">${escapeHtml(helpText)}</p><div class="selection-grid">${buttons}</div></section>`
-  }
-
-  function stepActions(backLabel = 'BACK', nextLabel = 'CONTINUE') {
-    return `<div class="step-actions"><button type="button" class="back-button" data-action="back">${backLabel}</button><button type="button" class="profile-continue-button" data-action="continue">${nextLabel} <span class="button-arrow" aria-hidden="true">→</span></button></div>`
-  }
-
   function renderAvatar() {
     const pictureUrl = profilePictureUrl(state.data.profilePhoto)
     if (pictureUrl) {
@@ -159,39 +143,15 @@
   }
 
   function renderStepOne() {
-    return `<div class="profile-photo-wrap"><button type="button" class="profile-avatar-button" data-action="choose-photo" aria-label="Upload optional profile photo">${renderAvatar()}<span class="profile-camera-badge" aria-hidden="true">▣</span></button><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-upload-text">Upload profile photo <span class="optional-label">(optional)</span></div><div class="profile-upload-hint">JPG, PNG, WebP · Max 5MB</div></div><div class="profile-form"><label class="profile-field"><span class="field-label">Barangay <span class="asterisk">*</span></span><select class="profile-input profile-select${state.errors.barangay ? ' has-error' : ''}" name="barangay" data-field="barangay" required aria-required="true"><option value="">Select your barangay</option>${BARANGAYS.map(barangay => `<option value="${escapeHtml(barangay)}" ${state.data.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select>${fieldError('barangay')}</label>${inputField('Municipality', 'municipality', { readonly: true, required: true })}${inputField('Province', 'province', { readonly: true, required: true })}</div>${state.errors.general ? `<p class="form-feedback error" role="alert">${escapeHtml(state.errors.general)}</p>` : ''}<button type="button" class="profile-continue-button" data-action="continue">CONTINUE <span class="button-arrow" aria-hidden="true">→</span></button>`
-  }
-
-  function renderStepTwo() {
-    return `<div class="profile-step-content step-two-content">${selectionGroup('Current Gardening Practices', 'currentGardeningPractices', 'Select any practices you currently use.')}${selectionGroup('Common Plant Diseases and Pest Problems', 'commonPlantProblems', 'Select any problems you commonly experience.')}${selectionGroup('Weather-Related Risks Experienced', 'weatherRelatedRisks', 'Select any risks you have experienced.')}${stepActions()}</div>`
-  }
-
-  function renderStepThree() {
-    const location = `Barangay ${state.data.barangay}, Santa Maria, Bulacan`
-    const photoUrl = profilePictureUrl(state.data.profilePhoto)
-    return `<div class="profile-step-content review-content"><div class="review-card"><div class="review-profile-picture">${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Profile photo">` : '<span aria-label="No profile photo">No photo</span>'}</div><dl class="review-list">${reviewRow('Location', location)}${reviewRow('Current Gardening Practices', state.data.currentGardeningPractices)}${reviewRow('Common Plant Diseases and Pest Problems', state.data.commonPlantProblems)}${reviewRow('Weather-Related Risks Experienced', state.data.weatherRelatedRisks)}</dl></div><div class="review-edit-actions"><button type="button" class="back-button" data-edit-step="1">EDIT LOCATION</button><button type="button" class="back-button" data-edit-step="2">EDIT GARDENING PROFILE</button></div>${state.saveError ? `<p class="form-feedback error" role="alert">${escapeHtml(state.saveError)}</p>` : ''}<div class="step-actions"><button type="button" class="back-button" data-action="back">BACK</button><button type="button" class="profile-continue-button" data-action="finish" ${state.saving ? 'disabled' : ''}>${state.saving ? 'SAVING…' : 'COMPLETE REGISTRATION'}</button></div></div>`
-  }
-
-  function displayValue(value) {
-    if (Array.isArray(value)) return value.length ? value.join(', ') : 'Not provided'
-    if (typeof value !== 'string') return value === null || value === undefined ? 'Not provided' : String(value)
-    return value.trim() ? value.trim() : 'Not provided'
-  }
-
-  function reviewRow(label, value) {
-    return `<div class="review-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(displayValue(value))}</dd></div>`
+    return `<div class="profile-photo-wrap"><button type="button" class="profile-avatar-button" data-action="choose-photo" aria-label="Upload optional profile photo">${renderAvatar()}<span class="profile-camera-badge" aria-hidden="true">▣</span></button><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-upload-text">Upload profile photo <span class="optional-label">(optional)</span></div><div class="profile-upload-hint">JPG, PNG, WebP · Max 5MB</div></div><div class="profile-form"><label class="profile-field"><span class="field-label">Barangay <span class="asterisk">*</span></span><select class="profile-input profile-select${state.errors.barangay ? ' has-error' : ''}" name="barangay" data-field="barangay" required aria-required="true"><option value="">Select your barangay</option>${BARANGAYS.map(barangay => `<option value="${escapeHtml(barangay)}" ${state.data.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select>${fieldError('barangay')}</label>${inputField('Municipality', 'municipality', { readonly: true, required: true })}${inputField('Province', 'province', { readonly: true, required: true })}</div>${state.errors.general ? `<p class="form-feedback error" role="alert">${escapeHtml(state.errors.general)}</p>` : ''}${state.saveError ? `<p class="form-feedback error" role="alert">${escapeHtml(state.saveError)}</p>` : ''}<button type="button" class="profile-continue-button" data-action="finish" ${state.saving ? 'disabled' : ''}>${state.saving ? 'SAVING…' : 'COMPLETE REGISTRATION'}</button>`
   }
 
   function render() {
-    title.textContent = STEP_COPY[state.step - 1][0]
-    subtitle.textContent = STEP_COPY[state.step - 1][1]
-    meta.textContent = `Step ${state.step} of ${TOTAL_STEPS}`
-    progress.style.width = `${(state.step / TOTAL_STEPS) * 100}%`
-    const body = [renderStepOne, renderStepTwo, renderStepThree][state.step - 1]()
-    const feedback = state.saveError && state.step !== 3
-      ? `<p class="form-feedback error" role="alert">${escapeHtml(state.saveError)}</p>`
-      : ''
-    content.innerHTML = `${feedback}${body}`
+    title.textContent = STEP_COPY[0][0]
+    subtitle.textContent = STEP_COPY[0][1]
+    meta.textContent = 'Step 1 of 1'
+    progress.style.width = '100%'
+    content.innerHTML = renderStepOne()
     persistDraft()
     const photoInput = content.querySelector('#photo-input')
     if (photoInput) photoInput.addEventListener('change', handlePhotoChange)
@@ -228,56 +188,14 @@
   }
 
   function handleSelection(event) {
-    const button = event.target.closest('button[data-toggle]')
-    if (button) {
-      const field = button.dataset.toggle
-      const value = button.dataset.value
-      if (!MULTI_OPTIONS[field] || !MULTI_OPTIONS[field].includes(value)) return
-      const selected = state.data[field]
-      state.data[field] = selected.includes(value)
-        ? selected.filter(item => item !== value)
-        : [...selected, value]
-      const isSelected = state.data[field].includes(value)
-      button.classList.toggle('selected', isSelected)
-      button.setAttribute('aria-pressed', String(isSelected))
-      state.saveError = ''
-      persistDraft()
-      return
-    }
-
-    const editButton = event.target.closest('button[data-edit-step]')
-    if (editButton) {
-      state.step = Number(editButton.dataset.editStep)
-      state.errors = {}
-      state.saveError = ''
-      render()
-      return
-    }
-
     const action = event.target.closest('button[data-action]')?.dataset.action
     if (action === 'choose-photo') {
       content.querySelector('#photo-input')?.click()
-    } else if (action === 'back') {
-      if (state.step > 1) {
-        state.step -= 1
-        state.errors = {}
-        state.saveError = ''
-        render()
-      } else {
-        window.location.assign(new URL('index.html#register', new URL('/', window.location.origin)))
-      }
-    } else if (action === 'continue') {
-      if (state.step === 1 && !validateStepOne()) {
+    } else if (action === 'finish') {
+      if (!validateStepOne()) {
         render()
         return
       }
-      if (state.step < TOTAL_STEPS) {
-        state.step += 1
-        state.errors = {}
-        state.saveError = ''
-        render()
-      }
-    } else if (action === 'finish') {
       finishSetup()
     }
   }
@@ -387,9 +305,6 @@
       state.storageKey = `tanodbukid_profile_setup:${result.profile.id}`
       const draft = readDraft(state.storageKey)
       state.data = normalizeData(result.profile, draft)
-      state.step = Number.isInteger(draft.currentStep) && draft.currentStep >= 1 && draft.currentStep <= 4
-        ? Math.min(draft.currentStep, TOTAL_STEPS)
-        : 1
       render()
     } catch (error) {
       console.error('Unable to load the profile setup:', error)
@@ -401,13 +316,7 @@
   content.addEventListener('change', handleFieldChange)
   content.addEventListener('click', handleSelection)
   document.querySelector('[data-profile-back]').addEventListener('click', () => {
-    if (state.step > 1) {
-      state.step -= 1
-      state.errors = {}
-      render()
-    } else {
-      window.location.assign(new URL('index.html#register', new URL('/', window.location.origin)))
-    }
+    window.location.assign(new URL('index.html#register', new URL('/', window.location.origin)))
   })
 
   initialize()

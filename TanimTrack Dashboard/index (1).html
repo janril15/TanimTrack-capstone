@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TanimTrack | Home Dashboard</title>
   <meta name="application-name" content="TanimTrack">
-  <link rel="icon" href="../TANIMTRACK/images/LOGO.png">
+  <link rel="icon" href="../track2.png">
   <link rel="stylesheet" href="../css/responsive-tokens.css">
   <link rel="stylesheet" href="../css/plant-monitoring.css">
   <style>
@@ -2747,41 +2747,6 @@
       margin: 0 auto;
       padding: 20px var(--page-pad) 24px;
       box-sizing: border-box;
-    }
-
-    .activity-type-label {
-      display: block;
-      margin: 0 0 9px;
-      color: #4d4a43;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .activity-types {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      margin-bottom: 18px;
-    }
-
-    .activity-type {
-      min-width: 0;
-      min-height: 43px;
-      padding: 8px 10px;
-      border: 1px solid #e1e0da;
-      border-radius: 11px;
-      color: #5f625c;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: left;
-    }
-
-    .activity-type.selected {
-      border-color: #75b68b;
-      color: #286449;
-      background: #e7f3e9;
-      box-shadow: inset 0 0 0 1px #b9ddc1;
     }
 
     .activity-field {
@@ -6024,41 +5989,21 @@
           <p>Log a new activity or event</p>
         </header>
         <form class="activity-form" id="activity-form">
-          <span class="activity-type-label">Activity Type</span>
-          <div class="activity-types" role="group" aria-label="Activity type">
-            <button class="activity-type selected" type="button" aria-pressed="true" data-activity-type="Plant Growth">Plant Growth</button>
-            <button class="activity-type" type="button" aria-pressed="false" data-activity-type="Garden Log">Garden Log</button>
-            <button class="activity-type" type="button" aria-pressed="false" data-activity-type="Climate Risk">Climate Risk</button>
-            <button class="activity-type" type="button" aria-pressed="false" data-activity-type="Harvest">Harvest</button>
-          </div>
           <p class="activity-form-feedback" id="activity-form-feedback" role="status" aria-live="polite" hidden></p>
           <label class="activity-field"><span>Date</span><input id="activity-date" name="date" type="date"
               required></label>
-          <label class="activity-field"><span id="activity-title-label">Activity Title</span><input id="activity-title"
+          <label class="activity-field"><span>Activity Title</span><input id="activity-title"
               name="title" type="text" maxlength="160" placeholder="Enter activity title" required></label>
-          <div class="activity-field" data-activity-field="registered-plant">
+          <div class="activity-field">
             <label for="activity-plant-id"><span>Registered plant</span></label>
             <select id="activity-plant-id" name="plant_id" required></select>
             <button class="activity-register-plant" id="activity-register-plant" type="button">Register a new plant</button>
           </div>
-          <label class="activity-field" data-activity-field="related"><span id="related-plant-label">Related plant</span>
-            <input id="related-plant" name="related_plant" type="text" maxlength="200"
-              placeholder="Enter related plant"></label>
-          <label class="activity-field" data-activity-field="growth-stage"><span>Growth stage</span>
-            <input name="growth_stage" type="text" maxlength="100" placeholder="Enter growth stage"></label>
-          <label class="activity-field" data-activity-field="climate-risk" hidden><span>Weather or climate risk</span>
-            <textarea name="climate_risk" maxlength="500"
-              placeholder="Describe the weather or climate risk..."></textarea></label>
-          <label class="activity-field" data-activity-field="actions-taken" hidden><span>Actions taken</span>
-            <textarea name="actions_taken" maxlength="5000"
-              placeholder="Describe the actions taken..."></textarea></label>
-          <label class="activity-field" data-activity-field="harvest-quantity" hidden><span>Harvested quantity</span>
-            <input name="harvest_quantity" type="number" min="0" step="0.001" placeholder="0.00"></label>
-          <label class="activity-field" data-activity-field="harvest-unit" hidden><span>Unit</span>
-            <input name="harvest_unit" type="text" maxlength="40" placeholder="Enter harvest unit"></label>
-          <label class="activity-field" data-activity-field="details"><span id="activity-details-label">Details</span>
+          <label class="activity-field"><span>Growth stage</span>
+            <input name="growth_stage" type="text" maxlength="100" placeholder="Enter growth stage" required></label>
+          <label class="activity-field"><span>Details</span>
             <textarea name="details" maxlength="5000"
-              placeholder="Enter details..."></textarea></label>
+              placeholder="Enter details..." required></textarea></label>
           <div class="activity-actions"><button class="activity-cancel" id="cancel-activity"
               type="button">Cancel</button><button class="activity-save" type="submit">Save Activity</button></div>
         </form>
@@ -7472,81 +7417,7 @@
         location.hash = route === 'home' ? '' : route;
       }));
       addedNav.querySelector('.add-nav-item').addEventListener('click', () => { const currentRoute = location.hash.slice(1); previousRoute = routes.includes(currentRoute) && currentRoute !== 'add' ? currentRoute : ''; location.hash = 'add'; });
-      const activityTypeButtons = [...document.querySelectorAll('.activity-type')];
-      const activityFieldGroups = [...activityForm.querySelectorAll('[data-activity-field]')];
-      const activityTypeConfigurations = {
-        'Plant Growth': {
-          titleLabel: 'Activity Title',
-          titlePlaceholder: 'Enter activity title',
-          relatedLabel: 'Related plant',
-          relatedPlaceholder: 'Enter related plant',
-          detailsLabel: 'Details',
-          detailsPlaceholder: 'Enter details...',
-          fields: ['registered-plant', 'growth-stage', 'details'],
-          required: ['registered-plant', 'growth-stage', 'details'],
-        },
-        'Garden Log': {
-          titleLabel: 'Activity Title',
-          titlePlaceholder: 'Enter activity title',
-          relatedLabel: 'Related garden/plant',
-          relatedPlaceholder: 'Enter related garden or plant',
-          detailsLabel: 'Activity details',
-          detailsPlaceholder: 'Enter activity details...',
-          fields: ['related', 'details'],
-          required: ['related', 'details'],
-        },
-        'Climate Risk': {
-          titleLabel: 'Event Title',
-          titlePlaceholder: 'Enter event title',
-          relatedLabel: 'Related plant/garden (optional)',
-          relatedPlaceholder: 'Enter related plant or garden (optional)',
-          fields: ['related', 'climate-risk', 'actions-taken'],
-          required: ['climate-risk', 'actions-taken'],
-        },
-        Harvest: {
-          titleLabel: 'Harvest Title',
-          titlePlaceholder: 'Enter harvest title',
-          relatedLabel: 'Related plant',
-          relatedPlaceholder: 'Enter related plant',
-          detailsLabel: 'Additional details',
-          detailsPlaceholder: 'Enter additional details (optional)...',
-          fields: ['related', 'harvest-quantity', 'harvest-unit', 'details'],
-          required: ['related', 'harvest-quantity', 'harvest-unit'],
-        },
-      };
-      const updateActivityFields = (activityType) => {
-        const configuration = activityTypeConfigurations[activityType] || activityTypeConfigurations['Plant Growth'];
-        const titleLabel = document.getElementById('activity-title-label');
-        const titleInput = document.getElementById('activity-title');
-        const relatedLabel = document.getElementById('related-plant-label');
-        const relatedInput = document.getElementById('related-plant');
-        const detailsLabel = document.getElementById('activity-details-label');
-        const detailsInput = activityForm.elements.namedItem('details');
-        titleLabel.textContent = configuration.titleLabel;
-        titleInput.placeholder = configuration.titlePlaceholder;
-        relatedLabel.textContent = configuration.relatedLabel;
-        relatedInput.placeholder = configuration.relatedPlaceholder;
-        if (configuration.detailsLabel) detailsLabel.textContent = configuration.detailsLabel;
-        if (configuration.detailsPlaceholder) detailsInput.placeholder = configuration.detailsPlaceholder;
-        activityFieldGroups.forEach((field) => {
-          const fieldName = field.dataset.activityField;
-          const isVisible = configuration.fields.includes(fieldName);
-          const control = field.querySelector('input, textarea, select');
-          field.hidden = !isVisible;
-          control.required = configuration.required.includes(fieldName);
-          if (!isVisible) control.value = '';
-        });
-      };
-      const selectActivityType = (activityType) => {
-        activityTypeButtons.forEach((button) => {
-          const selected = button.dataset.activityType === activityType;
-          button.classList.toggle('selected', selected);
-          button.setAttribute('aria-pressed', String(selected));
-        });
-        updateActivityFields(activityType);
-      };
-      activityTypeButtons.forEach((button) => button.addEventListener('click', () => selectActivityType(button.dataset.activityType)));
-      updateActivityFields('Plant Growth');
+      const FARM_ACTIVITY_TYPE = 'Plant Growth';
       activityDate.value = new Date().toISOString().slice(0, 10);
       document.getElementById('cancel-activity').addEventListener('click', () => { location.hash = previousRoute; });
       activityForm.addEventListener('submit', async (event) => {
@@ -7557,11 +7428,9 @@
         const date = String(formData.get('date') || '').trim();
         if (!title || !date || !activityForm.reportValidity()) return;
         const saveButton = activityForm.querySelector('.activity-save');
-        const activityType = document.querySelector('.activity-type.selected')?.dataset.activityType;
-        if (!activityType) return;
         const originalButtonText = saveButton.textContent;
         const activityPayload = {
-          activity_type: activityType,
+          activity_type: FARM_ACTIVITY_TYPE,
           activity_date: date,
           title,
           details: String(formData.get('details') || '').trim(),
@@ -7603,7 +7472,6 @@
           renderFarmLogs();
           const dashboardRefreshed = await loadFarmActivities(true);
           activityForm.reset();
-          selectActivityType('Plant Growth');
           activityDate.value = new Date().toISOString().slice(0, 10);
           farmActivityRequestId = null;
           farmActivityRequestFingerprint = '';

@@ -7,7 +7,7 @@
   <title>Dashboard - TanimTrack</title>
   <meta name="application-name" content="TanimTrack">
   <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
-  <link rel="icon" href="TANIMTRACK/images/LOGO.png">
+  <link rel="icon" href="track2.png">
   <link rel="stylesheet" href="css/responsive-tokens.css">
   <link rel="stylesheet" href="src/styles.css">
   <link rel="stylesheet" href="css/chat-widget.css">
@@ -70,6 +70,10 @@
             </div>
           </div>
         </div>
+        <div class="camera-capture-controls">
+          <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
+          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
+        </div>
         <section class="analysis-card">
           <div class="section-heading">
             <h2><span class="leaf-icon">✦</span> AI Health Analysis</h2><span id="monitoring-tag"
@@ -86,8 +90,6 @@
             <div><span class="metric-icon">◌</span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
             </div>
           </div>
-          <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
-          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
         </section>
         <section class="dashboard-section">
           <div class="section-heading">

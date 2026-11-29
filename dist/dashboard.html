@@ -6,10 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard - TanimTrack</title>
   <meta name="application-name" content="TanimTrack">
-  <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
-  <link rel="icon" href="/assets/LOGO-AmrPmLxz.png">
-  <script type="module" crossorigin src="/assets/dashboard-BBSCQJwg.js"></script>
+  <meta name="live-analysis-interval-ms" content="7000">
+  <link rel="icon" href="/track2.png">
+  <script type="module" crossorigin src="/assets/dashboard-BGMleCCr.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/responsive-tokens-D3s_mGTX.js">
+  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-CgF9FvZw.js">
   <link rel="modulepreload" crossorigin href="/assets/chat-widget-DqeYliio.js">
   <link rel="stylesheet" crossorigin href="/assets/responsive-tokens-DvAcVn5e.css">
   <link rel="stylesheet" crossorigin href="/assets/styles-C90hUUid.css">
@@ -73,6 +74,10 @@
             </div>
           </div>
         </div>
+        <div class="camera-capture-controls">
+          <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
+          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
+        </div>
         <section class="analysis-card">
           <div class="section-heading">
             <h2><span class="leaf-icon">✦</span> AI Health Analysis</h2><span id="monitoring-tag"
@@ -89,8 +94,6 @@
             <div><span class="metric-icon">◌</span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
             </div>
           </div>
-          <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
-          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
         </section>
         <section class="dashboard-section">
           <div class="section-heading">
@@ -210,7 +213,7 @@
         class="add-label">Add</span></button>
     <button type="button" data-dashboard-route="climate"><span class="nav-icon">⌁</span><span>Climate</span></button>
     <button type="button" data-dashboard-route="profile"><span class="nav-icon">♙</span><span>Profile</span></button>
-  </nav>
+  </nav>
 </body>
 
 </html>
