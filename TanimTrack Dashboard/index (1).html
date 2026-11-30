@@ -2811,7 +2811,8 @@
     }
 
     .activity-register-plant {
-      margin-top: 8px;
+      min-height: 44px;
+      margin-top: 0;
       padding: 0;
       border: 0;
       color: #276348;
@@ -2819,6 +2820,7 @@
       font: inherit;
       font-size: 11px;
       font-weight: 800;
+      text-align: left;
       text-decoration: underline;
     }
 
@@ -4241,6 +4243,81 @@
       line-height: 1.45;
     }
 
+    .home-care-shortcut {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 72px;
+      padding: 13px 15px;
+      border: 1px solid #dfe9dd;
+      border-radius: 16px;
+      background: #f1f8ef;
+      color: #20563c;
+      text-decoration: none;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .home-care-shortcut:hover {
+      border-color: #b9d2b7;
+      background: #eaf4e7;
+      transform: translateY(-1px);
+    }
+
+    .home-care-shortcut:focus-visible {
+      outline: 3px solid #397454;
+      outline-offset: 3px;
+    }
+
+    .home-care-shortcut-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border-radius: 14px;
+      background: #deefdc;
+      color: #397454;
+    }
+
+    .home-care-shortcut-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .home-care-shortcut-copy {
+      display: grid;
+      min-width: 0;
+      flex: 1;
+      gap: 3px;
+    }
+
+    .home-care-shortcut-copy strong {
+      color: #20563c;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .home-care-shortcut-copy small {
+      color: #66776a;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .home-care-shortcut-arrow {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border: 1px solid #dce9d9;
+      border-radius: 50%;
+      background: #fff;
+      color: #397454;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
     .home-dashboard .home-featured {
       min-height: 212px;
       margin: 0;
@@ -5491,6 +5568,246 @@
       line-height: 1;
     }
 
+    .profile-information-card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .personal-information-panel {
+      padding: 16px;
+      border-bottom: 1px solid #e6efec;
+    }
+
+    .personal-information-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .personal-information-header h2 {
+      margin: 0;
+      color: #294239;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .personal-information-header p {
+      margin: 4px 0 0;
+      color: #718074;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .profile-information-actions {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .profile-information-actions button,
+    .profile-picture-control button,
+    .profile-preference-card > button {
+      min-height: 36px;
+      padding: 8px 11px;
+      border: 1px solid #cfe5db;
+      border-radius: 10px;
+      background: #edf6f0;
+      color: #285d3b;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-information-actions button:hover,
+    .profile-picture-control button:hover,
+    .profile-preference-card > button:hover {
+      background: #e1f1e7;
+    }
+
+    .profile-information-actions button:focus-visible,
+    .profile-picture-control button:focus-visible,
+    .profile-preference-card > button:focus-visible {
+      outline: 2px solid #397f70;
+      outline-offset: 2px;
+    }
+
+    .profile-information-groups {
+      display: grid;
+      gap: 17px;
+    }
+
+    .profile-info-group {
+      min-width: 0;
+    }
+
+    .profile-info-group h3 {
+      margin: 0 0 8px;
+      color: #438174;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .profile-information-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .profile-information-grid > div {
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid #e3eeea;
+      border-radius: 11px;
+      background: #f7faf9;
+    }
+
+    .profile-information-grid span {
+      display: block;
+      margin-bottom: 4px;
+      color: #718074;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .profile-information-grid strong {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #294239;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .profile-picture-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      min-width: 0;
+      gap: 8px;
+    }
+
+    .profile-picture-control strong {
+      min-width: 0;
+      flex: 1 1 90px;
+    }
+
+    .profile-information-feedback {
+      min-height: 16px;
+      margin: 8px 0 0;
+      color: #536457;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .profile-information-feedback[data-kind="error"] {
+      color: #a52b23;
+    }
+
+    .profile-information-feedback[data-kind="success"] {
+      color: #20563c;
+    }
+
+    .profile-preferences-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .profile-preference-card {
+      display: grid;
+      align-content: start;
+      gap: 9px;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #e3eeea;
+      border-radius: 11px;
+      background: #f7faf9;
+    }
+
+    .profile-preference-card label,
+    .profile-preference-card .preference-label {
+      color: #294239;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .profile-preference-card select {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 9px;
+      border: 1px solid #ccdcd5;
+      border-radius: 9px;
+      background: #fff;
+      color: #294239;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .profile-preference-card p {
+      margin: 0;
+      color: #536457;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .profile-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .profile-toggle input {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      margin: 0;
+      accent-color: #318267;
+    }
+
+    .profile-preference-status {
+      color: #477365;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .profile-preference-card > button {
+      justify-self: start;
+    }
+
+    @media (max-width: 420px) {
+      .profile-information-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .profile-preferences-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .personal-information-header {
+        flex-direction: column;
+      }
+
+      .profile-information-actions {
+        width: 100%;
+      }
+
+      .profile-information-actions button {
+        width: 100%;
+      }
+    }
+
     .modal .profile-info-list {
       display: grid;
       gap: 8px;
@@ -5613,6 +5930,11 @@
             <p class="home-empty">Checking active local alerts…</p>
           </div>
         </section>
+        <a class="home-care-shortcut" href="#watering">
+          <span class="home-care-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 16a3 3 0 0 0 3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="home-care-shortcut-copy"><strong>Plant Care Schedule</strong><small>View your watering, fertilizer, and plant care reminders.</small></span>
+          <span class="home-care-shortcut-arrow" aria-hidden="true">→</span>
+        </a>
         <section class="home-card home-garden-log" aria-labelledby="home-garden-title">
           <div class="home-section-heading">
             <div><p class="home-kicker">03 · GARDEN LOG &amp; HARVEST ADVISOR</p><h2 id="home-garden-title">Your garden records</h2>
@@ -5636,8 +5958,8 @@
         </section>
         <section class="home-card home-activity activity" aria-labelledby="home-activity-title">
           <div class="section-head">
-            <div><p class="home-kicker">YOUR LATEST RECORDS</p><h2 id="home-activity-title">Recent Farm Activities</h2></div>
-            <a class="activity-view-all" href="#farm-logs">View all in Farm Logs <span aria-hidden="true">→</span></a>
+            <div><p class="home-kicker">YOUR LATEST RECORDS</p><h2 id="home-activity-title">Recent Garden Activities</h2></div>
+            <a class="activity-view-all" href="#farm-logs">View all in Garden Logs <span aria-hidden="true">→</span></a>
           </div>
           <p class="dashboard-activity-feedback" id="dashboard-activity-feedback" role="status" aria-live="polite" hidden></p>
           <div class="activity-list" id="recent-activity-list">
@@ -5731,17 +6053,92 @@
         <section class="profile-section profile-settings-section" aria-labelledby="profile-settings-title">
           <div class="screen-title"><span id="profile-settings-title">SETTINGS</span></div>
           <div class="profile-card profile-settings-card">
-            <button class="profile-row" type="button" data-profile-setting="personal-information">
-              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></span>
-              <span class="row-label">Personal Information</span><span class="row-value" aria-hidden="true">›</span>
-            </button>
+            <section class="profile-information-card personal-information-panel" aria-labelledby="personal-information-title">
+              <div class="personal-information-header">
+                <div>
+                  <h2 id="personal-information-title">Personal Information</h2>
+                  <p>Review and update your account and farming details.</p>
+                </div>
+                <div class="profile-information-actions">
+                  <button type="button" id="profile-edit-button">Edit Profile</button>
+                </div>
+              </div>
+              <div class="profile-information-groups">
+                <section class="profile-info-group" aria-labelledby="basic-information-title">
+                  <h3 id="basic-information-title">Basic Information</h3>
+                  <div class="profile-information-grid">
+                    <div><span>Full Name</span><strong id="profile-info-full-name">Loading…</strong></div>
+                    <div><span>Email Address</span><strong id="profile-info-email">Loading…</strong></div>
+                    <div>
+                      <span>Phone Number</span>
+                      <div class="profile-picture-control">
+                        <strong id="profile-info-phone">Loading…</strong>
+                        <button type="button" id="profile-phone-edit-button">Change</button>
+                      </div>
+                    </div>
+                    <div>
+                      <span>Profile Picture</span>
+                      <div class="profile-picture-control">
+                        <strong id="profile-info-picture">Loading…</strong>
+                        <button type="button" id="profile-picture-edit-button">Change</button>
+                      </div>
+                    </div>
+                    <div><span>Age</span><strong id="profile-info-age">Loading…</strong></div>
+                    <div><span>Gender</span><strong id="profile-info-gender">Loading…</strong></div>
+                    <div><span>Location</span><strong id="profile-info-location">Loading…</strong></div>
+                  </div>
+                </section>
+                <section class="profile-info-group" aria-labelledby="farming-information-title">
+                  <h3 id="farming-information-title">Farming Information</h3>
+                  <div class="profile-information-grid">
+                    <div><span>Plants Being Grown</span><strong id="profile-info-plants">Loading…</strong></div>
+                    <div><span>Registered Plants</span><strong id="profile-info-plant-count">Loading…</strong></div>
+                  </div>
+                </section>
+                <section class="profile-info-group" aria-labelledby="profile-preferences-title">
+                  <h3 id="profile-preferences-title">Preferences and Notifications</h3>
+                  <div class="profile-preferences-grid">
+                    <div class="profile-preference-card" id="profile-language-setting">
+                      <label for="profile-language-select">Preferred Language</label>
+                      <select id="profile-language-select">
+                        <option value="English">English</option>
+                        <option value="Filipino">Filipino</option>
+                      </select>
+                      <button type="button" id="save-profile-language">Save Language</button>
+                    </div>
+                    <div class="profile-preference-card" id="daily-weather-notifications-setting">
+                      <label class="profile-toggle" for="daily-weather-notifications">
+                        <input id="daily-weather-notifications" type="checkbox">
+                        <span>Daily Weather Notifications</span>
+                      </label>
+                      <p>Receive one in-app weather update per day.</p>
+                      <span class="profile-preference-status" id="profile-info-weather-notifications">Off</span>
+                    </div>
+                    <div class="profile-preference-card" id="daily-weather-sms-setting">
+                      <label class="profile-toggle" for="daily-weather-sms">
+                        <input id="daily-weather-sms" type="checkbox">
+                        <span>Daily Weather SMS</span>
+                      </label>
+                      <p id="daily-weather-sms-help">SMS requires a configured TextBee gateway and a valid phone number.</p>
+                      <span class="profile-preference-status" id="profile-info-weather-sms">Off</span>
+                    </div>
+                    <div class="profile-preference-card">
+                      <span class="preference-label">Notification Settings</span>
+                      <p>Save your daily weather notification choices.</p>
+                      <button type="button" id="save-notification-preferences">Save Preferences</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <p class="profile-information-feedback" id="profile-data-feedback" role="status" aria-live="polite"></p>
+            </section>
             <button class="profile-row" type="button" data-profile-setting="notifications">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>
               <span class="row-label">Notifications</span><span class="row-value" aria-hidden="true">›</span>
             </button>
             <button class="profile-row" type="button" data-profile-setting="language">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>
-              <span class="row-label">Language</span><span class="row-value" id="profile-language-value">Filipino</span><span class="row-value profile-row-arrow" aria-hidden="true">›</span>
+              <span class="row-label">Language</span><span class="row-value profile-row-arrow" aria-hidden="true">›</span>
             </button>
             <button class="profile-row" type="button" data-profile-setting="privacy-security">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
@@ -5796,7 +6193,7 @@
         <header class="watering-header">
           <button class="watering-back" id="watering-back" type="button" aria-label="Back to dashboard">‹</button>
           <svg class="watering-leaf-logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M34 5C19 4 9 10 8 21c-.5 6 3.2 10 8.5 9.5C28 29.5 33 18 34 5Z" fill="#28794b"/><path d="M7 35c4-9 10-15 20-22" fill="none" stroke="#f6fff4" stroke-width="2.5" stroke-linecap="round"/><path d="M7 27C5 17 10 9 22 6c-1 10-6 17-15 21Z" fill="#62a765"/></svg>
-          <div class="watering-header-copy"><h1 id="watering-title">Farm Care Schedule</h1><p>Watering and fertilizer tasks for your plants.</p></div>
+          <div class="watering-header-copy"><h1 id="watering-title">Plant Care Schedule</h1><p>Watering and fertilizer tasks for your plants.</p></div>
           <div class="watering-header-actions">
             <button class="watering-header-icon" id="watering-notifications" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><i aria-hidden="true"></i></button>
             <button class="screen-avatar" id="watering-profile" type="button" aria-label="Open profile">?</button>
@@ -5811,12 +6208,12 @@
         </section>
         <p class="watering-feedback" id="watering-feedback" role="status" aria-live="polite" hidden></p>
         <section class="watering-panel watering-calendar-panel" aria-labelledby="watering-calendar-title">
-          <div class="watering-panel-heading"><h2 id="watering-calendar-title"><span class="watering-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Farm Care Calendar</h2>
+          <div class="watering-panel-heading"><h2 id="watering-calendar-title"><span class="watering-calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Plant Care Calendar</h2>
             <div class="watering-calendar-controls"><button id="watering-month-previous" type="button" aria-label="Previous month">‹</button>
               <label class="watering-month-picker"><span id="watering-calendar-month">Loading…</span><input id="watering-month-picker" type="month" aria-label="Choose calendar month"><i aria-hidden="true">⌄</i></label>
               <button id="watering-month-next" type="button" aria-label="Next month">›</button></div></div>
           <div class="watering-calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-          <div class="watering-calendar-grid" id="watering-calendar-grid" role="grid" aria-label="Farm care calendar"></div>
+          <div class="watering-calendar-grid" id="watering-calendar-grid" role="grid" aria-label="Plant care calendar"></div>
           <div class="watering-calendar-legend"><span><i class="legend-pending"></i>Watering</span><span><i class="legend-fertilizer"></i>Fertilizer</span><span><i class="legend-completed"></i>Completed</span><span><i class="legend-overdue"></i>Overdue</span></div>
         </section>
         <section class="watering-panel watering-tasks-panel" aria-labelledby="watering-today-title">
@@ -5828,7 +6225,7 @@
         </section>
         <section class="watering-guide" aria-labelledby="watering-guide-title"><div class="watering-guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6a6 6 0 1 1 6 0c-.8.6-1 1.2-1 2h-4c0-.8-.2-1.4-1-2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div class="watering-guide-copy"><h2 id="watering-guide-title">Watering Guide</h2>
-            <ul><li>Most vegetables: 1–2 cups per plant</li><li>Water in the morning or late afternoon</li><li>Keep soil moist, not waterlogged</li></ul>
+            <ul><li>Follow each plant’s saved recommendation and care history.</li><li>Check soil moisture; recent scans and growth stage inform the guidance.</li><li>Review local weather and recent watering before following a due task.</li></ul>
             <details class="watering-tips"><summary>View Tips <span aria-hidden="true">→</span></summary>
               <div><p>A visual scan cannot measure soil moisture. Check around the roots and account for recent watering and matched local rainfall. Wilting or yellowing alone does not confirm whether a plant needs more or less water.</p>
                 <button class="watering-reminder-enable" id="watering-reminder-enable" type="button">Enable browser reminders</button>
@@ -5844,7 +6241,7 @@
         </section>
         <nav class="screen-bottom-nav watering-bottom-nav" aria-label="Watering navigation">
           <button type="button" data-screen-route=""><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>Home</span></button>
-          <button type="button" data-screen-route="farm-logs"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 7 5 13c0 3 2 5 5 5 6 0 9-6 10-14ZM4 21c3-6 7-10 13-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Farm Log</span></button>
+          <button type="button" data-screen-route="farm-logs"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 7 5 13c0 3 2 5 5 5 6 0 9-6 10-14ZM4 21c3-6 7-10 13-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Garden Logs</span></button>
           <button type="button" class="screen-add" data-screen-route="add"><span>+</span><small>Add</small></button>
           <button type="button" class="active" data-screen-route="watering"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>Watering</span></button>
           <button type="button" data-screen-route="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button>
@@ -5919,7 +6316,7 @@
               <button class="reports-insights-button" id="reports-insights-button" type="button" disabled>Generate AI insights</button>
               <div class="reports-insights-list" id="reports-insights-list" hidden></div>
               <h3>Watering history</h3><div id="reports-watering-history"><p class="reports-empty">Loading watering history…</p></div>
-              <h3 id="reports-farm-log-title">Farm Log activity <span id="reports-farm-log-count">— entries</span></h3><div id="reports-farm-log"><p class="reports-empty">Loading Farm Log entries…</p></div>
+              <h3 id="reports-farm-log-title">Garden Log activity <span id="reports-farm-log-count">— entries</span></h3><div id="reports-farm-log"><p class="reports-empty">Loading Garden Log entries…</p></div>
               </div>
             </details>
           </div>
@@ -5927,7 +6324,7 @@
         </section>
         <nav class="screen-bottom-nav reports-bottom-nav" aria-label="Reports navigation">
           <button type="button" data-screen-route=""><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>Home</span></button>
-          <button type="button" data-screen-route="farm-logs"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 7 5 13c0 3 2 5 5 5 6 0 9-6 10-14ZM4 21c3-6 7-10 13-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Farm Log</span></button>
+          <button type="button" data-screen-route="farm-logs"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 7 5 13c0 3 2 5 5 5 6 0 9-6 10-14ZM4 21c3-6 7-10 13-14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Garden Logs</span></button>
           <button type="button" class="screen-add" data-screen-route="add"><span>+</span><small>Add</small></button>
           <button type="button" class="active" data-screen-route="reports"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Reports</span></button>
           <button type="button" data-screen-route="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button>
@@ -5936,7 +6333,7 @@
       <section class="new-screen farm-logs-screen" id="farm-logs-screen" aria-labelledby="farm-logs-title">
         <div class="farm-logs-header"><button class="farm-logs-back" id="farm-logs-back" type="button"
             aria-label="Back">←</button>
-          <h1 id="farm-logs-title">Farm Logs</h1>
+          <h1 id="farm-logs-title">Garden Logs</h1>
         </div>
         <section class="scan-your-plants" aria-labelledby="scan-your-plants-title">
           <div>
@@ -5945,7 +6342,7 @@
           </div>
           <button class="scan-plant-button" id="scan-plant-button" type="button">Scan Plant</button>
         </section>
-        <div class="farm-log-summary" aria-label="Farm log summary">
+        <div class="farm-log-summary" aria-label="Garden log summary">
           <div class="farm-log-summary-card"><span class="farm-log-summary-icon"
               aria-hidden="true">⚖</span><strong>—</strong><span>Last yield</span></div>
           <div class="farm-log-summary-card"><span class="farm-log-summary-icon"
@@ -5965,7 +6362,7 @@
           <h2>Recent Activities</h2>
           <p>Plant scans, garden logs, climate risk alerts, and harvest records.</p>
         </div>
-        <div class="farm-log-filters" role="tablist" aria-label="Farm log filters">
+        <div class="farm-log-filters" role="tablist" aria-label="Garden log filters">
           <button class="farm-log-filter selected" type="button" role="tab" aria-selected="true"
             data-log-filter="all">All</button>
           <button class="farm-log-filter" type="button" role="tab" aria-selected="false"
@@ -5981,26 +6378,32 @@
         </div>
         <p class="farm-log-feedback" id="farm-log-feedback" role="status"></p>
         <div class="farm-log-list" id="farm-log-list"></div>
-        <button class="farm-log-add" id="farm-log-add" type="button">+ Add farm activity</button>
+        <button class="farm-log-add" id="farm-log-add" type="button">+ Add plant activity</button>
       </section>
       <section class="new-screen activity-screen" id="add-screen" aria-labelledby="add-activity-title">
         <header class="activity-head">
-          <h1 id="add-activity-title">Add Farm Activity</h1>
+          <h1 id="add-activity-title">Add Plant Activity</h1>
           <p>Log a new activity or event</p>
         </header>
         <form class="activity-form" id="activity-form">
           <p class="activity-form-feedback" id="activity-form-feedback" role="status" aria-live="polite" hidden></p>
+          <label class="activity-field"><span>Type/Name of Plant</span><input id="activity-title"
+              name="title" type="text" maxlength="120"
+              placeholder="Enter plant name (e.g., Pechay, Mustasa, Kangkong)" required></label>
+          <label class="activity-field"><span>Growth Stage</span>
+            <select name="growth_stage" required>
+              <option value="">Select growth stage</option>
+              <option value="Seedling">Seedling</option>
+              <option value="Vegetative Growth">Vegetative Growth</option>
+              <option value="Mature Plant">Mature Plant</option>
+              <option value="Ready for Harvest">Ready for Harvest</option>
+            </select></label>
+          <div class="activity-field">
+            <button class="activity-register-plant" id="activity-register-plant" type="button">Register a Plant</button>
+          </div>
+          <input id="activity-plant-id" name="plant_id" type="hidden">
           <label class="activity-field"><span>Date</span><input id="activity-date" name="date" type="date"
               required></label>
-          <label class="activity-field"><span>Activity Title</span><input id="activity-title"
-              name="title" type="text" maxlength="160" placeholder="Enter activity title" required></label>
-          <div class="activity-field">
-            <label for="activity-plant-id"><span>Registered plant</span></label>
-            <select id="activity-plant-id" name="plant_id" required></select>
-            <button class="activity-register-plant" id="activity-register-plant" type="button">Register a new plant</button>
-          </div>
-          <label class="activity-field"><span>Growth stage</span>
-            <input name="growth_stage" type="text" maxlength="100" placeholder="Enter growth stage" required></label>
           <label class="activity-field"><span>Details</span>
             <textarea name="details" maxlength="5000"
               placeholder="Enter details..." required></textarea></label>
@@ -6019,13 +6422,128 @@
   </div>
   <script>
     (() => {
+      window.TanimTrackLogout = async () => {
+        const response = await fetch(new URL('/api/logout.php', window.location.origin), {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Unable to sign out.');
+        }
+        return result;
+      };
       const routes = ['climate', 'scan', 'profile', 'farm-logs', 'community-alerts', 'add', 'watering', 'reports'];
+      const historyIndexKey = '__tanimtrackDashboardHistoryIndex';
+      const homeBackGuardKey = '__tanimtrackHomeBackGuard';
+      const historyStateObject = () => {
+        const state = history.state;
+        return state && typeof state === 'object' && !Array.isArray(state) ? { ...state } : {};
+      };
+      const currentDashboardRoute = () => {
+        const route = location.hash.slice(1);
+        return routes.includes(route) ? route : '';
+      };
+      let activeDashboardRoute = currentDashboardRoute();
+      let homeBackLogoutInProgress = false;
+      let homeBackLogoutSucceeded = false;
+      let homeBackListenerAttached = false;
+      let currentHistoryIndex = history.state && Number.isSafeInteger(history.state[historyIndexKey])
+        ? history.state[historyIndexKey]
+        : 0;
+      let latestHistoryIndex = currentHistoryIndex;
+      if (!history.state || !Number.isSafeInteger(history.state[historyIndexKey])) {
+        const initialHistoryState = historyStateObject();
+        initialHistoryState[historyIndexKey] = currentHistoryIndex;
+        history.replaceState(initialHistoryState, '', location.href);
+      }
+
+      const removeHomeBackListener = () => {
+        if (!homeBackListenerAttached) return;
+        window.removeEventListener('popstate', handleHomeBack);
+        homeBackListenerAttached = false;
+      };
+      const addHomeBackListener = () => {
+        if (homeBackListenerAttached) return;
+        window.addEventListener('popstate', handleHomeBack);
+        homeBackListenerAttached = true;
+      };
+      const loginPageUrl = new URL('/index.html#signin', window.location.origin);
+      const logoutFromHomeBack = async () => {
+        if (homeBackLogoutInProgress) return;
+        homeBackLogoutInProgress = true;
+        removeHomeBackListener();
+        try {
+          if (typeof window.TanimTrackLogout !== 'function') {
+            throw new Error('The logout service is unavailable.');
+          }
+          await window.TanimTrackLogout();
+          homeBackLogoutSucceeded = true;
+          window.location.replace(loginPageUrl.href);
+        } catch (error) {
+          console.error('Unable to log out from the Home Dashboard Back action:', error);
+          homeBackLogoutInProgress = false;
+          window.alert(error.message || 'Unable to log out right now. Please try again.');
+          history.forward();
+          window.setTimeout(() => {
+            if (!homeBackLogoutInProgress && currentDashboardRoute() === '') addHomeBackListener();
+          }, 0);
+        }
+      };
+      function handleHomeBack(event) {
+        if (!homeBackListenerAttached || activeDashboardRoute !== '' || homeBackLogoutInProgress) return;
+        const destinationIndex = event.state && event.state[historyIndexKey];
+        if (!Number.isSafeInteger(destinationIndex) || destinationIndex >= currentHistoryIndex) return;
+        void logoutFromHomeBack();
+      }
+      const syncHomeBackNavigation = (initial = false) => {
+        const state = historyStateObject();
+        const entryIndex = state[historyIndexKey];
+        const isTraversal = !initial
+          && Number.isSafeInteger(entryIndex)
+          && entryIndex !== currentHistoryIndex;
+
+        if (isTraversal) {
+          currentHistoryIndex = entryIndex;
+          latestHistoryIndex = Math.max(latestHistoryIndex, entryIndex);
+        } else if (!initial) {
+          currentHistoryIndex = ++latestHistoryIndex;
+          delete state[homeBackGuardKey];
+          state[historyIndexKey] = currentHistoryIndex;
+          history.replaceState(state, '', location.href);
+        }
+
+        activeDashboardRoute = currentDashboardRoute();
+        if (activeDashboardRoute === '') {
+          const currentState = historyStateObject();
+          if (!isTraversal && currentState[homeBackGuardKey] !== true) {
+            currentHistoryIndex = ++latestHistoryIndex;
+            currentState[historyIndexKey] = currentHistoryIndex;
+            currentState[homeBackGuardKey] = true;
+            history.pushState(currentState, '', location.href);
+          }
+          addHomeBackListener();
+        } else {
+          removeHomeBackListener();
+        }
+      };
+      window.addEventListener('pageshow', (event) => {
+        if (homeBackLogoutSucceeded) {
+          window.location.replace(loginPageUrl.href);
+          return;
+        }
+        if (event.persisted && activeDashboardRoute === '') addHomeBackListener();
+      });
+      window.addEventListener('pagehide', removeHomeBackListener);
+      const appLocale = () => window.TanimTrackI18n?.getLanguage() === 'Filipino' ? 'fil-PH' : 'en-PH';
       const shell = document.querySelector('.app-shell');
       const addedScreens = document.querySelectorAll('.new-screen');
       const addedNav = document.querySelector('.new-bottom-nav');
       const activityForm = document.getElementById('activity-form');
       const activityDate = document.getElementById('activity-date');
-      const activityPlantSelect = document.getElementById('activity-plant-id');
+      const activityTitleInput = document.getElementById('activity-title');
+      const activityPlantIdInput = document.getElementById('activity-plant-id');
       const activityFormFeedback = document.getElementById('activity-form-feedback');
       const farmLogList = document.getElementById('farm-log-list');
       const farmLogFeedback = document.getElementById('farm-log-feedback');
@@ -6058,11 +6576,15 @@
         const id = String(notification.id);
         const icon = notification.type.startsWith('watering') ? '💧'
           : notification.type.startsWith('fertilizer') ? '🪴' : '🌱';
-        const time = new Intl.DateTimeFormat('en-PH', {
+        const time = new Intl.DateTimeFormat(appLocale(), {
           dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila',
         }).format(new Date(`${notification.created_at.replace(' ', 'T')}Z`));
         const route = notification.module === 'watering'
           ? 'data-open-watering="true"'
+          : notification.module === 'climate'
+            ? 'data-open-climate="true"'
+            : notification.module === 'care-checklist' && notification.related_record_id
+              ? `data-open-checklist="${notificationEscape(notification.related_record_id)}"`
           : notification.plant_id
             ? `data-open-plant="${notificationEscape(notification.plant_id)}"`
             : '';
@@ -6128,6 +6650,16 @@
           card.querySelector('.notification-unread')?.remove();
           updateNotificationBadge();
           if (card.dataset.openWatering === 'true') { closeNotifications(); location.hash = 'watering'; }
+          else if (card.dataset.openClimate === 'true') { closeNotifications(); location.hash = 'climate'; }
+          else if (card.dataset.openChecklist) {
+            const record = savedNotifications.find((item) => String(item.id) === card.dataset.notificationId);
+            closeNotifications();
+            if (record?.plant_id) {
+              window.location.href = `/plant-monitoring.html?plant_id=${encodeURIComponent(record.plant_id)}&care_task_id=${encodeURIComponent(card.dataset.openChecklist)}#scan-details-card`;
+            } else {
+              window.location.href = `/dashboard.html?care_task_id=${encodeURIComponent(card.dataset.openChecklist)}#care-checklist`;
+            }
+          }
           else if (card.dataset.openPlant) {
             closeNotifications();
             window.location.href = `/plant-monitoring.html?plant_id=${encodeURIComponent(card.dataset.openPlant)}`;
@@ -6209,7 +6741,7 @@
           title: 'Garden Logs and Harvest Guide',
           summary: 'Keep activity, growth, and harvest records in one simple log.',
           detailTitle: 'Make garden records easy to use',
-          detail: 'Consistent activity and harvest notes support the Farm Log and Post-Harvest focus described in the study protocol.',
+          detail: 'Consistent activity and harvest notes support the Garden Logs and Post-Harvest focus described in the study protocol.',
           imageClass: 'records',
           tips: [
             'For each activity, note the date, plant or crop, what you did, and any useful observation.',
@@ -6452,7 +6984,7 @@
         const dateValue = /(?:Z|[+-]\d{2}:\d{2})$/i.test(localValue) ? localValue : `${localValue}+08:00`;
         const date = new Date(dateValue);
         if (Number.isNaN(date.getTime())) return '—';
-        return new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', ...options }).format(date);
+        return new Intl.DateTimeFormat(appLocale(), { timeZone: 'Asia/Manila', ...options }).format(date);
       };
       const renderClimateStatus = (data) => {
         const freshness = data.freshness || {};
@@ -6485,7 +7017,7 @@
         const alertCards = alerts.map((alert) => {
           const severity = ['watch', 'advisory'].includes(alert.severity) ? alert.severity : '';
           const label = String(alert.severity || 'severe').toUpperCase();
-          return `<article class="alert ${severity}" data-climate-alert><span class="alert-icon">⚠</span><span class="badge">${climateEscape(label)}</span><h3>${climateEscape(alert.title)}</h3><p>${climateEscape(alert.description)}</p><span class="source">› &nbsp; ${climateEscape(alert.source)} · ${climateEscape(alert.location)}</span></article>`;
+          return `<article class="alert ${severity}" data-climate-alert data-climate-alert-title="${climateEscape(alert.title)}"><span class="alert-icon">⚠</span><span class="badge">${climateEscape(label)}</span><h3>${climateEscape(alert.title)}</h3><p>${climateEscape(alert.description)}</p><span class="source">› &nbsp; ${climateEscape(alert.source)} · ${climateEscape(alert.location)}</span></article>`;
         });
         alertCards.push(`<article class="alert advisory"><span class="alert-icon">◦</span><span class="badge">SOURCE</span><h3>Official weather warnings are not connected</h3><p>No verified PAGASA alert feed is available in this dashboard. Check the official source for current warnings.</p><a class="source" href="${pagasaWarningsUrl}" target="_blank" rel="noopener noreferrer">› &nbsp; PAGASA official warnings</a></article>`);
         climateAlertsList.innerHTML = alertCards.join('');
@@ -6652,7 +7184,7 @@
       climateAlertsList.addEventListener('click', (event) => {
         const alert = event.target.closest('[data-climate-alert]');
         if (!alert) return;
-        const record = climateData?.alerts?.find((item) => alert.querySelector('h3')?.textContent === item.title);
+        const record = climateData?.alerts?.find((item) => alert.dataset.climateAlertTitle === item.title);
         if (record) modal(climateEscape(record.title), `<p>${climateEscape(record.description)}</p><p><strong>${climateEscape(record.severity.toUpperCase())} · ${climateEscape(record.source)}</strong><br>${climateEscape(record.location)}<br>Valid from ${climateEscape(record.valid_from)}${record.valid_until ? ` until ${climateEscape(record.valid_until)}` : ''}</p>`);
       });
       window.setInterval(() => {
@@ -6873,7 +7405,7 @@
         const dateValue = String(value || '').slice(0, 10);
         const date = new Date(`${dateValue}T00:00:00`);
         return dateValue && !Number.isNaN(date.getTime())
-          ? date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+          ? date.toLocaleDateString(appLocale(), { year: 'numeric', month: 'short', day: 'numeric' })
           : 'Not scanned yet';
       };
       const homePlantTimestamp = (value) => {
@@ -6962,7 +7494,7 @@
             : '<p class="home-empty">No garden notes or harvest records yet.</p>';
         }
       };
-      const plantMeasurementLabel = (value) => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+      const plantMeasurementLabel = (value) => Number(value).toLocaleString(appLocale(), { maximumFractionDigits: 2 });
       const renderRegisteredPlants = () => {
         registeredPlantsList.innerHTML = registeredPlants.length
           ? registeredPlants.map((plant) => {
@@ -6976,10 +7508,9 @@
             const image = latest?.image_url
               ? `<img class="registered-plant-image" src="${escapeHtml(latest.image_url)}" alt="${escapeHtml(`${plant.name} latest scan`)}" loading="lazy">`
               : '<span class="registered-plant-icon" aria-hidden="true">🌱</span>';
-            return `<button class="registered-plant-card" type="button" data-plant-id="${escapeHtml(plant.id)}">${image}<span class="registered-plant-copy"><strong>${escapeHtml(plant.name)}</strong><small>${escapeHtml(details || 'Registered plant')}</small><span class="plant-card-health">${escapeHtml(latest?.health_status || 'Not scanned yet')}</span><small>Growth stage: ${escapeHtml(plant.growth_stage || 'Not recorded')}</small><small class="plant-card-measurements">Measurements: ${escapeHtml(measurements.length ? measurements.join(' · ') : 'None recorded')}</small><small>Last scan: ${escapeHtml(latest ? plantDateLabel(latest.scanned_at) : 'Not scanned yet')}</small></span><span class="registered-plant-chevron" aria-hidden="true">›</span></button>`;
+            return `<button class="registered-plant-card" type="button" data-plant-id="${escapeHtml(plant.id)}">${image}<span class="registered-plant-copy"><strong data-i18n-ignore>${escapeHtml(plant.name)}</strong><small data-i18n-ignore>${escapeHtml(details || 'Registered plant')}</small><span class="plant-card-health">${escapeHtml(latest?.health_status || 'Not scanned yet')}</span><small><span>Growth stage: </span>${escapeHtml(plant.growth_stage || 'Not recorded')}</small><small class="plant-card-measurements">Measurements: ${escapeHtml(measurements.length ? measurements.join(' · ') : 'None recorded')}</small><small>Last scan: ${escapeHtml(latest ? plantDateLabel(latest.scanned_at) : 'Not scanned yet')}</small></span><span class="registered-plant-chevron" aria-hidden="true">›</span></button>`;
           }).join('')
           : '<p class="registered-plants-empty">No registered plants yet. Add a plant to start its individual monitoring history.</p>';
-        renderActivityPlantOptions();
         registeredPlantsList.querySelectorAll('.registered-plant-image').forEach((image) => {
           image.addEventListener('error', () => {
             const fallback = document.createElement('span');
@@ -6991,13 +7522,6 @@
         });
         renderHomePlantTracker();
         renderHomeGardenLog();
-      };
-      const renderActivityPlantOptions = (selectedId = '') => {
-        if (!activityPlantSelect) return;
-        const currentId = selectedId || activityPlantSelect.value;
-        const placeholder = registeredPlants.length ? 'Select a registered plant' : 'No registered plants yet';
-        activityPlantSelect.innerHTML = `<option value="">${placeholder}</option>${registeredPlants.map((plant) => `<option value="${escapeHtml(plant.id)}">${escapeHtml(plant.name)}</option>`).join('')}`;
-        if (registeredPlants.some((plant) => plant.id === currentId)) activityPlantSelect.value = currentId;
       };
       const loadRegisteredPlants = () => {
         if (plantsLoadPromise) return plantsLoadPromise;
@@ -7048,12 +7572,16 @@
       document.getElementById('home-dashboard').addEventListener('click', (event) => {
         if (event.target.closest('[data-home-retry-plants]')) loadRegisteredPlants();
         if (event.target.closest('a[href="#farm-logs"]')) previousRoute = location.hash.slice(1) || '';
+        if (event.target.closest('a[href="#watering"]')) previousRoute = '';
       });
-      const openPlantRegistration = () => {
+      const openPlantRegistration = (associateWithActivity = false) => {
         const backdrop = modal('Register a plant', '<form class="plant-registration-form" id="plant-registration-form"><label for="plant-name">Plant name</label><input id="plant-name" name="name" maxlength="120" placeholder="e.g. North field tomato" required><label for="plant-species">Species or variety <span>(optional)</span></label><input id="plant-species" name="species" maxlength="120" placeholder="e.g. Tomato"><label for="plant-location">Location <span>(optional)</span></label><input id="plant-location" name="location" maxlength="200" placeholder="e.g. Greenhouse bed 2"><label for="plant-planted-on">Planting date <span>(optional)</span></label><input id="plant-planted-on" name="planted_on" type="date"><p class="plant-registration-error" id="plant-registration-error" role="alert"></p></form>', '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="plant-registration-form" id="save-registered-plant">Save plant</button>');
         const form = backdrop.querySelector('#plant-registration-form');
         const saveButton = backdrop.querySelector('#save-registered-plant');
         const error = backdrop.querySelector('#plant-registration-error');
+        if (associateWithActivity) {
+          form.querySelector('#plant-name').value = activityTitleInput.value.trim();
+        }
         form.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (plantRegistrationSaving || !form.reportValidity()) return;
@@ -7083,10 +7611,17 @@
             registeredPlants = [result.plant, ...registeredPlants.filter((plant) => plant.id !== result.plant.id)];
             homePlantsState = 'ready';
             homePlantsError = '';
+            if (associateWithActivity) {
+              activityTitleInput.value = result.plant.name;
+              activityPlantIdInput.value = result.plant.id;
+              activityPlantIdInput.dataset.plantName = result.plant.name;
+            }
             renderRegisteredPlants();
-            renderActivityPlantOptions(result.plant.id);
             window.dispatchEvent(new CustomEvent('tanodbukid:plants-changed'));
-            setRegisteredPlantsFeedback('Plant registered. Select it to open its monitoring details.', 'success');
+            setRegisteredPlantsFeedback(
+              associateWithActivity ? 'Plant registered and added to this activity.' : 'Plant registered. Select it to open its monitoring details.',
+              'success',
+            );
             backdrop.remove();
           } catch (requestError) {
             console.error('Unable to register plant:', requestError);
@@ -7100,8 +7635,14 @@
           }
         });
       };
-      document.getElementById('register-plant-button').addEventListener('click', openPlantRegistration);
-      document.getElementById('activity-register-plant').addEventListener('click', openPlantRegistration);
+      document.getElementById('register-plant-button').addEventListener('click', () => openPlantRegistration());
+      document.getElementById('activity-register-plant').addEventListener('click', () => openPlantRegistration(true));
+      activityTitleInput.addEventListener('input', () => {
+        if (activityPlantIdInput.value && activityTitleInput.value.trim() !== activityPlantIdInput.dataset.plantName) {
+          activityPlantIdInput.value = '';
+          delete activityPlantIdInput.dataset.plantName;
+        }
+      });
       document.getElementById('scan-plant-button').addEventListener('click', () => {
         window.location.href = '/dashboard.html?return_to=farm-logs';
       });
@@ -7132,7 +7673,7 @@
         ? 'Plant Growth Scan'
         : categoryLabelForType(activity.type);
       const activityIconForType = (type) => type === 'Watering' ? '💧' : type === 'Fertilizer' ? '🪴' : type === 'Garden Log' ? '🌿' : type === 'Climate Risk' ? '🌦️' : type === 'Harvest' ? '🌾' : '🌱';
-      const formatDateParts = (dateValue) => { const date = new Date(`${dateValue}T00:00:00`); return { day: date.getDate(), month: date.toLocaleString('en-US', { month: 'short' }).toUpperCase() }; };
+      const formatDateParts = (dateValue) => { const date = new Date(`${dateValue}T00:00:00`); return { day: date.getDate(), month: date.toLocaleString(appLocale(), { month: 'short' }).toUpperCase() }; };
       const activityDescription = (activity) => [
         activity.details,
         activity.related ? `Related: ${activity.related}` : '',
@@ -7268,7 +7809,7 @@
       };
       const activityTimeFromDate = (dateValue) => {
         const activityDate = new Date(`${dateValue}T00:00:00`);
-        if (Number.isNaN(activityDate.getTime())) return 'Farm log';
+        if (Number.isNaN(activityDate.getTime())) return 'Garden log';
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const days = Math.round((activityDate - today) / 86400000);
@@ -7281,7 +7822,7 @@
         const date = new Date(`${dateValue}T00:00:00`);
         return Number.isNaN(date.getTime())
           ? 'Date unavailable'
-          : date.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+          : date.toLocaleDateString(appLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
       };
       const renderRecentActivities = () => {
         if (homeActivitiesState === 'loading') {
@@ -7304,7 +7845,7 @@
             const growthStage = activity.type === 'Plant Growth' && activity.growth_stage
               ? `<small>Growth stage: ${escapeHtml(activity.growth_stage)}</small>`
               : '';
-            return `<article class="activity-row"><span class="activity-icon" aria-hidden="true">${icon}</span><span class="activity-copy"><b>${escapeHtml(activity.title)}</b><small>${escapeHtml(activityDisplayLabel(activity))} · ${escapeHtml(relatedPlant)} · ${escapeHtml(farmActivityDateLabel(activity.date))}</small>${growthStage}<small class="activity-preview">${escapeHtml(activityDetails)}</small></span><span class="chevron" aria-hidden="true">›</span></article>`;
+            return `<article class="activity-row"><span class="activity-icon" aria-hidden="true">${icon}</span><span class="activity-copy"><b data-i18n-ignore>${escapeHtml(activity.title)}</b><small><span>${escapeHtml(activityDisplayLabel(activity))}</span> · <span data-i18n-ignore>${escapeHtml(relatedPlant)}</span> · ${escapeHtml(farmActivityDateLabel(activity.date))}</small>${growthStage}<small class="activity-preview" data-i18n-ignore>${escapeHtml(activityDetails)}</small></span><span class="chevron" aria-hidden="true">›</span></article>`;
           }).join('')
           : '<p class="home-empty">No gardening activities have been recorded yet. Add a garden log to see it here.</p>';
       };
@@ -7391,7 +7932,7 @@
       const renderFarmLogs = (selectedFilter = selectedFarmLogFilter) => {
         selectedFarmLogFilter = selectedFilter;
         const visibleActivities = farmActivities.filter((activity) => selectedFilter === 'all' || categoryForType(activity.type) === selectedFilter);
-        farmLogList.innerHTML = visibleActivities.length ? visibleActivities.map((activity) => { const date = formatDateParts(activity.date); const category = categoryForType(activity.type); return `<article class="farm-log-card" data-log-category="${category}"><span class="farm-log-date" data-deadline="${escapeHtml(activity.date)}" aria-label="${date.day} ${date.month}">${date.day}<br>${date.month}</span><span class="farm-log-copy"><strong>${escapeHtml(activity.title)}</strong><p>${escapeHtml(activityDescription(activity))}</p><span class="farm-log-category">${escapeHtml(activityDisplayLabel(activity))}</span></span><span class="farm-log-chevron">›</span></article>`; }).join('') : `<p class="farm-log-empty">${selectedFilter === 'all' ? 'No farm activities yet.' : 'No farm activities in this category yet.'}</p>`;
+        farmLogList.innerHTML = visibleActivities.length ? visibleActivities.map((activity) => { const date = formatDateParts(activity.date); const category = categoryForType(activity.type); return `<article class="farm-log-card" data-log-category="${category}"><span class="farm-log-date" data-deadline="${escapeHtml(activity.date)}" aria-label="${date.day} ${date.month}">${date.day}<br>${date.month}</span><span class="farm-log-copy"><strong data-i18n-ignore>${escapeHtml(activity.title)}</strong><p data-i18n-ignore>${escapeHtml(activityDescription(activity))}</p><span class="farm-log-category">${escapeHtml(activityDisplayLabel(activity))}</span></span><span class="farm-log-chevron">›</span></article>`; }).join('') : `<p class="farm-log-empty">${selectedFilter === 'all' ? 'No farm activities yet.' : 'No farm activities in this category yet.'}</p>`;
         document.querySelectorAll('[data-log-filter]').forEach((button) => { const selected = button.dataset.logFilter === selectedFilter; button.classList.toggle('selected', selected); button.setAttribute('aria-selected', String(selected)); });
         updateFarmLogDeadlineStatus();
       };
@@ -7417,6 +7958,7 @@
         location.hash = route === 'home' ? '' : route;
       }));
       addedNav.querySelector('.add-nav-item').addEventListener('click', () => { const currentRoute = location.hash.slice(1); previousRoute = routes.includes(currentRoute) && currentRoute !== 'add' ? currentRoute : ''; location.hash = 'add'; });
+      // Preserve the API's required type without asking the user to select it.
       const FARM_ACTIVITY_TYPE = 'Plant Growth';
       activityDate.value = new Date().toISOString().slice(0, 10);
       document.getElementById('cancel-activity').addEventListener('click', () => { location.hash = previousRoute; });
@@ -7425,8 +7967,9 @@
         if (farmActivitySaving) return;
         const formData = new FormData(activityForm);
         const title = String(formData.get('title') || '').trim();
+        const plantName = title;
         const date = String(formData.get('date') || '').trim();
-        if (!title || !date || !activityForm.reportValidity()) return;
+        if (!plantName || !date || !activityForm.reportValidity()) return;
         const saveButton = activityForm.querySelector('.activity-save');
         const originalButtonText = saveButton.textContent;
         const activityPayload = {
@@ -7434,7 +7977,7 @@
           activity_date: date,
           title,
           details: String(formData.get('details') || '').trim(),
-          related_plant: String(formData.get('related_plant') || '').trim(),
+          related_plant: plantName,
           plant_id: String(formData.get('plant_id') || '').trim(),
           growth_stage: String(formData.get('growth_stage') || '').trim(),
           climate_risk: String(formData.get('climate_risk') || '').trim(),
@@ -7463,7 +8006,7 @@
           if (response.status === 401) throw new Error('Your session has expired. Sign in again before saving an activity.');
           if (!response.ok || !result.success || !result.activity) {
             const fieldErrors = result.errors && Object.values(result.errors);
-            throw new Error(fieldErrors?.length ? fieldErrors.join(' ') : result.message || 'Unable to save the farm activity.');
+            throw new Error(fieldErrors?.length ? fieldErrors.join(' ') : result.message || 'Unable to save the plant activity.');
           }
           farmActivityLoadVersion += 1;
           farmActivities = [normalizeFarmActivity(result.activity), ...farmActivities.filter((activity) => activity.id !== result.activity.id)]
@@ -7473,9 +8016,10 @@
           const dashboardRefreshed = await loadFarmActivities(true);
           activityForm.reset();
           activityDate.value = new Date().toISOString().slice(0, 10);
+          delete activityPlantIdInput.dataset.plantName;
           farmActivityRequestId = null;
           farmActivityRequestFingerprint = '';
-          setFarmLogFeedback(`Farm activity saved successfully. Created by ${result.activity.author_name}.`, 'success');
+          setFarmLogFeedback(`Plant activity saved successfully. Created by ${result.activity.author_name}.`, 'success');
           setDashboardActivityFeedback(
             dashboardRefreshed
               ? 'Activity saved successfully.'
@@ -7485,8 +8029,8 @@
           previousRoute = '';
           location.hash = '';
         } catch (error) {
-          console.error('Unable to save farm activity:', error);
-          setActivityFormFeedback(error.message || 'Unable to save the farm activity. Please try again.', 'error');
+          console.error('Unable to save plant activity:', error);
+          setActivityFormFeedback(error.message || 'Unable to save the plant activity. Please try again.', 'error');
         } finally {
           farmActivitySaving = false;
           saveButton.disabled = false;
@@ -7555,6 +8099,7 @@
           setScanFeedback('Submitting image for AI plant analysis.');
           const formData = new FormData();
           formData.append('scan_image', selectedScanFile, selectedScanFile.name || 'crop-image.jpg');
+          formData.append('language', window.TanimTrackI18n?.getLanguage() || 'English');
           try {
             const response = await fetch('/api/scan.php', {
               method: 'POST',
@@ -7702,36 +8247,198 @@
         stopCamera();
         if (scanPreviewUrl) URL.revokeObjectURL(scanPreviewUrl);
       }, { once: true });
-      document.querySelectorAll('.screen-title a').forEach((link) => link.addEventListener('click', (event) => { if (link.closest('#climate-screen')) return; event.preventDefault(); modal(link.textContent === 'See all' ? 'All active alerts' : 'Complete scan history', '<p>Showing every available item for your farm. New updates will appear here after each scan or advisory.</p>'); }));
+      document.querySelectorAll('.screen-title a').forEach((link) => {
+        const opensAlerts = link.textContent.trim() === 'See all';
+        link.addEventListener('click', (event) => {
+          if (link.closest('#climate-screen')) return;
+          event.preventDefault();
+          modal(opensAlerts ? 'All active alerts' : 'Complete scan history', '<p>Showing every available item for your farm. New updates will appear here after each scan or advisory.</p>');
+        });
+      });
       document.querySelectorAll('.action').forEach((action) => action.addEventListener('click', () => modal(action.textContent.replace('›', '').trim(), '<p>This recommendation has been opened. Follow the steps carefully and monitor the crop over the next few days.</p>')));
       document.querySelectorAll('.history-card').forEach((item) => item.addEventListener('click', () => modal(item.querySelector('.history-copy').firstChild.textContent, `<p>${item.querySelector('small').textContent}<br>Status: ${item.querySelector('.history-badge').textContent}</p><p>Review the recorded observations and compare them with the current crop condition.</p>`)));
+      const profileFeedback = document.getElementById('profile-data-feedback');
+      const setProfileFeedback = (message, kind = '') => {
+        profileFeedback.textContent = message;
+        if (kind) profileFeedback.dataset.kind = kind;
+        else delete profileFeedback.dataset.kind;
+      };
+      const openProfileEditor = () => {
+        const profile = window.TanimTrackProfile?.getProfile();
+        if (!profile) {
+          modal('Personal Information', '<p>Your account information is not available right now. Please try again in a moment.</p>');
+          return;
+        }
+        const barangays = window.TanimTrackProfile.barangays || [];
+        const genderOptions = ['', 'Female', 'Male', 'Other', 'Prefer not to say'];
+        if (profile.gender && !genderOptions.includes(profile.gender)) genderOptions.push(profile.gender);
+        const dialog = modal(
+          'Edit profile information',
+          `<div class="profile-info-list">
+            <label><span>Full name</span><input id="edit-profile-name" maxlength="150" value="${escapeHtml(profile.full_name || '')}" required></label>
+            <label><span>Location</span><select id="edit-profile-barangay" required><option value="">Select your barangay</option>${barangays.map((barangay) => `<option value="${escapeHtml(barangay)}" ${profile.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select></label>
+            <label><span>Age</span><input id="edit-profile-age" type="number" min="13" max="120" step="1" value="${escapeHtml(profile.age ?? '')}"></label>
+            <label><span>Gender</span><select id="edit-profile-gender">${genderOptions.map((gender) => `<option value="${escapeHtml(gender)}" ${profile.gender === gender ? 'selected' : ''}>${escapeHtml(gender || 'Prefer not to say')}</option>`).join('')}</select></label>
+          </div><p class="profile-information-feedback" id="profile-edit-feedback" role="status" aria-live="polite"></p>`,
+          '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="button" id="save-profile-information">Save changes</button>'
+        );
+        dialog.querySelector('#save-profile-information').addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          const feedback = dialog.querySelector('#profile-edit-feedback');
+          const fullName = dialog.querySelector('#edit-profile-name').value.trim();
+          const barangay = dialog.querySelector('#edit-profile-barangay').value;
+          if (!fullName || !barangay) {
+            feedback.textContent = 'Enter your name and select a barangay.';
+            feedback.dataset.kind = 'error';
+            return;
+          }
+          button.disabled = true;
+          feedback.textContent = '';
+          delete feedback.dataset.kind;
+          try {
+            await window.TanimTrackProfile.updateProfile({
+              full_name: fullName,
+              barangay,
+              age: dialog.querySelector('#edit-profile-age').value === ''
+                ? null
+                : Number(dialog.querySelector('#edit-profile-age').value),
+              gender: dialog.querySelector('#edit-profile-gender').value || null,
+            });
+            feedback.textContent = 'Profile information saved.';
+            feedback.dataset.kind = 'success';
+            setProfileFeedback('Profile information saved.', 'success');
+          } catch (error) {
+            feedback.textContent = error.message || 'Unable to save profile information.';
+            feedback.dataset.kind = 'error';
+          } finally {
+            button.disabled = false;
+          }
+        });
+      };
+      const openPhoneChange = () => {
+        const profile = window.TanimTrackProfile?.getProfile();
+        if (!profile) {
+          modal('Change Phone Number', '<p>Your account information is not available right now. Please try again in a moment.</p>');
+          return;
+        }
+        const dialog = modal(
+          'Change Phone Number',
+          `<div class="profile-info-list">
+            <label><span>New Phone Number</span><input id="new-profile-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" value="${escapeHtml(profile.mobile_number || '')}" required></label>
+            <div id="phone-verification-step" hidden>
+              <p>Enter the 6-digit code sent to your new number.</p>
+              <label><span>Verification Code</span><input id="profile-phone-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+            </div>
+          </div><p class="profile-information-feedback" id="phone-change-feedback" role="status" aria-live="polite"></p>`,
+          '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="button" id="send-profile-phone-code">Send Verification Code</button><button class="primary" type="button" id="verify-profile-phone-code" hidden>Verify and Update Number</button>'
+        );
+        const feedback = dialog.querySelector('#phone-change-feedback');
+        const sendButton = dialog.querySelector('#send-profile-phone-code');
+        const verifyButton = dialog.querySelector('#verify-profile-phone-code');
+        sendButton.addEventListener('click', async () => {
+          sendButton.disabled = true;
+          feedback.textContent = '';
+          delete feedback.dataset.kind;
+          try {
+            const result = await window.TanimTrackProfile.requestPhoneChange({
+              action: 'send',
+              mobile_number: dialog.querySelector('#new-profile-phone').value.trim(),
+            });
+            dialog.querySelector('#phone-verification-step').hidden = false;
+            verifyButton.hidden = false;
+            feedback.textContent = result.message;
+          } catch (error) {
+            feedback.textContent = error.message || 'Unable to request a verification code. Please try again.';
+            feedback.dataset.kind = 'error';
+          } finally {
+            sendButton.disabled = false;
+          }
+        });
+        verifyButton.addEventListener('click', async () => {
+          verifyButton.disabled = true;
+          feedback.textContent = '';
+          delete feedback.dataset.kind;
+          try {
+            await window.TanimTrackProfile.requestPhoneChange({
+              action: 'verify',
+              otp: dialog.querySelector('#profile-phone-otp').value.trim(),
+            });
+            dialog.remove();
+            setProfileFeedback('Phone number updated.', 'success');
+          } catch (error) {
+            feedback.textContent = error.message || 'Unable to update your phone number. Please try again.';
+            feedback.dataset.kind = 'error';
+          } finally {
+            verifyButton.disabled = false;
+          }
+        });
+      };
+      const saveNotificationPreferences = async (button) => {
+        const profile = window.TanimTrackProfile?.getProfile();
+        if (!profile) {
+          setProfileFeedback('Your account preferences are not available right now.', 'error');
+          return;
+        }
+        const smsToggle = document.getElementById('daily-weather-sms');
+        const smsAvailable = profile.sms_notifications_available === true && Boolean(profile.mobile_number);
+        const notificationPreferences = {
+          daily_weather_notifications: document.getElementById('daily-weather-notifications').checked,
+        };
+        if (smsAvailable || (!smsToggle.checked && profile.notification_preferences?.daily_weather_sms === true)) {
+          notificationPreferences.daily_weather_sms = smsToggle.checked;
+        }
+        button.disabled = true;
+        setProfileFeedback('');
+        try {
+          await window.TanimTrackProfile.updateProfile({ notification_preferences: notificationPreferences });
+          setProfileFeedback('Notification preferences saved.', 'success');
+        } catch (error) {
+          setProfileFeedback(error.message || 'Unable to save notification preferences.', 'error');
+        } finally {
+          button.disabled = false;
+        }
+      };
+      const saveProfileLanguage = async (button) => {
+        const profile = window.TanimTrackProfile?.getProfile();
+        const languageSelect = document.getElementById('profile-language-select');
+        if (!profile || !window.TanimTrackI18n) {
+          setProfileFeedback('Your account preferences are not available right now.', 'error');
+          return;
+        }
+        const previousLanguage = profile.preferred_language === 'English' ? 'English' : 'Filipino';
+        button.disabled = true;
+        setProfileFeedback('');
+        try {
+          await window.TanimTrackI18n.setLanguage(languageSelect.value, true);
+          profile.preferred_language = languageSelect.value;
+          window.dispatchEvent(new CustomEvent('tanodbukid:profile-updated', { detail: profile }));
+          setProfileFeedback('Language preference saved.', 'success');
+        } catch (error) {
+          window.TanimTrackI18n.applyAccountPreference(previousLanguage);
+          languageSelect.value = previousLanguage;
+          setProfileFeedback(error.message || 'Unable to save the language preference.', 'error');
+        } finally {
+          button.disabled = false;
+        }
+      };
+      document.getElementById('profile-edit-button').addEventListener('click', openProfileEditor);
+      document.getElementById('profile-phone-edit-button').addEventListener('click', openPhoneChange);
+      document.getElementById('save-notification-preferences').addEventListener('click', (event) => {
+        void saveNotificationPreferences(event.currentTarget);
+      });
+      document.getElementById('save-profile-language').addEventListener('click', (event) => {
+        void saveProfileLanguage(event.currentTarget);
+      });
       document.querySelectorAll('#profile-screen [data-profile-setting]').forEach((row) => row.addEventListener('click', () => {
         switch (row.dataset.profileSetting) {
-          case 'personal-information': {
-            const name = document.querySelector('#profile-screen .profile-head h1')?.textContent.trim() || '';
-            const details = document.querySelector('#profile-screen .profile-head p')?.textContent.trim() || '';
-            if (!name || name === 'Loading profile…' || name === 'Account unavailable' || details.startsWith('Loading')) {
-              modal('Personal Information', '<p>Your account information is not available right now. Please try again in a moment.</p>');
-              return;
-            }
-            modal('Personal Information', `<div class="profile-info-list"><div><span>Full name</span><strong>${escapeHtml(name)}</strong></div><div><span>Location and membership</span><strong>${escapeHtml(details)}</strong></div></div>`);
-            return;
-          }
           case 'notifications':
-            void openNotifications();
+            document.getElementById('daily-weather-notifications-setting').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('daily-weather-notifications').focus({ preventScroll: true });
             return;
-          case 'language': {
-            const dialog = modal('Language', '<p class="language-preference-note">This preference is saved on this browser. Full interface translation is not available yet.</p><label for="language">Preferred language<select id="language"><option>Filipino</option><option>English</option></select></label>', '<button class="primary" id="save-language">Save preference</button>');
-            const languageSelect = dialog.querySelector('#language');
-            const savedLanguage = localStorage.getItem('language');
-            languageSelect.value = savedLanguage === 'English' ? 'English' : 'Filipino';
-            dialog.querySelector('#save-language').addEventListener('click', () => {
-              localStorage.setItem('language', languageSelect.value);
-              document.getElementById('profile-language-value').textContent = languageSelect.value;
-              dialog.remove();
-            });
+          case 'language':
+            document.getElementById('profile-language-setting').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('profile-language-select').focus({ preventScroll: true });
             return;
-          }
           case 'privacy-security': {
             const dialog = modal('Privacy & Security', '<p>Keep your password and verification codes private, especially when using a shared device.</p><p>Password recovery is available from the sign-in page and uses a one-time verification code.</p>', '<button class="secondary" data-close>Close</button><button class="primary" id="open-password-recovery">Open password recovery</button>');
             dialog.querySelector('#open-password-recovery').addEventListener('click', () => window.location.assign('../index.html#reset'));
@@ -7745,13 +8452,23 @@
             return;
         }
       }));
+      window.addEventListener('tanimtrack:languagechange', () => {
+        if (climateData) renderClimate(climateData);
+        renderRegisteredPlants();
+        renderRecentActivities();
+        renderFarmLogs();
+        renderCommunityAlerts();
+      });
       const savedLanguage = localStorage.getItem('language');
       if (savedLanguage === 'Filipino' || savedLanguage === 'English') {
-        document.getElementById('profile-language-value').textContent = savedLanguage;
+        document.getElementById('profile-language-select').value = savedLanguage;
       }
-      window.addEventListener('hashchange', showRoute); showRoute();
+      window.addEventListener('hashchange', () => { syncHomeBackNavigation(); showRoute(); });
+      syncHomeBackNavigation(true);
+      showRoute();
     })();
   </script>
+  <script type="module" src="../js/dashboard-i18n.js"></script>
   <script type="module" src="../js/chat-widget.js"></script>
   <script type="module" src="../js/dashboard-profile.js"></script>
   <script type="module" src="../js/logout.js">  </script>

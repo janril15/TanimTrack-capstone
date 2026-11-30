@@ -46,6 +46,7 @@ class FertilizerRecommendationTests(unittest.TestCase):
     def test_gemini_receives_stored_plant_context_and_cautious_instructions(self):
         client = Mock()
         context = FertilizerContext(
+            language="Filipino",
             plant={"name": "Pechay", "species": "Pechay", "age_weeks": 3},
             scan_history=[{"health_status": "Healthy", "growth_stage": "Vegetative Growth"}],
             watering_history=[{"status": "completed", "scheduled_on": "2026-11-27"}],
@@ -62,6 +63,7 @@ class FertilizerRecommendationTests(unittest.TestCase):
         self.assertIn("Pechay", prompt)
         self.assertIn("Leaf color alone never confirms a nutrient deficiency", prompt)
         self.assertIn("Never invent", prompt)
+        self.assertIn("guidance, reason, and warnings in natural Filipino", prompt)
 
 
 if __name__ == "__main__":

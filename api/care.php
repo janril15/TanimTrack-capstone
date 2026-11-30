@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/common.php';
+require __DIR__ . '/mysql-lock-name.php';
 
 const CARE_TIMEZONE = 'Asia/Manila';
 
@@ -263,20 +264,24 @@ function care_recommendation(PDO $pdo, int $userId, string $plantId, string $con
     ];
 }
 
-function care_assess(PDO $pdo, int $userId, string $plantId): array
+function care_assess(PDO $pdo, int $userId, string $plantId, string $language = 'English'): array
 {
     $plant = care_owner($pdo, $userId, $plantId);
     if ($plant === null) json_response(['success' => false, 'message' => 'This plant is not available in your account.'], 404);
-    $lockName = 'care:' . substr(hash('sha256', $userId . ':' . $plantId), 0, 60);
+    $lockName = app_mysql_lock_name('care:', $userId . ':' . $plantId);
     $lock = $pdo->prepare('SELECT GET_LOCK(:lock_name, :timeout)');
     $lock->execute(['lock_name' => $lockName, 'timeout' => 5]);
-    if ((int) $lock->fetchColumn() !== 1) json_response(['success' => false, 'message' => 'A care assessment is already running for this plant. Try again shortly.'], 409);
+    $lockAcquired = (int) $lock->fetchColumn() === 1;
+    if (!$lockAcquired) json_response(['success' => false, 'message' => 'A care assessment is already running for this plant. Try again shortly.'], 409);
 
     try {
         $data = care_context($pdo, $userId, $plant);
         $context = $data['context'];
+        $context['language'] = $language;
         $latestScan = $data['scans'][0] ?? null;
-        if ($latestScan === null) json_response(['success' => false, 'code' => 'scan_required', 'message' => 'Save a scan with the existing Plant/Crop Scan before assessing fertilizer care.'], 409);
+        if ($latestScan === null) {
+            return ['success' => false, 'code' => 'scan_required', 'message' => 'Save a scan with the existing Plant/Crop Scan before assessing fertilizer care.'];
+        }
         $contextHash = care_context_hash($context);
         $cached = care_recommendation($pdo, $userId, $plantId, $contextHash);
         if ($cached !== null) return ['success' => true, 'cached' => true, 'plant_id' => $plantId, 'recommendation' => $cached];
@@ -331,8 +336,13 @@ function care_assess(PDO $pdo, int $userId, string $plantId): array
             'recommendation' => care_recommendation($pdo, $userId, $plantId, $contextHash),
         ];
     } finally {
-        $release = $pdo->prepare('SELECT RELEASE_LOCK(:lock_name)');
-        $release->execute(['lock_name' => $lockName]);
+        if ($lockAcquired) {
+            $release = $pdo->prepare('SELECT RELEASE_LOCK(:lock_name)');
+            $release->execute(['lock_name' => $lockName]);
+            if ((int) $release->fetchColumn() !== 1) {
+                throw new LogicException('The acquired plant-care assessment lock could not be released.');
+            }
+        }
     }
 }
 
@@ -400,7 +410,11 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
     $plantId = is_string($data['plant_id'] ?? null) ? trim($data['plant_id']) : '';
     if ($action === 'assess') {
         if (!care_valid_uuid($plantId)) json_response(['success' => false, 'message' => 'Select a registered plant.'], 422);
-        return care_assess($pdo, $userId, $plantId);
+        $language = $data['language'] ?? 'English';
+        if (!in_array($language, ['English', 'Filipino'], true)) {
+            json_response(['success' => false, 'message' => 'Choose English or Filipino.'], 422);
+        }
+        return care_assess($pdo, $userId, $plantId, $language);
     }
     if ($action === 'schedule-recommendation') {
         $recommendationId = is_string($data['recommendation_id'] ?? null) ? trim($data['recommendation_id']) : '';
@@ -484,7 +498,7 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
-        return ['success' => true, 'message' => 'Fertilizer application recorded in Care History and Farm Logs.', 'task_id' => $taskId];
+        return ['success' => true, 'message' => 'Fertilizer application recorded in Care History and Garden Logs.', 'task_id' => $taskId];
     }
     if ($action === 'complete') {
         $taskId = is_string($data['task_id'] ?? null) ? trim($data['task_id']) : '';
@@ -530,7 +544,7 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
-        return ['success' => true, 'message' => 'Fertilizer task completed and saved to Care History and Farm Logs.'];
+        return ['success' => true, 'message' => 'Fertilizer task completed and saved to Care History and Garden Logs.'];
     }
     if ($action === 'dismiss') {
         $taskId = is_string($data['task_id'] ?? null) ? trim($data['task_id']) : '';
@@ -582,11 +596,15 @@ try {
         $data = read_json_request();
         try {
             $response = care_action($pdo, (int) $user['id'], $data, $now);
+        } catch (PDOException $error) {
+            throw $error;
         } catch (RuntimeException $error) {
             error_log('TanimTrack fertilizer AI failure: ' . $error->getMessage());
             json_response(['success' => false, 'message' => $error->getMessage()], 503);
         }
-        json_response($response, ($data['action'] ?? '') === 'record-application' ? 201 : 200);
+        $status = ($data['action'] ?? '') === 'record-application' ? 201 : 200;
+        if (($response['code'] ?? null) === 'scan_required') $status = 409;
+        json_response($response, $status);
     }
 
     $month = is_string($_GET['month'] ?? null) ? trim($_GET['month']) : $now->format('Y-m');

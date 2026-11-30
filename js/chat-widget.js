@@ -527,6 +527,7 @@
             message: prompt,
             conversation_id: state.conversationId,
             plant_id: plantSelect.value || null,
+            language: window.TanimTrackI18n?.getLanguage() || 'English',
           }),
         })
         loading.remove()
@@ -569,6 +570,7 @@
         }
         const formData = new FormData()
         formData.append('scan_image', file, file.name || 'plant-scan.jpg')
+        formData.append('language', window.TanimTrackI18n?.getLanguage() || 'English')
         if (plantSelect.value) formData.append('plant_id', plantSelect.value)
         const result = await requestApi('/api/scan.php', { method: 'POST', body: formData })
         loading.remove()
@@ -687,7 +689,6 @@
     })
     panel.querySelector('#scan-camera-back').addEventListener('click', closeScanCamera)
 
-    document.querySelector('#ask-ai-button')?.addEventListener('click', () => setChatOpen(true))
     window.addEventListener('pagehide', closeScanCamera, { once: true })
 
     positionLauncherAtDefault()

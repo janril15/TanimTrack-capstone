@@ -3,6 +3,8 @@
 
   const projectBaseUrl = new URL('/', window.location.origin)
   const profileUrl = new URL('api/profile.php', projectBaseUrl)
+  const profilePhoneUrl = new URL('api/profile-phone.php', projectBaseUrl)
+  const plantsUrl = new URL('api/plants.php', projectBaseUrl)
   const loginUrl = new URL('index.html#signin', projectBaseUrl)
   const greeting = document.querySelector('.welcome .eyebrow')
   const greetingName = document.querySelector('.welcome h1')
@@ -12,6 +14,13 @@
   const profileAvatar = document.querySelector('#profile-screen .profile-avatar')
   const communityAvatar = document.querySelector('.community-avatar')
   const profilePicturePattern = /^uploads\/profile\/[a-f0-9]{32}\.(?:jpg|png|webp)$/i
+  const barangays = [
+    'Bagbaguin', 'Balasing', 'Buenavista', 'Bulac', 'Camangyanan', 'Catmon',
+    'Caypombo', 'Caysio', 'Guyong', 'Lalakhan', 'Mag-asawang Sapa',
+    'Mahabang Parang', 'Manggahan', 'Parada', 'Poblacion', 'Pulong Buhangin',
+    'San Gabriel', 'San Jose Patag', 'San Vicente', 'Silangan', 'Sta. Clara',
+    'Sta. Cruz', 'Tabing Bakod', 'Tumana',
+  ]
   const pictureInput = document.createElement('input')
   pictureInput.type = 'file'
   pictureInput.accept = 'image/jpeg,image/png,image/webp'
@@ -19,6 +28,7 @@
   pictureInput.setAttribute('aria-label', 'Choose a profile picture')
   document.body.append(pictureInput)
   let uploadingPicture = false
+  let profileData = null
   let profileDetailsText = profileDetails.textContent
   const profileDetailsColor = profileDetails.style.color
   let feedbackTimer = null
@@ -97,10 +107,145 @@
   }
 
   function showUnavailable(message) {
+    greetingName.removeAttribute('data-i18n-ignore')
+    profileName.removeAttribute('data-i18n-ignore')
     greetingName.textContent = 'Account unavailable'
     profileName.textContent = 'Account unavailable'
     profileDetails.textContent = message
     setUserAvatars('?', null)
+    document.querySelectorAll('[id^="profile-info-"]').forEach((element) => {
+      element.removeAttribute('data-i18n-ignore')
+      element.textContent = 'Not available'
+    })
+  }
+
+  function setProfileField(id, value, fallback = 'Not provided') {
+    const element = document.getElementById(id)
+    const userContent = [
+      'profile-info-full-name',
+      'profile-info-email',
+      'profile-info-phone',
+      'profile-info-location',
+      'profile-info-plants',
+    ].includes(id)
+    if (userContent && typeof value === 'string' && value.trim()) {
+      element?.setAttribute('data-i18n-ignore', '')
+    } else {
+      element?.removeAttribute('data-i18n-ignore')
+    }
+    if (element) element.textContent = typeof value === 'string' && value.trim() ? value : fallback
+  }
+
+  function renderProfileInformation(profile) {
+    const preferences = profile.notification_preferences || {}
+    const plants = Array.isArray(profile.plants)
+      ? profile.plants.filter(plant => typeof plant === 'string' && plant.trim())
+      : []
+    setProfileField('profile-info-full-name', profile.full_name)
+    setProfileField('profile-info-email', profile.email)
+    setProfileField('profile-info-phone', profile.mobile_number)
+    setProfileField('profile-info-picture', profile.profile_picture ? 'Uploaded' : 'Not set')
+    setProfileField('profile-info-age', profile.age === null || profile.age === undefined ? '' : String(profile.age))
+    setProfileField('profile-info-gender', profile.gender)
+    setProfileField('profile-info-location', profile.location)
+    setProfileField('profile-info-plants', plants.length
+      ? plants.join(', ')
+      : '', 'No registered plants')
+    setProfileField('profile-info-plant-count', String(plants.length))
+    setProfileField('profile-info-weather-notifications', preferences.daily_weather_notifications ? 'On' : 'Off')
+    setProfileField('profile-info-weather-sms', preferences.daily_weather_sms ? 'On' : 'Off')
+    const languageSelect = document.getElementById('profile-language-select')
+    if (languageSelect) {
+      languageSelect.value = profile.preferred_language === 'English' ? 'English' : 'Filipino'
+    }
+    const weatherNotifications = document.getElementById('daily-weather-notifications')
+    if (weatherNotifications) weatherNotifications.checked = preferences.daily_weather_notifications === true
+    const weatherSms = document.getElementById('daily-weather-sms')
+    const weatherSmsHelp = document.getElementById('daily-weather-sms-help')
+    if (weatherSms) {
+      weatherSms.checked = preferences.daily_weather_sms === true
+      weatherSms.disabled = profile.sms_notifications_available !== true && !weatherSms.checked
+    }
+    if (weatherSmsHelp) {
+      weatherSmsHelp.textContent = profile.sms_notifications_available === true
+        ? 'TextBee sends updates only with your opt-in.'
+        : 'SMS requires a configured TextBee gateway and a valid phone number.'
+    }
+  }
+
+  function renderProfileSummary(profile) {
+    const fullName = typeof profile.full_name === 'string' ? profile.full_name.trim() : ''
+    if (!fullName) return
+    const initials = initialsFor(fullName) || '?'
+    greetingName.setAttribute('data-i18n-ignore', '')
+    profileName.setAttribute('data-i18n-ignore', '')
+    greetingName.replaceChildren(document.createTextNode(`${fullName} `), greetingName.querySelector('.wave'))
+    profileName.textContent = fullName
+    setUserAvatars(initials, profile.profile_picture)
+    const details = []
+    details.push(typeof profile.location === 'string' && profile.location.trim() ? profile.location.trim() : 'Location not set')
+    const year = registrationYear(profile.created_at)
+    if (year) details.push(`Member since ${year}`)
+    profileDetailsText = details.join(' · ')
+    profileDetails.textContent = profileDetailsText
+  }
+
+  async function updateProfile(changes) {
+    const response = await fetch(profileUrl, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    })
+    const result = await response.json()
+    if (response.status === 401) {
+      window.location.replace(loginUrl)
+      throw new Error('Your session has expired. Sign in again to update your profile.')
+    }
+    if (!response.ok || result?.success !== true || !result.profile) {
+      throw new Error(result?.message || 'Unable to save your profile information.')
+    }
+    profileData = result.profile
+    renderProfileSummary(profileData)
+    renderProfileInformation(profileData)
+    window.dispatchEvent(new CustomEvent('tanodbukid:profile-updated', { detail: profileData }))
+    return profileData
+  }
+
+  async function requestPhoneChange(payload) {
+    const response = await fetch(profilePhoneUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    let result
+    try {
+      result = await response.json()
+    } catch {
+      throw new Error('The phone verification response was invalid.')
+    }
+    if (response.status === 401) {
+      window.location.replace(loginUrl)
+      throw new Error('Your session has expired. Sign in again to update your phone number.')
+    }
+    if (!response.ok || result?.success !== true) {
+      throw new Error(result?.message || 'Unable to update your phone number. Please try again.')
+    }
+    if (typeof result.mobile_number === 'string' && profileData) {
+      profileData.mobile_number = result.mobile_number
+      renderProfileInformation(profileData)
+      window.dispatchEvent(new CustomEvent('tanodbukid:profile-updated', { detail: profileData }))
+    }
+    return result
+  }
+
+  window.TanimTrackProfile = {
+    getProfile: () => profileData,
+    updateProfile,
+    requestPhoneChange,
+    openPicturePicker,
+    barangays,
   }
 
   function openPicturePicker() {
@@ -132,8 +277,12 @@
       if (!response.ok || !result.success || !profilePicturePattern.test(result.profile_picture || '')) {
         throw new Error(result.message || 'Unable to upload the profile picture.')
       }
-      const initials = initialsFor(profileName.textContent) || '?'
+      const initials = initialsFor(profileData?.full_name || profileName.textContent) || '?'
       setUserAvatars(initials, result.profile_picture)
+      if (profileData) {
+        profileData.profile_picture = result.profile_picture
+        renderProfileInformation(profileData)
+      }
       showPictureFeedback('Profile picture updated successfully.')
     } catch (error) {
       console.error('Unable to update the profile picture:', error)
@@ -154,6 +303,7 @@
       openPicturePicker()
     }
   })
+  document.getElementById('profile-picture-edit-button')?.addEventListener('click', openPicturePicker)
   pictureInput.addEventListener('change', uploadProfilePicture)
 
   async function loadProfile() {
@@ -176,27 +326,57 @@
         throw new Error(result.message || 'Unable to load your account information.')
       }
 
-      const { full_name: fullName, location, created_at: createdAt, profile_picture: profilePicture } = result.profile
-      if (typeof fullName !== 'string' || !fullName.trim()) {
+      if (typeof result.profile.full_name !== 'string' || !result.profile.full_name.trim()) {
         throw new Error('Your account does not have a valid name.')
       }
 
-      const initials = initialsFor(fullName) || '?'
-      greetingName.replaceChildren(document.createTextNode(`${fullName} `), greetingName.querySelector('.wave'))
-      profileName.textContent = fullName
-      setUserAvatars(initials, profilePicture)
-
-      const details = []
-      details.push(typeof location === 'string' && location.trim() ? location.trim() : 'Location not set')
-      const year = registrationYear(createdAt)
-      if (year) details.push(`Member since ${year}`)
-      profileDetailsText = details.join(' · ')
-      profileDetails.textContent = profileDetailsText
+      profileData = result.profile
+      renderProfileSummary(profileData)
+      renderProfileInformation(profileData)
+      window.TanimTrackI18n?.applyAccountPreference(profileData.preferred_language)
     } catch (error) {
       console.error('Unable to load the signed-in user profile:', error)
       showUnavailable('Unable to load account information.')
     }
   }
+
+  async function refreshRegisteredPlants() {
+    const response = await fetch(plantsUrl, {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+    const result = await response.json()
+    if (response.status === 401) {
+      window.location.replace(loginUrl)
+      return
+    }
+    if (!response.ok || !result.success || !Array.isArray(result.plants)) {
+      throw new Error(result.message || 'Unable to refresh your registered plants.')
+    }
+    if (!profileData) return
+
+    profileData.plants = result.plants
+      .map(plant => typeof plant?.name === 'string' ? plant.name.trim() : '')
+      .filter(Boolean)
+    renderProfileInformation(profileData)
+    const feedback = document.getElementById('profile-data-feedback')
+    if (feedback) {
+      feedback.textContent = ''
+      delete feedback.dataset.kind
+    }
+  }
+
+  window.addEventListener('tanodbukid:plants-changed', () => {
+    void refreshRegisteredPlants().catch(error => {
+      console.error('Unable to refresh profile plant information:', error)
+      const feedback = document.getElementById('profile-data-feedback')
+      if (feedback) {
+        feedback.textContent = error.message || 'Unable to refresh your registered plants.'
+        feedback.dataset.kind = 'error'
+      }
+    })
+  })
 
   loadProfile()
 })()

@@ -298,6 +298,10 @@ if ($message === '' || !mb_check_encoding($message, 'UTF-8')) {
 if (mb_strlen($message, 'UTF-8') > 2000) {
     json_response(['success' => false, 'message' => 'Keep your question under 2,000 characters.'], 422);
 }
+$language = $data['language'] ?? 'English';
+if (!in_array($language, ['English', 'Filipino'], true)) {
+    json_response(['success' => false, 'message' => 'Choose English or Filipino.'], 422);
+}
 
 $conversationId = $data['conversation_id'] ?? null;
 if ($conversationId !== null && !chat_valid_uuid($conversationId)) {
@@ -383,6 +387,7 @@ try {
         'message' => $message,
         'history' => $history,
         'plant_context' => $plantContext,
+        'language' => $language,
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 } catch (JsonException $error) {
     curl_close($request);

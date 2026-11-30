@@ -48,9 +48,21 @@
     stopResendCooldown()
     landingApp.hidden = true
     authApp.hidden = false
+    setAuthLanguage(state.route !== 'reset')
     pageCard.innerHTML = `<p id="auth-feedback" class="auth-feedback" role="alert" hidden></p>${content}`
     bindEvents()
+    if (state.route === 'reset') window.TanimTrackI18n?.translate(authApp)
     window.scrollTo(0, 0)
+  }
+
+  function setAuthLanguage(englishOnly) {
+    if (englishOnly) {
+      authApp.lang = 'en'
+      authApp.setAttribute('data-i18n-ignore', '')
+    } else {
+      authApp.removeAttribute('lang')
+      authApp.removeAttribute('data-i18n-ignore')
+    }
   }
 
   function renderSignin() {
@@ -500,6 +512,7 @@
       authApp.hidden = true
       return
     }
+    setAuthLanguage(state.route !== 'reset')
     ;({ signin: renderSignin, register: renderRegister, reset: renderReset }[state.route] || renderSignin)()
   }
 

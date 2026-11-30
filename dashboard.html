@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="css/responsive-tokens.css">
   <link rel="stylesheet" href="src/styles.css">
   <link rel="stylesheet" href="css/chat-widget.css">
+  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261130-checklist">
+  <script type="module" src="js/dashboard-i18n.js"></script>
+  <script type="module" src="js/plant-care-checklist.js?v=20261130-checklist"></script>
 </head>
 
 <body class="scanner-page">
@@ -32,16 +35,12 @@
           </select>
           <p class="plant-selection-feedback" id="plant-selection-feedback" role="status" aria-live="polite"></p>
           <div class="plant-selection-actions">
-            <button type="button" class="plant-selection-back" id="plant-selection-back">Back to Farm Logs</button>
+            <button type="button" class="plant-selection-back" id="plant-selection-back">Back to Garden Logs</button>
             <button type="button" class="plant-selection-back" id="plant-selection-skip">Continue without a registered plant</button>
             <button type="button" class="plant-selection-continue" id="plant-selection-continue" disabled>Continue to scanner</button>
           </div>
         </div>
       </dialog>
-      <div class="monitor-tabs" role="tablist" aria-label="Scan views"><button class="active" id="live-camera-tab"
-          type="button" role="tab" aria-selected="true">◉ &nbsp;Live Camera</button><button id="ai-analysis-tab"
-          type="button" role="tab" aria-selected="false">✦ &nbsp;AI Analysis</button></div>
-
       <div id="live-scan-view">
         <section class="camera-card"><video id="camera-live" autoplay playsinline muted
             aria-label="Live plant camera"></video>
@@ -66,13 +65,13 @@
             <img id="captured-live-photo" alt="Captured plant preview">
             <div class="captured-photo-actions">
               <button id="retake-live-photo" class="retake-photo-button" type="button">Retake</button>
-              <button id="use-live-photo" class="use-photo-button" type="button">Use Photo</button>
+              <button id="analyze-live-photo" class="use-photo-button" type="button">Analyze Plant</button>
             </div>
           </div>
         </div>
         <div class="camera-capture-controls">
           <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
-          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
+          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>▶</span>Start Live Analysis</button>
         </div>
         <section class="analysis-card">
           <div class="section-heading">
@@ -84,10 +83,10 @@
           <p class="live-analysis-error" id="live-analysis-error" role="alert" hidden></p>
           <div class="metric-list">
             <div><span class="metric-icon">✦</span><span>Plant Health</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◈</span><span>Leaf Condition</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">▰</span><span>Growth Stage</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◒</span><span>Disease Risk</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◌</span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
+            <div><span aria-hidden="true"></span><span>Leaf Condition</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Growth Stage</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Disease Risk</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
             </div>
           </div>
         </section>
@@ -97,29 +96,10 @@
           </div>
           <p id="recent-change-copy">No scan comparisons are available yet.</p>
         </section>
-        <section class="dashboard-section farm-log">
-          <div class="section-heading">
-            <h2>▣ &nbsp;Farm Log</h2><button type="button">View all</button>
-          </div>
-          <p id="farm-log-copy">Submitted scans will appear in your scan history.</p>
-        </section>
-        <section class="dashboard-section alert-section">
-          <div class="section-heading">
-            <h2>△ &nbsp;Alerts</h2><button type="button">View all</button>
-          </div>
-          <p id="alerts-copy">No AI-generated crop alerts are available.</p>
-        </section>
-        <section class="recommendation"><span>♧</span>
+        <section class="recommendation"><span class="about-model-icon-spacer" aria-hidden="true"></span>
           <div><strong>About model results</strong>
             <p>Predictions are experimental and limited to the model's trained classes. Confirm crop concerns with a local agricultural expert.</p>
           </div>
-        </section>
-        <section class="quick-actions">
-          <h2>Quick Actions</h2>
-          <div><button type="button"><span>◉</span>Scan Again</button><button type="button"><span>♧</span>Save
-              Result</button><button id="ask-ai-button" type="button"><span>◌</span>Ask AI</button><button
-              type="button"><span>▣</span>View
-              Logs</button></div>
         </section>
       </div>
 
@@ -139,6 +119,7 @@
               </div>
             </div>
             <p class="analysis-unavailable-copy" id="analysis-unavailable-copy"></p>
+            <button class="scan-analysis-retry" id="retry-scan-analysis" type="button" hidden>Retry analysis</button>
           </div>
           <p class="live-analysis-updated result-analysis-updated" id="result-analysis-updated">Latest successful analysis: Not available</p>
           <div class="gemini-result-fields" id="gemini-result-fields" hidden>
@@ -184,6 +165,8 @@
             <div class="gemini-result-columns">
               <section class="gemini-result-section gemini-analysis-section">
                 <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h4v6M10 20V9h4v11M16 20V4h4v16"/></svg> Analysis</h3>
+                <p class="gemini-identification-note"><strong>Identification explanation</strong><span id="result-identification-explanation"></span></p>
+                <p class="gemini-identification-note"><strong>Possible alternative identifications</strong><span id="result-alternative-identifications"></span></p>
                 <p id="result-analysis"></p>
                 <div class="gemini-visible-symptoms"><h4>Visible symptoms</h4><ul id="result-symptoms"></ul><h4>Possible causes (not confirmed)</h4><ul id="result-causes"></ul></div>
               </section>
@@ -198,6 +181,15 @@
             </section>
           </div>
         </section>
+        <section class="scan-result-actions" id="scan-result-actions" aria-label="Quick Actions" hidden>
+          <h3>Quick Actions</h3>
+          <div class="scan-result-action-buttons">
+            <button id="scan-again-result" type="button">Scan Again</button>
+            <button id="save-scan-result" type="button">Save Result</button>
+          </div>
+        </section>
+        <section class="care-checklist" id="scan-care-checklist" data-care-checklist
+          aria-label="Recommended Plant Care Checklist"></section>
       </div>
     </section>
   </main>
@@ -223,7 +215,7 @@
       const capturedPhotoPreview = document.querySelector('#captured-photo-preview')
       const capturedLivePhoto = document.querySelector('#captured-live-photo')
       const retakeLivePhotoButton = document.querySelector('#retake-live-photo')
-      const useLivePhotoButton = document.querySelector('#use-live-photo')
+      const analyzeLivePhotoButton = document.querySelector('#analyze-live-photo')
       const toggle = document.querySelector('#monitor-toggle')
       const analysisToggle = document.querySelector('#analysis-toggle')
       const tag = document.querySelector('#monitoring-tag')
@@ -233,25 +225,29 @@
       const liveAnalysisError = document.querySelector('#live-analysis-error')
       const liveMetricRows = [...document.querySelectorAll('#live-scan-view .metric-list>div')]
       const dashboardNav = document.querySelector('.new-bottom-nav')
-      const dashboardPage = document.querySelector('.dashboard-page')
-      const scanShell = document.querySelector('.monitor-shell')
       const liveScanView = document.querySelector('#live-scan-view')
       const scanAnalysisView = document.querySelector('#scan-analysis-view')
+      const liveAnalysisCard = liveScanView.querySelector('.analysis-card')
+      if (liveAnalysisCard) liveScanView.insertBefore(scanAnalysisView, liveAnalysisCard)
       const analysisSaveStatus = document.querySelector('#analysis-save-status')
       const analysisUnavailable = document.querySelector('#analysis-unavailable')
       const analysisUnavailablePhoto = document.querySelector('#analysis-unavailable-photo')
       const analysisUnavailablePlaceholder = document.querySelector('#analysis-unavailable-placeholder')
       const analysisUnavailableTitle = document.querySelector('#analysis-unavailable-title')
       const analysisUnavailableCopy = document.querySelector('#analysis-unavailable-copy')
+      const retryAnalysisButton = document.querySelector('#retry-scan-analysis')
       const scanResultHealth = document.querySelector('#scan-result-health')
       const geminiResultFields = document.querySelector('#gemini-result-fields')
-      const liveCameraTab = document.querySelector('#live-camera-tab')
-      const aiAnalysisTab = document.querySelector('#ai-analysis-tab')
+      const scanResultActions = document.querySelector('#scan-result-actions')
+      const scanAgainResultButton = document.querySelector('#scan-again-result')
+      const saveScanResultButton = document.querySelector('#save-scan-result')
       const historyButton = document.querySelector('#scan-history-button')
       const scanQuery = new URLSearchParams(location.search)
       const selectedPlantId = scanQuery.get('plant_id')
       const returnToFarmLogs = scanQuery.get('return_to') === 'farm-logs'
       const returnToWatering = scanQuery.get('return_to') === 'watering'
+      const careTaskId = scanQuery.get('care_task_id')
+      const careScanId = scanQuery.get('care_scan_id')
       const returnToWateringButton = document.querySelector('#scanner-return-to-watering')
       returnToWateringButton.hidden = !returnToWatering
       returnToWateringButton.addEventListener('click', () => {
@@ -264,11 +260,12 @@
       const plantSelectionContinue = document.querySelector('#plant-selection-continue')
       const plantSelectionSkip = document.querySelector('#plant-selection-skip')
       let availablePlants = []
+      let selectedPlantName = ''
       let stream = null
       let cameraStartPromise = null
       let pageLeaving = false
       let monitoring = false
-      let analysisPaused = false
+      let analysisPaused = true
       let skipPlantSelection = false
       let liveAnalysisTimer = null
       let analysisRequestPromise = null
@@ -283,6 +280,7 @@
       let selectedScanSaved = false
       let scanSavePromise = null
       let scanRequestPromise = null
+      let saveResultActionPromise = null
       let currentAnalysis = null
       let analysisAttempted = false
       let analysisError = ''
@@ -328,11 +326,11 @@
           availablePlants = result.plants.filter((plant) => typeof plant.id === 'string' && typeof plant.name === 'string')
           if (availablePlants.length === 0) {
             plantSelectionSelect.innerHTML = '<option value="">No registered plants</option>'
-            plantSelectionFeedback.textContent = 'Register a plant in Farm Logs before starting a scan.'
+            plantSelectionFeedback.textContent = 'Register a plant in Garden Logs before starting a scan.'
             plantSelectionFeedback.dataset.kind = 'error'
             return
           }
-          plantSelectionSelect.innerHTML = `<option value="">Select a registered plant</option>${availablePlants.map((plant) => `<option value="${escapeScanHistoryHtml(plant.id)}">${escapeScanHistoryHtml(plant.name)}</option>`).join('')}`
+          plantSelectionSelect.innerHTML = `<option value="">Select a registered plant</option>${availablePlants.map((plant) => `<option value="${escapeScanHistoryHtml(plant.id)}" data-i18n-ignore>${escapeScanHistoryHtml(plant.name)}</option>`).join('')}`
           plantSelectionSelect.disabled = false
           plantSelectionFeedback.textContent = ''
         } catch (error) {
@@ -351,6 +349,7 @@
       })
       plantSelectionSkip.addEventListener('click', () => {
         skipPlantSelection = true
+        selectedPlantName = ''
         plantSelectionDialog.close()
         selectedPlantContext.hidden = false
         selectedPlantContext.textContent = 'No registered plant selected. Scans are analyzed but are not attached to a plant.'
@@ -361,7 +360,7 @@
         toggle.disabled = true
         toggle.innerHTML = '<span>◉</span>Initializing Camera'
         monitoring = true
-        analysisPaused = false
+        analysisPaused = true
         void initializeCamera().finally(() => {
           toggle.disabled = false
           if (!hasActiveCameraTrack(stream || video.srcObject)) {
@@ -377,6 +376,7 @@
       })
       async function loadSelectedPlantContext() {
         if (!selectedPlantId) {
+          selectedPlantName = ''
           selectedPlantContext.hidden = false
           selectedPlantContext.textContent = 'No registered plant selected. Scans are analyzed but are not attached to a plant.'
           selectedPlantContext.dataset.kind = ''
@@ -404,6 +404,7 @@
           }
           const plant = result.plants.find((item) => item.id === selectedPlantId)
           if (!plant) throw new Error('This plant could not be found in your account.')
+          selectedPlantName = plant.name
           selectedPlantContext.textContent = `Currently scanning: ${plant.name}`
           selectedPlantContext.dataset.kind = ''
           capturePhotoButton.disabled = !hasActiveCameraTrack(stream || video.srcObject)
@@ -413,7 +414,8 @@
           return true
         } catch (plantError) {
           console.error('Unable to verify selected scanner plant:', plantError)
-          selectedPlantContext.textContent = `${plantError.message || 'Unable to verify the selected plant.'} Return to Farm Logs and select a plant again.`
+          selectedPlantName = ''
+          selectedPlantContext.textContent = `${plantError.message || 'Unable to verify the selected plant.'} Return to Garden Logs and select a plant again.`
           selectedPlantContext.dataset.kind = 'error'
           return false
         }
@@ -425,9 +427,9 @@
         }
         if (await loadSelectedPlantContext()) {
           monitoring = true
-          analysisPaused = false
+          analysisPaused = true
           analysisToggle.disabled = true
-          toggle.innerHTML = '<span>■</span>Stop Camera'
+          toggle.innerHTML = '<span>◉</span>Initializing Camera'
           await initializeCamera()
         }
       }
@@ -902,6 +904,7 @@
 
       function renderGeminiList(elementId, values, emptyMessage) {
         const list = document.querySelector(elementId)
+        if (!list) throw new Error(`Scanner result markup is missing ${elementId}.`)
         list.replaceChildren()
         const items = values.length ? values : [emptyMessage]
         items.forEach((value) => {
@@ -914,20 +917,72 @@
       function isGeminiAnalysisResult(result) {
         return result?.success === true
           && ['Healthy', 'Diseased', 'Pest-Affected', 'Nutrient Deficiency', 'Uncertain'].includes(result.health_status)
-          && ['Healthy', 'Showing Possible Stress', 'Unhealthy', 'Unable to Determine'].includes(result.plant_health)
+          && ['Healthy', 'Nutrient Stress', 'Wilted', 'Disease/Damage', 'Showing Possible Stress', 'Unhealthy', 'Unable to Determine'].includes(result.plant_health)
           && ['Healthy-looking leaves', 'Yellowing', 'Wilting', 'Browning', 'Visible spots', 'Holes or damage', 'Other visible abnormalities', 'Unable to Determine'].includes(result.leaf_condition)
-          && ['Seedling', 'Vegetative Growth', 'Mature Plant', 'Ready for Harvest', 'Unable to Determine'].includes(result.growth_stage)
+          && ['Seedling', 'Vegetative Growth', 'Flowering', 'Fruiting', 'Mature Plant', 'Ready for Harvest', 'Unable to Determine'].includes(result.growth_stage)
           && ['No obvious visible symptoms', 'Possible disease symptoms', 'Possible pest damage', 'Requires further inspection'].includes(result.disease_risk)
           && ['No obvious discoloration', 'Yellowing', 'Browning', 'Other visible changes', 'Unable to Determine'].includes(result.discoloration)
           && ['None', 'Low', 'Moderate', 'High', 'Unknown'].includes(result.severity)
           && ['Low', 'Medium', 'High', 'Unknown'].includes(result.confidence)
           && typeof result.analysis === 'string'
           && Boolean(result.analysis.trim())
+          && typeof result.identification_explanation === 'string'
+          && Boolean(result.identification_explanation.trim())
+          && Array.isArray(result.alternative_identifications)
+          && result.alternative_identifications.length <= 3
+          && result.alternative_identifications.every((item) => typeof item === 'string')
           && ['visible_symptoms', 'possible_causes', 'recommendations', 'prevention_tips']
             .every((field) => Array.isArray(result[field]) && result[field].every((item) => typeof item === 'string'))
           && typeof result.needs_verification === 'boolean'
           && (result.plant_name === null || typeof result.plant_name === 'string')
           && (result.detected_issue === null || typeof result.detected_issue === 'string')
+      }
+
+      const geminiResultSelectors = [
+        '#live-analysis-updated',
+        '#live-analysis-summary',
+        '#live-analysis-error',
+        '#result-analysis-updated',
+        '#recent-change-copy',
+        '#analysis-unavailable-title',
+        '#analysis-unavailable-copy',
+        '#result-identification-explanation',
+        '#result-alternative-identifications',
+        '#result-status-icon',
+        '#result-health-status-label',
+        '#result-status-description',
+        '#result-summary-icon',
+        '#result-health-summary',
+        '#result-plant-name',
+        '#result-health-status',
+        '#result-leaf-condition',
+        '#result-growth-stage',
+        '#result-disease-risk',
+        '#result-discoloration',
+        '#result-detected-issue',
+        '#result-severity',
+        '#result-confidence',
+        '#result-analysis',
+        '#result-symptoms',
+        '#result-causes',
+        '#result-recommendations',
+        '#result-prevention-tips',
+        '#result-verification',
+        '.gemini-severity-field',
+        '#retry-scan-analysis',
+        '#scan-result-health',
+        '#gemini-result-fields',
+        '#scan-result-actions',
+        '#scan-again-result',
+        '#save-scan-result',
+        '#analysis-unavailable',
+      ]
+
+      function assertGeminiResultMarkup() {
+        const missing = geminiResultSelectors.filter((selector) => !document.querySelector(selector))
+        if (missing.length) {
+          throw new Error(`Scanner result markup is missing required elements: ${missing.join(', ')}`)
+        }
       }
 
       function setLiveMetric(index, value, attention = false) {
@@ -938,6 +993,7 @@
       }
 
       function renderLiveAnalysis(result) {
+        assertGeminiResultMarkup()
         currentAnalysis = result
         latestAnalysisAt = new Date()
         const timestamp = latestAnalysisAt.toLocaleString()
@@ -954,9 +1010,6 @@
           ? `Latest visible observations: ${result.visible_symptoms.join('; ')}.`
           : 'Latest Gemini analysis reported no visible symptoms.'
         document.querySelector('#recent-change-copy').textContent = observation
-        document.querySelector('#alerts-copy').textContent = result.disease_risk === 'No obvious visible symptoms'
-          ? 'Gemini reported no obvious visible symptoms in the latest frame.'
-          : `${result.disease_risk}${result.detected_issue ? ` · ${result.detected_issue}` : ''}. Further inspection may be required.`
         renderGeminiAnalysis(result)
         tag.textContent = 'Analysis Updated'
         tag.className = monitoring && !analysisPaused ? 'monitoring-tag' : 'paused-tag'
@@ -964,6 +1017,7 @@
       }
 
       function renderGeminiAnalysis(result) {
+        assertGeminiResultMarkup()
         const uncertain = result.health_status === 'Uncertain' || result.needs_verification
         const plantName = result.plant_name || 'The plant'
         const healthy = result.health_status === 'Healthy'
@@ -1004,6 +1058,11 @@
         document.querySelector('#result-discoloration').textContent = result.discoloration
         document.querySelector('#result-detected-issue').textContent = result.detected_issue || 'No specific issue identified'
         document.querySelector('#result-severity').textContent = result.severity
+        document.querySelector('#result-identification-explanation').textContent = result.identification_explanation
+        document.querySelector('#result-alternative-identifications').textContent =
+          result.alternative_identifications.length
+            ? result.alternative_identifications.join(', ')
+            : 'No alternative identification is supported by the image.'
         document.querySelector('.gemini-severity-field').dataset.severityTone =
           result.severity === 'Low' ? 'low'
             : result.severity === 'Moderate' || result.severity === 'Medium' ? 'medium'
@@ -1017,12 +1076,24 @@
         renderGeminiList('#result-prevention-tips', result.prevention_tips, 'No prevention tips provided.')
         scanResultHealth.hidden = false
         geminiResultFields.hidden = false
+        scanResultActions.hidden = !(selectedScanPhoto && typeof result.scan_saved === 'boolean')
+        scanAgainResultButton.disabled = false
+        saveScanResultButton.disabled = false
+        retryAnalysisButton.hidden = true
         analysisUnavailable.setAttribute('aria-busy', 'false')
       }
 
       async function analyzeSelectedScan() {
         if (!selectedScanPhoto || scanRequestPromise || analysisAttempted) return scanRequestPromise
         analysisAttempted = true
+        scanResultActions.hidden = true
+        if (monitoring && !analysisPaused) {
+          analysisPaused = true
+          stopLiveAnalysisTimer()
+          analysisRequestController?.abort()
+          analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
+        }
+        scanAnalysisView.hidden = false
         const scanId = selectedScanId
         const image = selectedScanPhoto
         if (analysisRequestPromise) {
@@ -1032,6 +1103,7 @@
         if (scanId !== selectedScanId) return
         const formData = new FormData()
         formData.append('scan_image', image, image.name || 'crop-image.jpg')
+        formData.append('language', window.TanimTrackI18n?.getLanguage() || 'English')
         formData.append('persist_scan', '1')
         if (selectedPlantId) formData.append('plant_id', selectedPlantId)
         analysisUnavailable.hidden = false
@@ -1039,6 +1111,7 @@
         scanResultHealth.hidden = true
         analysisUnavailableTitle.textContent = 'Analyzing image...'
         analysisUnavailableCopy.textContent = 'Gemini is checking the image. Unclear or non-plant images will not receive a forced diagnosis.'
+        retryAnalysisButton.hidden = true
         geminiResultFields.hidden = true
         analysisUnavailablePhoto.hidden = !capturedPhotoUrl
         analysisUnavailablePlaceholder.hidden = Boolean(capturedPhotoUrl)
@@ -1050,7 +1123,7 @@
         const requestTimeout = window.setTimeout(() => {
           timedOut = true
           controller.abort()
-        }, 115000)
+        }, 125000)
         tag.textContent = 'Analyzing Plant'
         tag.className = monitoring ? 'monitoring-tag' : 'paused-tag'
         liveAnalysisError.hidden = true
@@ -1077,7 +1150,16 @@
             if (!isGeminiAnalysisResult(result)) {
               throw new Error('The scanner returned an invalid analysis result.')
             }
-            renderLiveAnalysis(result)
+            try {
+              renderLiveAnalysis(result)
+            } catch (renderError) {
+              console.error('[scanner] Gemini returned a valid result that could not be displayed', renderError)
+              scanResultHealth.hidden = true
+              geminiResultFields.hidden = true
+              analysisUnavailableTitle.textContent = 'Analysis completed'
+              analysisUnavailableCopy.textContent = 'Gemini returned a valid assessment, but this view could not display it. Check scan history.'
+              analysisUnavailable.setAttribute('aria-busy', 'false')
+            }
             unavailableReason = result.needs_verification ? 'Gemini marked this result as requiring manual verification.' : ''
             if (result.scan_saved !== true) {
               unavailableReason = typeof result.scan_save_error === 'string'
@@ -1100,12 +1182,16 @@
             geminiResultFields.hidden = true
             analysisUnavailableTitle.textContent = 'Result unavailable'
             analysisUnavailableCopy.textContent = unavailableReason
+            retryAnalysisButton.hidden = false
           }
           if (scanId === selectedScanId) {
             await persistSelectedScan(result || null, unavailableReason)
             if (result?.scan_saved === true) {
               window.dispatchEvent(new CustomEvent('tanodbukid:scan-history-changed'))
-              document.querySelector('#farm-log-copy').textContent = `Latest scan saved to ${selectedPlantContext.textContent.replace('Currently scanning: ', '')} and added to Plant Monitoring history.`
+              const careChecklist = document.querySelector('#scan-care-checklist')
+              if (careChecklist && result.scan_id) {
+                void window.TanimTrackCareChecklist?.load(careChecklist, result.scan_id)
+              }
               if (selectedPlantId) {
                 void fetch('/api/watering.php', {
                   method: 'POST',
@@ -1149,72 +1235,145 @@
             if (analysisRequestPromise === scanRequestPromise) analysisRequestPromise = null
           }
           scanRequestPromise = null
-          if (!scanAnalysisView.hidden && selectedScanPhoto && !analysisAttempted) {
-            void analyzeSelectedScan()
-          }
         })
         analysisRequestPromise = scanRequestPromise
         return scanRequestPromise
       }
 
-      function setScanTab(showAnalysis, stopCameraForScan = false) {
-        liveScanView.hidden = showAnalysis
-        scanAnalysisView.hidden = !showAnalysis
-        dashboardPage.classList.toggle('showing-analysis', showAnalysis)
-        scanShell.classList.toggle('showing-analysis', showAnalysis)
-        liveCameraTab.classList.toggle('active', !showAnalysis)
-        liveCameraTab.setAttribute('aria-selected', String(!showAnalysis))
-        aiAnalysisTab.classList.toggle('active', showAnalysis)
-        aiAnalysisTab.setAttribute('aria-selected', String(showAnalysis))
-
-        if (showAnalysis) {
-          const hasSubmittedPhoto = Boolean(selectedScanPhoto)
-          const hasCurrentAnalysis = Boolean(currentAnalysis)
+      function showScanResults() {
+        liveScanView.hidden = false
+        scanAnalysisView.hidden = false
+        if (!selectedScanPhoto && !currentAnalysis) {
           analysisUnavailable.hidden = false
+          analysisUnavailable.setAttribute('aria-busy', 'false')
+          analysisUnavailableTitle.textContent = 'No scan result yet'
+          analysisUnavailableCopy.textContent = 'Start the camera or analyze a photo to see Gemini findings.'
+          analysisUnavailablePhoto.hidden = true
+          analysisUnavailablePlaceholder.hidden = false
           scanResultHealth.hidden = true
-          analysisUnavailableTitle.textContent = hasSubmittedPhoto
-            ? 'Analyzing image...'
-            : hasCurrentAnalysis
-              ? currentAnalysis.plant_name || 'No recognizable plant identified'
-              : 'No scan result yet'
-          analysisUnavailableCopy.textContent = hasSubmittedPhoto
-            ? 'Submitting the selected image to Gemini for visual analysis.'
-            : hasCurrentAnalysis
-              ? currentAnalysis.analysis
-              : 'Start Live Camera for periodic analysis, or capture/upload a photo for a complete scan.'
-          geminiResultFields.hidden = !hasCurrentAnalysis
-          analysisUnavailable.setAttribute('aria-busy', String(hasSubmittedPhoto && !hasCurrentAnalysis && !analysisError))
-          const hasPreview = Boolean(hasSubmittedPhoto && capturedPhotoUrl)
-          analysisUnavailablePhoto.hidden = !hasPreview
-          analysisUnavailablePlaceholder.hidden = hasPreview
-          if (hasPreview) analysisUnavailablePhoto.src = capturedPhotoUrl
-          if (currentAnalysis) {
-            renderGeminiAnalysis(currentAnalysis)
-          } else if (hasSubmittedPhoto && analysisError) {
-            analysisUnavailableTitle.textContent = 'Result unavailable'
-            analysisUnavailableCopy.textContent = analysisError
-          } else if (hasSubmittedPhoto) {
-            void analyzeSelectedScan()
-          }
-          if (stopCameraForScan) stopCamera()
-        } else if (!monitoring) {
-          setCameraStatus('Camera Paused', false)
+          geminiResultFields.hidden = true
+          scanResultActions.hidden = true
         }
+        scanAnalysisView.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
 
-      liveCameraTab.addEventListener('click', () => setScanTab(false))
-      aiAnalysisTab.addEventListener('click', () => setScanTab(true))
+      function resetSelectedScan() {
+        if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl)
+        capturedPhotoUrl = ''
+        capturedPhotoBlob = null
+        selectedScanPhoto = null
+        selectedScanId = null
+        selectedScanSaved = false
+        currentAnalysis = null
+        analysisAttempted = false
+        analysisError = ''
+        capturedLivePhoto.removeAttribute('src')
+        capturedPhotoPreview.hidden = true
+        scanAnalysisView.hidden = true
+        analysisUnavailable.hidden = true
+        scanResultHealth.hidden = true
+        geminiResultFields.hidden = true
+        scanResultActions.hidden = true
+        retryAnalysisButton.hidden = true
+        analysisSaveStatus.hidden = true
+        scanAgainResultButton.disabled = false
+        saveScanResultButton.disabled = false
+        setCaptureStatus('')
+        liveAnalysisUpdated.textContent = 'Latest successful analysis: Not available'
+        liveAnalysisSummary.textContent = 'Start the camera or analyze a photo to see Gemini findings.'
+        liveAnalysisError.hidden = true
+        liveMetricRows.forEach((row) => {
+          const output = row.querySelector('strong')
+          if (output) {
+            output.textContent = 'Not analyzed'
+            output.classList.remove('analysis-attention')
+          }
+        })
+        document.querySelector('#recent-change-copy').textContent = 'No scan comparisons are available yet.'
+        setCameraStatus(monitoring ? 'Camera Active' : 'Camera Paused')
+        document.querySelector('.camera-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+
+      scanAgainResultButton.addEventListener('click', async () => {
+        const scanId = selectedScanId
+        scanAgainResultButton.disabled = true
+        saveScanResultButton.disabled = true
+        try {
+          if (scanRequestPromise) await scanRequestPromise
+          if (scanSavePromise) await scanSavePromise
+          if (scanId !== selectedScanId) return
+          resetSelectedScan()
+          const nextAction = hasActiveCameraTrack(stream || video.srcObject)
+            ? capturePhotoButton
+            : uploadScanPhotoButton
+          nextAction.focus()
+        } catch (resetError) {
+          console.error('[scanner] Unable to prepare another scan', resetError)
+          setCaptureStatus('Unable to prepare another scan. Please try again.')
+        } finally {
+          if (scanId === selectedScanId) {
+            scanAgainResultButton.disabled = false
+            saveScanResultButton.disabled = false
+          }
+        }
+      })
+
+      saveScanResultButton.addEventListener('click', async () => {
+        if (saveResultActionPromise || !selectedScanPhoto || !currentAnalysis
+          || typeof currentAnalysis.scan_saved !== 'boolean') return
+        const scanId = selectedScanId
+        const result = currentAnalysis
+        saveScanResultButton.disabled = true
+        const actionPromise = (async () => {
+          try {
+            if (scanRequestPromise) await scanRequestPromise
+            if (scanId !== selectedScanId) return
+            await persistSelectedScan(result, analysisError)
+            if (scanId !== selectedScanId) return
+            analysisSaveStatus.textContent = result.scan_saved === true
+              ? 'Scan result saved to history.'
+              : (typeof result.scan_save_error === 'string'
+                ? result.scan_save_error
+                : 'The analysis completed, but this scan could not be saved to account history. Please try again.')
+            analysisSaveStatus.hidden = false
+          } catch (saveError) {
+            console.error('[scanner history] Save result action failed', saveError)
+            analysisSaveStatus.textContent = saveError instanceof Error
+              ? saveError.message
+              : 'Unable to save scan history. Please try again.'
+            analysisSaveStatus.hidden = false
+          } finally {
+            if (scanId === selectedScanId) saveScanResultButton.disabled = false
+          }
+        })()
+        saveResultActionPromise = actionPromise
+        try {
+          await actionPromise
+        } finally {
+          if (saveResultActionPromise === actionPromise) saveResultActionPromise = null
+        }
+      })
+
+      retryAnalysisButton.addEventListener('click', () => {
+        if (!selectedScanPhoto || scanRequestPromise) return
+        selectedScanId = makeScanId()
+        selectedScanSaved = false
+        currentAnalysis = null
+        analysisAttempted = false
+        analysisError = ''
+        void analyzeSelectedScan()
+      })
       analysisToggle.addEventListener('click', () => {
         if (!monitoring) return
         analysisPaused = !analysisPaused
         if (analysisPaused) {
           stopLiveAnalysisTimer()
           analysisRequestController?.abort()
-          analysisToggle.innerHTML = '<span>▶</span>Resume Analysis'
-          setCameraStatus('Camera Paused')
+          analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
+          setCameraStatus('Camera Active')
         } else {
           analysisToggle.innerHTML = '<span>Ⅱ</span>Pause Analysis'
-          setCameraStatus('Camera Active')
+          setCameraStatus('Live Analysis Active')
           scheduleLiveAnalysis(0)
         }
       })
@@ -1414,13 +1573,14 @@
           liveAnalysisError.hidden = true
           const formData = new FormData()
           formData.append('scan_image', frame.blob, 'live-plant-frame.jpg')
+          formData.append('language', window.TanimTrackI18n?.getLanguage() || 'English')
           const controller = new AbortController()
           analysisRequestController = controller
           let timedOut = false
           const requestTimeout = window.setTimeout(() => {
             timedOut = true
             controller.abort()
-          }, 115000)
+          }, 125000)
           const request = (async () => {
             const response = await fetch('/api/scan.php', {
               method: 'POST',
@@ -1482,7 +1642,7 @@
 
       function stopCamera() {
         monitoring = false
-        analysisPaused = false
+        analysisPaused = true
         stopLiveAnalysisTimer()
         analysisRequestController?.abort()
         stopCameraStream(stream || video.srcObject)
@@ -1490,7 +1650,7 @@
         toggle.innerHTML = '<span>◉</span>Start Live Camera'
         capturePhotoButton.disabled = true
         analysisToggle.disabled = true
-        analysisToggle.innerHTML = '<span>Ⅱ</span>Pause Analysis'
+        analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
         setCameraStatus('Camera Paused', false)
       }
 
@@ -1558,17 +1718,14 @@
             stage = 'playback'
             await playCameraVideo()
             await waitForVideoReady()
-            state.textContent = 'Live'
-            tag.textContent = 'Camera Active'
-            tag.className = 'monitoring-tag'
-            document.querySelector('.live-pill').classList.add('camera-on')
+            setCameraStatus('Camera Active')
             capturePhotoButton.disabled = false
             analysisToggle.disabled = false
-            toggle.innerHTML = '<span>■</span>Stop Camera'
+            analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
+            toggle.innerHTML = '<span>×</span>Close Camera'
             error.hidden = true
             setCaptureStatus('')
             console.debug('[scanner camera] Live', cameraDiagnostics())
-            scheduleLiveAnalysis(0)
             return stream
           } catch (cameraError) {
             if (stream) stopCameraStream(stream)
@@ -1619,11 +1776,12 @@
           currentAnalysis = null
           analysisAttempted = false
           analysisError = ''
+          scanAnalysisView.hidden = true
+          scanResultActions.hidden = true
           capturedPhotoUrl = URL.createObjectURL(photo)
           capturedLivePhoto.src = capturedPhotoUrl
           capturedPhotoPreview.hidden = false
           setCaptureStatus('')
-          void setScanTab(true, true)
         } catch {
           setCaptureStatus('Unable to capture photo. Please try again.')
         } finally {
@@ -1648,11 +1806,12 @@
         currentAnalysis = null
         analysisAttempted = false
         analysisError = ''
+        scanAnalysisView.hidden = true
+        scanResultActions.hidden = true
         capturedPhotoUrl = URL.createObjectURL(photo)
         capturedLivePhoto.src = capturedPhotoUrl
         capturedPhotoPreview.hidden = false
         setCaptureStatus('')
-        void setScanTab(true, true)
       })
 
       retakeLivePhotoButton.addEventListener('click', () => {
@@ -1663,6 +1822,9 @@
         currentAnalysis = null
         analysisAttempted = false
         analysisError = ''
+        scanAnalysisView.hidden = true
+        scanResultActions.hidden = true
+        retryAnalysisButton.hidden = true
         capturedLivePhoto.removeAttribute('src')
         capturedPhotoPreview.hidden = true
         if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl)
@@ -1670,11 +1832,12 @@
         setCaptureStatus('')
       })
 
-      useLivePhotoButton.addEventListener('click', () => {
+      analyzeLivePhotoButton.addEventListener('click', () => {
         if (!capturedPhotoBlob) return
         selectedScanPhoto = capturedPhotoBlob
         selectedScanId ||= makeScanId()
-        void setScanTab(true, true)
+        showScanResults()
+        void analyzeSelectedScan()
       })
 
       toggle.addEventListener('click', () => {
@@ -1683,7 +1846,7 @@
           return
         }
         monitoring = true
-        analysisPaused = false
+        analysisPaused = true
         analysisToggle.disabled = true
         toggle.disabled = true
         toggle.innerHTML = '<span>◉</span>Initializing Camera'
@@ -1705,6 +1868,28 @@
         stopCameraStream(stream)
         if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl)
       }, { once: true })
+
+      if (careTaskId || careScanId) {
+        showScanResults()
+        const openCareChecklist = () => {
+          const careChecklist = document.querySelector('#scan-care-checklist')
+          if (!careChecklist || !window.TanimTrackCareChecklist) {
+            if (careChecklist) careChecklist.textContent = 'Care checklist is unavailable. Reload the page and try again.'
+            return
+          }
+          const loadChecklist = careTaskId
+            ? window.TanimTrackCareChecklist.loadByTask(careChecklist, careTaskId)
+            : window.TanimTrackCareChecklist.load(careChecklist, careScanId)
+          void Promise.resolve(loadChecklist).finally(() => {
+            careChecklist.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          })
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', openCareChecklist, { once: true })
+        } else {
+          openCareChecklist()
+        }
+      }
 
       try {
         JSON.parse(localStorage.getItem('tanodbukid_profile_setup') || 'null')

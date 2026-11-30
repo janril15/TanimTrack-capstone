@@ -287,10 +287,10 @@ export default function Dashboard() {
             <div className="section-heading"><h2><span className="leaf-icon">✦</span> AI Health Analysis</h2><span className={isMonitoring ? 'monitoring-tag' : 'paused-tag'}>{isMonitoring ? 'Monitoring...' : 'Paused'}</span></div>
             <div className="metric-list">
               <div><span className="metric-icon">✦</span><span>Plant Health</span><strong className="healthy-text">{analysis.health}</strong><b>›</b></div>
-              <div><span className="metric-icon">◈</span><span>Leaf Condition</span><strong>{analysis.condition}</strong><b>›</b></div>
-              <div><span className="metric-icon">▰</span><span>Growth Stage</span><strong>{analysis.growth}</strong><b>›</b></div>
-              <div><span className="metric-icon">◒</span><span>Disease Risk</span><strong>{analysis.disease}</strong><b>›</b></div>
-              <div><span className="metric-icon">◌</span><span>Discoloration</span><strong>{analysis.discoloration}</strong><b>›</b></div>
+              <div><span aria-hidden="true"></span><span>Leaf Condition</span><strong>{analysis.condition}</strong><b>›</b></div>
+              <div><span aria-hidden="true"></span><span>Growth Stage</span><strong>{analysis.growth}</strong><b>›</b></div>
+              <div><span aria-hidden="true"></span><span>Disease Risk</span><strong>{analysis.disease}</strong><b>›</b></div>
+              <div><span aria-hidden="true"></span><span>Discoloration</span><strong>{analysis.discoloration}</strong><b>›</b></div>
             </div>
             <button className="pause-button" type="button" onClick={toggleMonitoring}><span>{isMonitoring ? 'Ⅱ' : '▶'}</span>{isMonitoring ? 'Pause Monitoring' : 'Resume Monitoring'}</button>
           </section>
@@ -300,12 +300,7 @@ export default function Dashboard() {
             <article className="change-row"><span className="row-icon leaf-bg">◒</span><span><strong>Leaf discoloration increased</strong><small>Compared to last scan (2 days ago)</small></span><em>+8%</em></article>
           </section>
 
-          <section className="dashboard-section farm-log"><div className="section-heading"><h2>▣ &nbsp;Farm Log</h2><button type="button">View all</button></div><p><strong>Jul 17, 2025 · 10:24 AM</strong><br />Plant health: Healthy · Growth: +4.2%<br /><span>Notes: Insufficient sunlight.</span></p></section>
-
-          <section className="dashboard-section alert-section"><div className="section-heading"><h2>△ &nbsp;Alerts</h2><button type="button">View all</button></div><article className="alert-row"><span className="row-icon alert-bg">△</span><span><strong>Possible Rice Blast</strong><small>Detected: Jul 16, 2025 · 2:14 PM<br />Recommended action: Inspect affected leaves</small></span><em>Moderate Risk</em></article></section>
-
           <section className="recommendation"><span>♧</span><div><strong>AI Recommendation</strong><p>Keep monitoring for further changes.<br />Ensure proper irrigation and field drainage.</p></div></section>
-          <section className="quick-actions"><h2>Quick Actions</h2><div><button type="button"><span>◉</span>Scan Again</button><button type="button"><span>♧</span>Save Result</button><button type="button" onClick={() => setChatOpen(true)}><span>◌</span>Ask AI</button><button type="button"><span>▣</span>View Logs</button></div></section>
         </> : <div className="scan-results">
           <div className="result-overview">
             <section className="scan-photo-card">
@@ -327,11 +322,6 @@ export default function Dashboard() {
           <section className="result-section change-detection">
             <div className="result-section-heading"><span className="result-section-icon">⟳</span><div><h2>Change Detection</h2><p>Compared to your previous scan (2 days ago)</p></div></div>
             <div className="result-change-row"><span className="result-leaf-badge">❧</span><div><strong>Slight increase in leaf spot areas</strong><p>Leaf discoloration increased by 8% since last scan.</p>{showChangeDetails && <p className="change-detail-copy">Continue checking affected leaves and compare again after your next scan.</p>}</div><button type="button" aria-expanded={showChangeDetails} onClick={() => setShowChangeDetails((current) => !current)}>{showChangeDetails ? 'Hide Details' : 'View Details'} <span>›</span></button></div>
-          </section>
-
-          <section className="result-section result-farm-log">
-            <div className="result-section-heading"><span className="result-section-icon">▤</span><h2>Farm Log</h2><button type="button">View All</button></div>
-            <div className="farm-log-entry"><img src={lastScanImage} alt="Rice scan thumbnail" /><div className="farm-log-content"><p className="farm-log-time">Jul 17, 2025 <span>·</span> 10:24 AM</p><div className="farm-log-tags"><span>Health: Healthy</span><span>Growth: Vegetative</span><span>Risk: Low</span></div><p className="farm-log-note">▤ &nbsp;No issues detected.</p></div><span className="farm-log-arrow">›</span></div>
           </section>
 
           <section className="result-recommendation"><span className="recommendation-bulb">♧</span><div><h2>Recommendation</h2><strong>Continue current care routine.</strong><p>Monitor the affected areas closely. If discoloration increases or spreads, check for possible fungal infection and improve field drainage.</p></div><span className="recommendation-arrow">›</span></section>

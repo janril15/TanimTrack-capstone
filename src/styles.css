@@ -46,6 +46,11 @@ body.scanner-page {
   -webkit-overflow-scrolling: touch;
 }
 
+.scanner-page #chat-launcher,
+.scanner-page #ai-chat {
+  display: none !important;
+}
+
 #landing-app.app-shell,
 .dashboard-page.app-shell {
   position: relative;
@@ -1100,6 +1105,55 @@ body.scanner-page {
   line-height: 1.45;
 }
 
+.scan-result-actions {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid #e0ebe0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.scan-result-actions[hidden] {
+  display: none;
+}
+
+.scan-result-actions h3 {
+  margin: 0;
+  color: #315d3d;
+  font-size: 13px;
+}
+
+.scan-result-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scan-result-action-buttons button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #397454;
+  border-radius: 9px;
+  background: #397454;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scan-result-action-buttons #scan-again-result {
+  background: #fff;
+  color: #286346;
+}
+
+.scan-result-action-buttons button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
 .scan-results.has-unavailable-analysis>.result-overview,
 .scan-results.has-unavailable-analysis>.result-section,
 .scan-results.has-unavailable-analysis>.result-recommendation {
@@ -1189,6 +1243,28 @@ body.scanner-page {
   color: #738378;
   font-size: 10px;
   line-height: 1.45;
+}
+
+.scan-analysis-retry {
+  margin-top: 10px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 18px;
+  background: #347653;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scan-analysis-retry:hover {
+  background: #286343;
+}
+
+.scan-analysis-retry:focus-visible {
+  outline: 2px solid #347653;
+  outline-offset: 2px;
 }
 
 .scan-result-health {
@@ -1404,6 +1480,16 @@ body.scanner-page {
   overflow-wrap: anywhere;
 }
 
+.gemini-identification-note strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #245b38;
+}
+
+.gemini-identification-note span {
+  display: block;
+}
+
 .gemini-health-summary {
   grid-area: summary;
 }
@@ -1547,6 +1633,10 @@ body.scanner-page {
   }
 
   .gemini-result-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scan-result-action-buttons {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1774,8 +1864,7 @@ body.scanner-page {
   font-size: 24px;
 }
 
-.result-change-row strong,
-.farm-log-time {
+.result-change-row strong {
   color: #244b39;
   font-size: 12px;
 }
@@ -1811,58 +1900,6 @@ body.scanner-page {
   background: transparent;
 }
 
-.farm-log-entry {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 9px;
-  padding: 8px;
-  border: 1px solid #edf1ed;
-  border-radius: 12px;
-}
-
-.farm-log-entry>img {
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.farm-log-content {
-  min-width: 0;
-}
-
-.farm-log-time {
-  margin: 0 0 8px;
-  color: #71887c;
-}
-
-.farm-log-time span {
-  padding: 0 4px;
-}
-
-.farm-log-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.farm-log-tags span {
-  padding: 5px 9px;
-  border-radius: 16px;
-  background: #e8f4eb;
-  color: #347653;
-  font-size: 10px;
-}
-
-.farm-log-note {
-  margin: 8px 0 0;
-  color: #71887c;
-  font-size: 11px;
-}
-
-.farm-log-arrow,
 .recommendation-arrow {
   margin-left: auto;
   color: #688779;
@@ -1977,20 +2014,6 @@ body.scanner-page {
     margin-left: 53px;
   }
 
-  .farm-log-entry>img {
-    width: 62px;
-    height: 62px;
-    flex-basis: 62px;
-  }
-
-  .farm-log-tags {
-    gap: 5px;
-  }
-
-  .farm-log-tags span {
-    padding: 4px 7px;
-    font-size: 9px;
-  }
 }
 
 .result-overview {
@@ -2108,10 +2131,6 @@ body.scanner-page {
 
 .result-health-summary p,
 .result-metrics b {
-  display: none;
-}
-
-.result-farm-log {
   display: none;
 }
 
@@ -2508,8 +2527,7 @@ body.scanner-page {
 
 .analysis-card,
 .dashboard-section,
-.recommendation,
-.quick-actions {
+.recommendation {
   margin: 0 11px 10px;
   border-radius: 12px;
   background: #fff;
@@ -2524,8 +2542,7 @@ body.scanner-page {
   gap: 8px
 }
 
-.section-heading h2,
-.quick-actions h2 {
+.section-heading h2 {
   font-size: 11px;
   margin: 0;
   color: #1f382a
@@ -2618,8 +2635,7 @@ body.scanner-page {
   font-size: 8px
 }
 
-.change-row,
-.alert-row {
+.change-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2629,15 +2645,13 @@ body.scanner-page {
   background: #fff7f0
 }
 
-.change-row strong,
-.alert-row strong {
+.change-row strong {
   display: block;
   font-size: 9px;
   color: #3a453c
 }
 
-.change-row small,
-.alert-row small {
+.change-row small {
   display: block;
   color: #879188;
   font-size: 8px;
@@ -2645,8 +2659,7 @@ body.scanner-page {
   margin-top: 2px
 }
 
-.change-row em,
-.alert-row em {
+.change-row em {
   margin-left: auto;
   align-self: flex-start;
   border-radius: 8px;
@@ -2672,36 +2685,6 @@ body.scanner-page {
   color: #4e9b4e
 }
 
-.alert-section .alert-row {
-  background: #fffaf1
-}
-
-.alert-bg {
-  background: #fff0d4;
-  color: #f29819
-}
-
-.alert-row em {
-  background: #ffebc7;
-  color: #b57919
-}
-
-.farm-log p {
-  font-size: 8px;
-  line-height: 1.55;
-  color: #647169;
-  margin: 8px 0 0
-}
-
-.farm-log p strong {
-  color: #55705f;
-  font-size: 8px
-}
-
-.farm-log p span {
-  color: #a0aaa2
-}
-
 .recommendation {
   display: flex;
   gap: 9px;
@@ -2715,6 +2698,12 @@ body.scanner-page {
   line-height: 1
 }
 
+.recommendation .about-model-icon-spacer {
+  flex: 0 0 0.685em;
+  width: 0.685em;
+  height: 1em;
+}
+
 .recommendation strong {
   font-size: 10px
 }
@@ -2724,40 +2713,6 @@ body.scanner-page {
   line-height: 1.5;
   margin: 3px 0 0;
   color: #5c8065
-}
-
-.quick-actions {
-  padding: 11px 11px 13px;
-  background: #f6faf6
-}
-
-.quick-actions h2 {
-  margin-bottom: 8px;
-  font-size: 10px
-}
-
-.quick-actions>div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px
-}
-
-.quick-actions button {
-  min-width: 0;
-  border: 1px solid #e1ebe2;
-  border-radius: 7px;
-  background: #fff;
-  color: #527260;
-  padding: 7px 2px 6px;
-  font-size: 7px;
-  cursor: pointer
-}
-
-.quick-actions button span {
-  display: block;
-  color: #2d7950;
-  font-size: 14px;
-  margin-bottom: 4px
 }
 
 .monitor-shell {
@@ -2858,8 +2813,7 @@ body.scanner-page {
     font-size: 12px;
   }
 
-  .scanner-page .section-heading h2,
-  .scanner-page .quick-actions h2 {
+  .scanner-page .section-heading h2 {
     font-size: 15px;
   }
 
@@ -2887,31 +2841,21 @@ body.scanner-page {
     font-size: 12px;
   }
 
-  .scanner-page .change-row strong,
-  .scanner-page .alert-row strong {
+  .scanner-page .change-row strong {
     font-size: 12px;
   }
 
   .scanner-page .change-row small,
-  .scanner-page .alert-row small,
-  .scanner-page .farm-log p,
-  .scanner-page .farm-log p strong,
   .scanner-page .recommendation p {
     font-size: 11px;
   }
 
-  .scanner-page .change-row em,
-  .scanner-page .alert-row em {
+  .scanner-page .change-row em {
     font-size: 11px;
   }
 
   .scanner-page .recommendation strong {
     font-size: 13px;
-  }
-
-  .scanner-page .quick-actions button {
-    min-height: 48px;
-    font-size: 11px;
   }
 
   .scanner-page .new-bottom-nav button {

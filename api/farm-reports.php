@@ -328,7 +328,7 @@ function farm_reports_data(PDO $pdo, int $userId, array $filters): array
     ];
 }
 
-function farm_reports_ai_insights(array $reportData): array
+function farm_reports_ai_insights(array $reportData, string $language = 'English'): array
 {
     if (!$reportData['insights_available']) {
         json_response([
@@ -343,6 +343,7 @@ function farm_reports_ai_insights(array $reportData): array
             && ($reportData['selected_plant_id'] === null || $plant['id'] === $reportData['selected_plant_id'])
     ));
     $context = [
+        'language' => $language,
         'period' => $reportData['period'],
         'plants' => array_slice(array_map(static fn (array $plant): array => [
             'plant_name' => $plant['name'],
@@ -442,7 +443,11 @@ try {
     if (($input['action'] ?? '') !== 'insights') {
         json_response(['success' => false, 'message' => 'Unknown report action.'], 400);
     }
-    json_response(farm_reports_ai_insights($data));
+    $language = $input['language'] ?? 'English';
+    if (!in_array($language, ['English', 'Filipino'], true)) {
+        json_response(['success' => false, 'message' => 'Choose English or Filipino.'], 422);
+    }
+    json_response(farm_reports_ai_insights($data, $language));
 } catch (PDOException $error) {
     error_log('TanimTrack farm report database request failed: ' . $error->getMessage());
     json_response(['success' => false, 'message' => 'Unable to load farm reports. Please try again.'], 503);

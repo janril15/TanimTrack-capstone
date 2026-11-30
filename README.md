@@ -139,6 +139,17 @@ docker compose --env-file $envFile up -d --build backend reminders ai frontend
 
 Fresh database volumes apply the migration automatically. The `reminders` service writes due and overdue care notifications to MySQL once per minute, including while users are logged out or the browser is closed. Browser notifications remain optional and require permission while the app is open. Fertilizer recommendations are tied to the latest saved plant scan and actual care records; growers approve recommendations before they become schedule tasks. Product labels control application rates; the app does not infer a deficiency from leaf color or invent dosage amounts.
 
+The Recommended Plant Care Checklist appears after a successful saved scan and in Plant Monitoring for the latest scan. Select a scan in Scan History to revisit its scan-specific checklist. Both entry points use the same per-user, per-scan MySQL tasks, so completion and reminder dates stay in sync; progress updates as tasks are checked. Tasks combine scan recommendations with condition- and growth-stage-specific, low-risk care steps. Visual findings are not confirmed diagnoses, and scan-only suggestions do not prescribe chemical treatments. On existing databases, back up first and apply `database/migrations/20261130_add_scan_checklists_and_weather_preferences.sql` after the Smart Farm Care migration:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261130_add_scan_checklists_and_weather_preferences.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+docker compose --env-file $envFile up -d --build backend reminders frontend
+```
+
+Fresh database volumes apply both migrations automatically in filename order. The `reminders` service checks for daily weather updates at `TANODBUKID_WEATHER_DAILY_TIME` (default `07:00`, Asia/Manila). Daily in-app weather notifications are enabled by default and can be disabled in profile settings. Weather SMS requires a valid mobile number and explicit opt-in in profile settings; it is off by default. SMS dispatches are limited to one per user per local day.
+
 Farm Reports are generated from the signed-in user's existing registered plants, successful scan history, Farm Log API, and watering task records. The Reports API applies the selected date range to scan and watering activity, while the plant-health overview uses each plant's latest saved scan and the scan trend plots the observed share of determined scans classified healthy. The compact Watering and Reports screens use the shared fixed bottom navigation; calendar selections, month controls, date filters, chart details, task completion, and saved-history views remain data-backed. Gemini insights are requested only when matching scan or watering records exist; no report tables or sample statistics are created.
 
 After startup, confirm the frontend, backend, database, and AI services are healthy and `reminders` is running in `docker compose ps`, then use a disposable test account to check registration, login, the dashboard, and one image upload. Do not use real account information for development testing.

@@ -10,6 +10,7 @@ if (wateringScreen) {
     loading: false,
     reassessing: new Set(),
   }
+  const appLocale = () => window.TanimTrackI18n?.getLanguage() === 'Filipino' ? 'fil-PH' : 'en-PH'
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('tanimtrack-watering') : null
   const countNode = document.getElementById('tasks-due-today-count')
 
@@ -30,14 +31,14 @@ if (wateringScreen) {
   function dateLabel(value, options = { dateStyle: 'medium' }) {
     const text = String(value ?? '').slice(0, 10)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return 'Not recorded'
-    return new Intl.DateTimeFormat('en-PH', { ...options, timeZone: 'Asia/Manila' })
+    return new Intl.DateTimeFormat(appLocale(), { ...options, timeZone: 'Asia/Manila' })
       .format(new Date(`${text}T12:00:00+08:00`))
   }
 
   function timeLabel(value) {
     const time = String(value ?? '').slice(0, 5)
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return 'Time not set'
-    return new Intl.DateTimeFormat('en-PH', {
+    return new Intl.DateTimeFormat(appLocale(), {
       hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila',
     }).format(new Date(`2000-01-01T${time}:00+08:00`))
   }
@@ -186,7 +187,7 @@ if (wateringScreen) {
   function renderCalendar() {
     const monthLabel = $('#watering-calendar-month')
     const monthPicker = $('#watering-month-picker')
-    monthLabel.textContent = new Intl.DateTimeFormat('en-PH', {
+    monthLabel.textContent = new Intl.DateTimeFormat(appLocale(), {
       month: 'long', year: 'numeric', timeZone: 'Asia/Manila',
     }).format(new Date(`${state.month}-01T12:00:00+08:00`))
     monthPicker.value = state.month
@@ -363,7 +364,10 @@ if (wateringScreen) {
     return request('/api/watering.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        ...data,
+        language: window.TanimTrackI18n?.getLanguage() || 'English',
+      }),
     })
   }
 
@@ -371,7 +375,10 @@ if (wateringScreen) {
     return request('/api/care.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        ...data,
+        language: window.TanimTrackI18n?.getLanguage() || 'English',
+      }),
     })
   }
 
@@ -438,7 +445,7 @@ if (wateringScreen) {
       }))
       $('#watering-plants-list').innerHTML = plants.length
         ? plants.map(plantCard).join('')
-        : '<p class="watering-empty">No registered plants yet. Add one through Farm Logs.</p>'
+        : '<p class="watering-empty">No registered plants yet. Add one through Garden Logs.</p>'
       const count = dueToday.filter((task) => task.status === 'pending').length
       $('#watering-reminder-status').textContent = `${count} care task${count === 1 ? '' : 's'} due today · ${overdue.length} overdue. In-app reminders are processed by the backend; browser reminders require permission and this page to remain open.`
       shouldReassess = auto && state.data.plants.some((plant) => plant.latest_scan && plant.plan.needs_reassessment)
@@ -713,6 +720,9 @@ if (wateringScreen) {
   window.addEventListener('hashchange', () => {
     void loadCount()
     if (location.hash === '#watering') void loadSchedule()
+  })
+  window.addEventListener('tanimtrack:languagechange', () => {
+    if (location.hash === '#watering') void loadSchedule({ auto: false })
   })
   wateringScreen.querySelectorAll('[data-screen-route]').forEach((button) => {
     button.addEventListener('click', () => {

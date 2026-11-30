@@ -32,7 +32,7 @@ function farm_activity_legacy_key(string $legacyId): string
     return 'legacy:' . hash('sha256', $legacyId);
 }
 
-function normalize_farm_activity(array $data, array $allowedTypes, bool $requirePlantLink = false): array
+function normalize_farm_activity(array $data, array $allowedTypes): array
 {
     $type = trim(is_string($data['activity_type'] ?? $data['type'] ?? null) ? ($data['activity_type'] ?? $data['type']) : '');
     $date = trim(is_string($data['activity_date'] ?? $data['date'] ?? null) ? ($data['activity_date'] ?? $data['date']) : '');
@@ -85,9 +85,6 @@ function normalize_farm_activity(array $data, array $allowedTypes, bool $require
         && $related === ''
         && !($type === 'Plant Growth' && $plantId !== '')) {
         $errors['related_plant'] = 'Enter the related plant or garden.';
-    }
-    if ($requirePlantLink && $type === 'Plant Growth' && $plantId === '') {
-        $errors['plant_id'] = 'Select a registered plant or register a new plant first.';
     }
     if ($type === 'Plant Growth' && $growthStage === '') {
         $errors['growth_stage'] = 'Enter the growth stage.';
@@ -259,7 +256,7 @@ if (($data['action'] ?? '') === 'import-legacy') {
     json_response(['success' => true, 'message' => 'Older farm activities were preserved.']);
 }
 
-$activity = normalize_farm_activity($data, $allowedTypes, true);
+$activity = normalize_farm_activity($data, $allowedTypes);
 $requestId = trim(is_string($data['request_id'] ?? null) ? $data['request_id'] : '');
 if ($requestId !== '' && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD', $requestId) !== 1) {
     json_response(['success' => false, 'message' => 'The activity request identifier is invalid.'], 422);
@@ -311,10 +308,10 @@ try {
     }
 } catch (PDOException $error) {
     error_log('TanimTrack farm activity save failed: ' . $error->getMessage());
-    json_response(['success' => false, 'message' => 'Unable to save this farm activity. Please try again.'], 503);
+    json_response(['success' => false, 'message' => 'Unable to save this plant activity. Please try again.'], 503);
 } catch (RuntimeException $error) {
     error_log('TanimTrack farm activity lookup after save failed: ' . $error->getMessage());
-    json_response(['success' => false, 'message' => 'The activity was saved, but its details could not be loaded. Refresh Farm Logs to check it.'], 503);
+    json_response(['success' => false, 'message' => 'The activity was saved, but its details could not be loaded. Refresh Garden Logs to check it.'], 503);
 }
 
 json_response(['success' => true, 'activity' => farm_activity_response_row($row)], 201);

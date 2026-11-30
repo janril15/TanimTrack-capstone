@@ -1,0 +1,238 @@
+.care-checklist {
+  box-sizing: border-box;
+  min-width: 0;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e1e9e1;
+  border-radius: var(--tb-card-radius, 14px);
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(31, 75, 46, .05);
+  color: #263a2d;
+  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.care-checklist-heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.care-checklist-heading > div {
+  min-width: 0;
+}
+
+.care-checklist-heading h3 {
+  margin: 0;
+  color: #245b38;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+
+.care-checklist-counter {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #d8e8d8;
+  border-radius: 999px;
+  background: #f1f8ef;
+  color: #2e6d45;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.care-checklist-progress {
+  height: 7px;
+  margin-top: 13px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9efe8;
+}
+
+.care-checklist-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tb-color-primary, #397454);
+  transition: width 180ms ease;
+}
+
+.care-checklist-heading p,
+.care-checklist-empty,
+.care-checklist-error,
+.care-checklist-feedback {
+  margin: 5px 0 0;
+  color: #68776a;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.care-checklist-items {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care-checklist-item {
+  display: grid;
+  min-width: 0;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid #e4ebe3;
+  border-radius: 11px;
+  background: #fbfdfb;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.care-checklist-item.is-completed {
+  border-color: #cfe0ce;
+  background: #f4f9f3;
+}
+
+.care-checklist-task {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+  color: #304337;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.care-checklist-task input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 1px 0 0;
+  accent-color: var(--tb-color-primary, #397454);
+  cursor: pointer;
+}
+
+.care-checklist-task input:focus-visible,
+.care-checklist-save:focus-visible {
+  outline: 2px solid #397454;
+  outline-offset: 3px;
+}
+
+.care-checklist-task span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.care-checklist-item.is-completed .care-checklist-task span {
+  color: #647568;
+  text-decoration: line-through;
+  text-decoration-color: #92aa95;
+}
+
+.care-checklist-reminder {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.care-checklist-reminder label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 210px;
+  gap: 5px;
+  color: #59695d;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.care-checklist-reminder input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #d7e1d6;
+  border-radius: 9px;
+  background: #fff;
+  color: #273b2c;
+  font: inherit;
+}
+
+.care-checklist-save {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--tb-color-primary, #397454);
+  border-radius: 9px;
+  background: var(--tb-color-primary, #397454);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.care-checklist-save:hover:not(:disabled) {
+  border-color: var(--tb-color-deep, #20563c);
+  background: var(--tb-color-deep, #20563c);
+}
+
+.care-checklist-save:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.care-checklist-task-status {
+  flex: 0 0 100%;
+  width: fit-content;
+  color: #66766a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.care-checklist-item.is-completed .care-checklist-task-status {
+  color: #2f7047;
+  font-weight: 700;
+}
+
+.care-checklist-feedback[data-kind="error"],
+.care-checklist-error {
+  color: #a52b23;
+}
+
+@media (max-width: 520px) {
+  .care-checklist {
+    margin-top: 12px;
+    padding: 14px;
+  }
+
+  .care-checklist-heading {
+    flex-wrap: wrap;
+    gap: 7px 10px;
+  }
+
+  .care-checklist-heading h3 {
+    font-size: 15px;
+  }
+
+  .care-checklist-reminder {
+    align-items: stretch;
+  }
+
+  .care-checklist-reminder label {
+    flex-basis: 100%;
+  }
+
+  .care-checklist-save {
+    width: 100%;
+  }
+}

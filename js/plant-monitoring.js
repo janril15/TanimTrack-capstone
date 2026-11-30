@@ -1,5 +1,7 @@
 const params = new URLSearchParams(location.search)
 const plantId = params.get('plant_id') || ''
+const requestedScanId = params.get('care_scan_id') || ''
+const requestedTaskId = params.get('care_task_id') || ''
 const plantName = document.querySelector('#plant-name')
 const feedback = document.querySelector('#monitoring-feedback')
 const latestImage = document.querySelector('#latest-image')
@@ -11,6 +13,8 @@ const historyList = document.querySelector('#scan-history-list')
 const historyToggle = document.querySelector('#history-toggle')
 const selectedScanDetails = document.querySelector('#selected-scan-details')
 const scanDetailsCard = document.querySelector('#scan-details-card')
+const careChecklist = document.querySelector('#plant-care-checklist')
+const careChecklistContext = document.querySelector('#care-checklist-scan-context')
 const olderSelect = document.querySelector('#comparison-older')
 const newerSelect = document.querySelector('#comparison-newer')
 const comparisonResult = document.querySelector('#comparison-result')
@@ -159,6 +163,24 @@ function renderHistory() {
   attachImageFallbacks(historyList)
 }
 
+function renderCareChecklist() {
+  const scan = scans.find((item) => item.id === selectedScanId)
+  if (!scan) {
+    careChecklistContext.textContent = 'Scan this plant to create its first care checklist.'
+    careChecklist.replaceChildren()
+    delete careChecklist.dataset.loadedScanId
+    return
+  }
+
+  const status = scanStatus(scan)
+  careChecklistContext.textContent = `Recommendations from ${scanDate(scan.scanned_at)} · ${status.text}. Select a scan in Scan History to revisit its checklist.`
+  if (!window.TanimTrackCareChecklist) {
+    careChecklist.innerHTML = '<p class="care-checklist-error" role="alert">Care checklist is unavailable. Reload the page and try again.</p>'
+    return
+  }
+  void window.TanimTrackCareChecklist.load(careChecklist, scan.id)
+}
+
 function renderScanDetails() {
   const scan = scans.find((item) => item.id === selectedScanId)
   scanDetailsCard.hidden = !scan || !scanDetailsExpanded
@@ -225,10 +247,12 @@ function populateComparisonSelects() {
 
 function renderPage() {
   document.title = `${plant.name} Monitoring Details | TanimTrack`
+  plantName.setAttribute('data-i18n-ignore', '')
   plantName.textContent = plant.name
   renderLatestScan()
   renderHistory()
   renderScanDetails()
+  renderCareChecklist()
   populateComparisonSelects()
   renderCareHistory()
 }
@@ -400,7 +424,7 @@ function compareSelectedScans() {
 
 async function loadPlant() {
   if (!scanIdPattern.test(plantId)) {
-    showFeedback('A valid plant was not selected. Return to Farm Logs and choose a registered plant.', 'error')
+    showFeedback('A valid plant was not selected. Return to Garden Logs and choose a registered plant.', 'error')
     plantName.textContent = 'Plant not found'
     return
   }
@@ -418,11 +442,39 @@ async function loadPlant() {
     plant = result.plant
     scans = result.scans
     selectedScanId = scans[0]?.id || null
+    if (requestedTaskId) {
+      if (!scanIdPattern.test(requestedTaskId)) throw new Error('This care reminder is invalid.')
+      const taskResponse = await fetch(`/api/plant-care-checklist.php?task_id=${encodeURIComponent(requestedTaskId)}`, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      })
+      const taskResult = await taskResponse.json()
+      if (taskResponse.status === 401) throw new Error('Your session has expired. Sign in again to view this care task.')
+      if (!taskResponse.ok || taskResult?.success !== true || taskResult.plant_id !== plantId) {
+        throw new Error(taskResult?.message || 'This care task is not linked to the selected plant.')
+      }
+      selectedScanId = taskResult.scan_id
+      if (!scans.some((scan) => scan.id === selectedScanId)) {
+        throw new Error('The scan for this care task is not available in this plant history.')
+      }
+      scanDetailsExpanded = true
+    } else if (requestedScanId) {
+      if (!scanIdPattern.test(requestedScanId) || !scans.some((scan) => scan.id === requestedScanId)) {
+        throw new Error('This scan is not available in the selected plant history.')
+      }
+      selectedScanId = requestedScanId
+      scanDetailsExpanded = true
+    }
     showFeedback('')
     renderPage()
+    if (scanDetailsExpanded) {
+      careChecklist.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
     await loadCareDetails()
   } catch (error) {
     console.error('Unable to load plant monitoring:', error)
+    plantName.removeAttribute('data-i18n-ignore')
     plantName.textContent = 'Plant monitoring unavailable'
     showFeedback(error.message || 'Unable to load this plant. Please try again.', 'error')
   }
@@ -453,7 +505,8 @@ historyList.addEventListener('click', (event) => {
   scanDetailsExpanded = true
   renderHistory()
   renderScanDetails()
-  scanDetailsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  renderCareChecklist()
+  careChecklist.scrollIntoView({ behavior: 'smooth', block: 'start' })
 })
 
 selectedScanDetails.addEventListener('submit', async (event) => {

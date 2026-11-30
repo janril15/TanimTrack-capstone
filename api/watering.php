@@ -423,7 +423,7 @@ function watering_ai(array $context): array
     return $result;
 }
 
-function watering_reassess(PDO $pdo, int $userId, string $plantId): array
+function watering_reassess(PDO $pdo, int $userId, string $plantId, string $language = 'English'): array
 {
     $plant = watering_owned_plant($pdo, $userId, $plantId);
     if ($plant === null) {
@@ -471,6 +471,7 @@ function watering_reassess(PDO $pdo, int $userId, string $plantId): array
         $soilForAi['soil_moisture_percent'] = null;
     }
     $context = [
+        'language' => $language,
         'plant_name' => (string) $plant['name'], 'species' => $plant['species'],
         'planted_on' => $plant['planted_on'] !== null ? (string) $plant['planted_on'] : null,
         'plant_age_days' => $plantAgeDays,
@@ -653,7 +654,11 @@ function watering_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $
     if ($action === 'reassess') {
         $plantId = is_string($data['plant_id'] ?? null) ? trim($data['plant_id']) : '';
         if (!watering_uuid($plantId)) json_response(['success' => false, 'message' => 'Select a registered plant.'], 422);
-        return watering_reassess($pdo, $userId, $plantId);
+        $language = $data['language'] ?? 'English';
+        if (!in_array($language, ['English', 'Filipino'], true)) {
+            json_response(['success' => false, 'message' => 'Choose English or Filipino.'], 422);
+        }
+        return watering_reassess($pdo, $userId, $plantId, $language);
     }
     if ($action === 'complete') {
         $taskId = is_string($data['task_id'] ?? null) ? trim($data['task_id']) : '';

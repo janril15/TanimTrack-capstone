@@ -9,6 +9,10 @@ $sessionUser = session_user();
 if ($sessionUser === null) {
     json_response(['success' => false, 'message' => 'Sign in before submitting a crop image.'], 401);
 }
+$language = $_POST['language'] ?? 'English';
+if (!in_array($language, ['English', 'Filipino'], true)) {
+    json_response(['success' => false, 'message' => 'Choose English or Filipino.'], 422);
+}
 
 $plantId = '';
 $persistScan = $_POST['persist_scan'] ?? '';
@@ -65,7 +69,7 @@ if ($request === false) {
 
 curl_setopt_array($request, [
     CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => ['image' => $curlFile],
+    CURLOPT_POSTFIELDS => ['image' => $curlFile, 'language' => $language],
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_CONNECTTIMEOUT => 5,
     CURLOPT_TIMEOUT => 120,
@@ -87,10 +91,24 @@ if (!is_string($responseBody)) {
 }
 
 if ($status < 200 || $status >= 300) {
+    $upstreamError = json_decode($responseBody, true);
+    $upstreamDetail = is_array($upstreamError) ? ($upstreamError['detail'] ?? null) : null;
+    $configuredErrorMessages = [
+        'The Gemini API is not configured. Add a Gemini API key to the private environment file.' => 'Gemini API configuration is missing. Check the private server configuration.',
+        'The AI scanner is not configured correctly.' => 'Gemini authentication failed. Check the private server configuration.',
+        'The configured Gemini model is unavailable.' => 'The configured Gemini model is unavailable. Check GEMINI_MODEL.',
+        'The AI scanner is temporarily unavailable.' => 'Gemini is temporarily unavailable. Please try again.',
+    ];
+    if ($status === 503 && is_string($upstreamDetail) && isset($configuredErrorMessages[$upstreamDetail])) {
+        json_response(['success' => false, 'message' => $configuredErrorMessages[$upstreamDetail]], 503);
+    }
+
     $upstreamMessages = [
         413 => [413, 'The image is too large to analyze.'],
         415 => [415, 'Upload a valid JPG, PNG, or WebP plant image.'],
         429 => [429, 'The AI scanner is rate limited. Please wait and try again.'],
+        502 => [502, 'Gemini returned an incomplete analysis. Please retry.'],
+        503 => [503, 'Gemini is temporarily unavailable. Please try again.'],
         504 => [504, 'The AI scanner timed out. Please try again.'],
     ];
     if (isset($upstreamMessages[$status])) {
@@ -107,11 +125,15 @@ if (
     || ($result['success'] ?? false) !== true
     || !array_key_exists('plant_name', $result)
     || (!is_string($result['plant_name'] ?? null) && ($result['plant_name'] ?? null) !== null)
+    || !is_array($result['alternative_identifications'] ?? null)
+    || count($result['alternative_identifications']) > 3
+    || !is_string($result['identification_explanation'] ?? null)
+    || trim($result['identification_explanation']) === ''
     || !array_key_exists('detected_issue', $result)
     || !in_array($result['health_status'] ?? null, ['Healthy', 'Diseased', 'Pest-Affected', 'Nutrient Deficiency', 'Uncertain'], true)
-    || !in_array($result['plant_health'] ?? null, ['Healthy', 'Showing Possible Stress', 'Unhealthy', 'Unable to Determine'], true)
+    || !in_array($result['plant_health'] ?? null, ['Healthy', 'Nutrient Stress', 'Wilted', 'Disease/Damage', 'Showing Possible Stress', 'Unhealthy', 'Unable to Determine'], true)
     || !in_array($result['leaf_condition'] ?? null, ['Healthy-looking leaves', 'Yellowing', 'Wilting', 'Browning', 'Visible spots', 'Holes or damage', 'Other visible abnormalities', 'Unable to Determine'], true)
-    || !in_array($result['growth_stage'] ?? null, ['Seedling', 'Vegetative Growth', 'Mature Plant', 'Ready for Harvest', 'Unable to Determine'], true)
+    || !in_array($result['growth_stage'] ?? null, ['Seedling', 'Vegetative Growth', 'Flowering', 'Fruiting', 'Mature Plant', 'Ready for Harvest', 'Unable to Determine'], true)
     || !in_array($result['disease_risk'] ?? null, ['No obvious visible symptoms', 'Possible disease symptoms', 'Possible pest damage', 'Requires further inspection'], true)
     || !in_array($result['discoloration'] ?? null, ['No obvious discoloration', 'Yellowing', 'Browning', 'Other visible changes', 'Unable to Determine'], true)
     || (!is_string($result['detected_issue'] ?? null) && ($result['detected_issue'] ?? null) !== null)
@@ -123,7 +145,13 @@ if (
     || (($result['health_status'] ?? null) === 'Uncertain' && $result['needs_verification'] !== true)
     || (($result['plant_name'] ?? null) === null && (
         ($result['health_status'] ?? null) !== 'Uncertain'
+        || ($result['plant_health'] ?? null) !== 'Unable to Determine'
+        || ($result['leaf_condition'] ?? null) !== 'Unable to Determine'
+        || ($result['growth_stage'] ?? null) !== 'Unable to Determine'
+        || ($result['disease_risk'] ?? null) !== 'Requires further inspection'
+        || ($result['discoloration'] ?? null) !== 'Unable to Determine'
         || ($result['detected_issue'] ?? null) !== null
+        || !empty($result['alternative_identifications'])
         || ($result['severity'] ?? null) !== 'Unknown'
         || ($result['confidence'] ?? null) !== 'Unknown'
     ))
@@ -141,7 +169,7 @@ if (
     json_response(['success' => false, 'message' => 'The AI scanner returned an invalid result. Please try again.'], 502);
 }
 
-foreach (['visible_symptoms', 'possible_causes', 'recommendations', 'prevention_tips'] as $listField) {
+foreach (['alternative_identifications', 'visible_symptoms', 'possible_causes', 'recommendations', 'prevention_tips'] as $listField) {
     if (!is_array($result[$listField] ?? null) || !array_is_list($result[$listField])) {
         error_log('TanimTrack AI returned an invalid analysis response.');
         json_response(['success' => false, 'message' => 'The AI scanner returned an invalid result. Please try again.'], 502);

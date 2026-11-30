@@ -3,6 +3,7 @@ const reportsScreen = document.getElementById('reports-screen')
 if (reportsScreen) {
   const $ = (selector) => reportsScreen.querySelector(selector)
   const state = { data: null, filters: null, requestId: 0, chartPoints: [] }
+  const appLocale = () => window.TanimTrackI18n?.getLanguage() === 'Filipino' ? 'fil-PH' : 'en-PH'
   const groupOrder = ['Healthy', 'Needs Attention', 'Unhealthy', 'Unable to Determine']
   const groupClass = {
     Healthy: 'healthy',
@@ -49,7 +50,7 @@ if (reportsScreen) {
       ? new Date(`${text}T12:00:00+08:00`)
       : new Date(text)
     if (Number.isNaN(date.getTime())) return 'Date unavailable'
-    return new Intl.DateTimeFormat('en-PH', {
+    return new Intl.DateTimeFormat(appLocale(), {
       ...options,
       timeZone: 'Asia/Manila',
     }).format(date)
@@ -58,7 +59,7 @@ if (reportsScreen) {
   function timeLabel(value) {
     const time = String(value ?? '').slice(0, 5)
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return 'Time not set'
-    return new Intl.DateTimeFormat('en-PH', {
+    return new Intl.DateTimeFormat(appLocale(), {
       hour: 'numeric',
       minute: '2-digit',
       timeZone: 'Asia/Manila',
@@ -153,7 +154,7 @@ if (reportsScreen) {
     const container = $('#reports-health-overview')
     const total = data.summary.registered_plants
     if (!total) {
-      container.innerHTML = '<p class="reports-empty">No registered plants yet. Add a plant in Farm Logs to start tracking health.</p>'
+      container.innerHTML = '<p class="reports-empty">No registered plants yet. Add a plant in Garden Logs to start tracking health.</p>'
       return
     }
     const distribution = data.summary.health_distribution
@@ -293,7 +294,7 @@ if (reportsScreen) {
       ? data.plants.filter((plant) => plant.id === data.selected_plant_id)
       : data.plants
     if (!plants.length) {
-      container.innerHTML = '<p class="reports-empty">No registered plants yet. Add one from Farm Logs.</p>'
+      container.innerHTML = '<p class="reports-empty">No registered plants yet. Add one from Garden Logs.</p>'
       return
     }
     container.innerHTML = plants.map((plant) => {
@@ -323,7 +324,7 @@ if (reportsScreen) {
     ))
     $('#reports-farm-log-count').textContent = `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}`
     if (!entries.length) {
-      container.innerHTML = '<p class="reports-empty">No Farm Log entries match this period and plant filter.</p>'
+      container.innerHTML = '<p class="reports-empty">No Garden Log entries match this period and plant filter.</p>'
       return
     }
     container.innerHTML = `<div class="reports-scan-list">${entries.map((activity) => {
@@ -406,11 +407,11 @@ if (reportsScreen) {
       let farmLogError = ''
       try {
         const activityData = await fetchJson('/api/farm-activities.php')
-        if (!Array.isArray(activityData.activities)) throw new Error('The Farm Log service returned an invalid response.')
+        if (!Array.isArray(activityData.activities)) throw new Error('The Garden Log service returned an invalid response.')
         activities = activityData.activities
       } catch (error) {
         farmLogError = error.message
-        console.error('Unable to load Farm Log entries for reports:', error)
+        console.error('Unable to load Garden Log entries for reports:', error)
       }
       if (requestId !== state.requestId) return
       state.filters = filters
@@ -503,7 +504,11 @@ if (reportsScreen) {
       const result = await fetchJson('/api/farm-reports.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...filters, action: 'insights' }),
+        body: JSON.stringify({
+          ...filters,
+          action: 'insights',
+          language: window.TanimTrackI18n?.getLanguage() || 'English',
+        }),
       })
       $('#reports-insights-list').innerHTML = result.insights.length
         ? result.insights.map((insight) => `<article class="reports-insight-card"><span class="reports-insight-category">${escapeHtml(insight.category)}</span>
@@ -538,6 +543,9 @@ if (reportsScreen) {
     if (location.hash === '#reports') void loadReports(state.filters || selectedFilters())
   })
   window.addEventListener('tanodbukid:scan-history-changed', () => {
+    if (location.hash === '#reports') void loadReports(state.filters || selectedFilters())
+  })
+  window.addEventListener('tanimtrack:languagechange', () => {
     if (location.hash === '#reports') void loadReports(state.filters || selectedFilters())
   })
   reportsScreen.querySelectorAll('[data-screen-route]').forEach((button) => {

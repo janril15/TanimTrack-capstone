@@ -6,14 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard - TanimTrack</title>
   <meta name="application-name" content="TanimTrack">
-  <meta name="live-analysis-interval-ms" content="7000">
-  <link rel="icon" href="/track2.png">
-  <script type="module" crossorigin src="/assets/dashboard-BGMleCCr.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/responsive-tokens-D3s_mGTX.js">
-  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-CgF9FvZw.js">
-  <link rel="modulepreload" crossorigin href="/assets/chat-widget-DqeYliio.js">
-  <link rel="stylesheet" crossorigin href="/assets/responsive-tokens-DvAcVn5e.css">
-  <link rel="stylesheet" crossorigin href="/assets/styles-C90hUUid.css">
+  <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
+  <link rel="icon" href="/assets/track2-DbUJk4nX.png">
+  <script type="module" crossorigin src="/assets/dashboard-CuCuwBzI.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-gu4s2loF.js">
+  <link rel="modulepreload" crossorigin href="/assets/plant-care-checklist-C7jmyS0h.js">
+  <link rel="modulepreload" crossorigin href="/assets/chat-widget-CnKiuQbU.js">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-i18n-DvAcVn5e.css">
+  <link rel="stylesheet" crossorigin href="/assets/plant-care-checklist-CF7eJPH6.css">
+  <link rel="stylesheet" crossorigin href="/assets/styles-DTq3COQK.css">
   <link rel="stylesheet" crossorigin href="/assets/chat-widget-Dvm9YZcb.css">
 </head>
 
@@ -36,16 +37,12 @@
           </select>
           <p class="plant-selection-feedback" id="plant-selection-feedback" role="status" aria-live="polite"></p>
           <div class="plant-selection-actions">
-            <button type="button" class="plant-selection-back" id="plant-selection-back">Back to Farm Logs</button>
+            <button type="button" class="plant-selection-back" id="plant-selection-back">Back to Garden Logs</button>
             <button type="button" class="plant-selection-back" id="plant-selection-skip">Continue without a registered plant</button>
             <button type="button" class="plant-selection-continue" id="plant-selection-continue" disabled>Continue to scanner</button>
           </div>
         </div>
       </dialog>
-      <div class="monitor-tabs" role="tablist" aria-label="Scan views"><button class="active" id="live-camera-tab"
-          type="button" role="tab" aria-selected="true">◉ &nbsp;Live Camera</button><button id="ai-analysis-tab"
-          type="button" role="tab" aria-selected="false">✦ &nbsp;AI Analysis</button></div>
-
       <div id="live-scan-view">
         <section class="camera-card"><video id="camera-live" autoplay playsinline muted
             aria-label="Live plant camera"></video>
@@ -70,13 +67,13 @@
             <img id="captured-live-photo" alt="Captured plant preview">
             <div class="captured-photo-actions">
               <button id="retake-live-photo" class="retake-photo-button" type="button">Retake</button>
-              <button id="use-live-photo" class="use-photo-button" type="button">Use Photo</button>
+              <button id="analyze-live-photo" class="use-photo-button" type="button">Analyze Plant</button>
             </div>
           </div>
         </div>
         <div class="camera-capture-controls">
           <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
-          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>Ⅱ</span>Pause Analysis</button>
+          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>▶</span>Start Live Analysis</button>
         </div>
         <section class="analysis-card">
           <div class="section-heading">
@@ -88,10 +85,10 @@
           <p class="live-analysis-error" id="live-analysis-error" role="alert" hidden></p>
           <div class="metric-list">
             <div><span class="metric-icon">✦</span><span>Plant Health</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◈</span><span>Leaf Condition</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">▰</span><span>Growth Stage</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◒</span><span>Disease Risk</span><strong>Not analyzed</strong><b>›</b></div>
-            <div><span class="metric-icon">◌</span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
+            <div><span aria-hidden="true"></span><span>Leaf Condition</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Growth Stage</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Disease Risk</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
             </div>
           </div>
         </section>
@@ -101,29 +98,10 @@
           </div>
           <p id="recent-change-copy">No scan comparisons are available yet.</p>
         </section>
-        <section class="dashboard-section farm-log">
-          <div class="section-heading">
-            <h2>▣ &nbsp;Farm Log</h2><button type="button">View all</button>
-          </div>
-          <p id="farm-log-copy">Submitted scans will appear in your scan history.</p>
-        </section>
-        <section class="dashboard-section alert-section">
-          <div class="section-heading">
-            <h2>△ &nbsp;Alerts</h2><button type="button">View all</button>
-          </div>
-          <p id="alerts-copy">No AI-generated crop alerts are available.</p>
-        </section>
-        <section class="recommendation"><span>♧</span>
+        <section class="recommendation"><span class="about-model-icon-spacer" aria-hidden="true"></span>
           <div><strong>About model results</strong>
             <p>Predictions are experimental and limited to the model's trained classes. Confirm crop concerns with a local agricultural expert.</p>
           </div>
-        </section>
-        <section class="quick-actions">
-          <h2>Quick Actions</h2>
-          <div><button type="button"><span>◉</span>Scan Again</button><button type="button"><span>♧</span>Save
-              Result</button><button id="ask-ai-button" type="button"><span>◌</span>Ask AI</button><button
-              type="button"><span>▣</span>View
-              Logs</button></div>
         </section>
       </div>
 
@@ -143,6 +121,7 @@
               </div>
             </div>
             <p class="analysis-unavailable-copy" id="analysis-unavailable-copy"></p>
+            <button class="scan-analysis-retry" id="retry-scan-analysis" type="button" hidden>Retry analysis</button>
           </div>
           <p class="live-analysis-updated result-analysis-updated" id="result-analysis-updated">Latest successful analysis: Not available</p>
           <div class="gemini-result-fields" id="gemini-result-fields" hidden>
@@ -188,6 +167,8 @@
             <div class="gemini-result-columns">
               <section class="gemini-result-section gemini-analysis-section">
                 <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h4v6M10 20V9h4v11M16 20V4h4v16"/></svg> Analysis</h3>
+                <p class="gemini-identification-note"><strong>Identification explanation</strong><span id="result-identification-explanation"></span></p>
+                <p class="gemini-identification-note"><strong>Possible alternative identifications</strong><span id="result-alternative-identifications"></span></p>
                 <p id="result-analysis"></p>
                 <div class="gemini-visible-symptoms"><h4>Visible symptoms</h4><ul id="result-symptoms"></ul><h4>Possible causes (not confirmed)</h4><ul id="result-causes"></ul></div>
               </section>
@@ -202,6 +183,15 @@
             </section>
           </div>
         </section>
+        <section class="scan-result-actions" id="scan-result-actions" aria-label="Quick Actions" hidden>
+          <h3>Quick Actions</h3>
+          <div class="scan-result-action-buttons">
+            <button id="scan-again-result" type="button">Scan Again</button>
+            <button id="save-scan-result" type="button">Save Result</button>
+          </div>
+        </section>
+        <section class="care-checklist" id="scan-care-checklist" data-care-checklist
+          aria-label="Recommended Plant Care Checklist"></section>
       </div>
     </section>
   </main>
@@ -213,7 +203,7 @@
         class="add-label">Add</span></button>
     <button type="button" data-dashboard-route="climate"><span class="nav-icon">⌁</span><span>Climate</span></button>
     <button type="button" data-dashboard-route="profile"><span class="nav-icon">♙</span><span>Profile</span></button>
-  </nav>
+  </nav>
 </body>
 
 </html>

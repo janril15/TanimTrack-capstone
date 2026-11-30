@@ -98,12 +98,17 @@ services:
       TANODBUKID_DB_NAME: tanodbukid_db
       TANODBUKID_DB_USER: tanodbukid
       TANODBUKID_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your private .env file}
+      TANODBUKID_BACKEND_URL: http://backend:8000
+      TANODBUKID_WEATHER_DAILY_TIME: ${TANODBUKID_WEATHER_DAILY_TIME:-07:00}
       TEXTBEE_BASE_URL: ${TEXTBEE_BASE_URL:-https://api.textbee.dev/api/v1}
       TEXTBEE_API_KEY: ${TEXTBEE_API_KEY:-}
       TEXTBEE_ENABLED: ${TEXTBEE_ENABLED:-true}
       TEXTBEE_DEVICE_ID: ${TEXTBEE_DEVICE_ID:-}
+      TEXTBEE_SIM_SLOT_INDEX: ${TEXTBEE_SIM_SLOT_INDEX:-0}
     depends_on:
       database:
+        condition: service_healthy
+      backend:
         condition: service_healthy
 
   ai:

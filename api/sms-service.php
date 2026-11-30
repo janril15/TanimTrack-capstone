@@ -191,16 +191,20 @@ function textbee_log_failure(string $event, array $details = []): void
     error_log('TanimTrack TextBee SMS failure: ' . implode(' ', $fields));
 }
 
-function send_textbee_otp(string $mobile, string $code, string $purpose, int $expiresInMinutes): array
+function send_textbee_message(string $mobile, string $message): array
 {
+    if (!textbee_is_enabled()) {
+        throw new SmsProviderException('TextBee SMS is disabled in the backend configuration.', 'provider_disabled');
+    }
+
     $apiKey = trim(getenv('TEXTBEE_API_KEY') ?: '');
     if ($apiKey === '' || preg_match('/[\r\n]/', $apiKey) === 1) {
         throw new SmsProviderException('TextBee SMS is not configured. Please contact support.', 'configuration_error');
     }
 
     $normalizedMobile = normalize_mobile_number($mobile);
-    if ($normalizedMobile === null || !sms_otp_code_is_valid($code, 6)) {
-        throw new SmsProviderException('The SMS recipient or verification code is invalid.', 'invalid_request');
+    if ($normalizedMobile === null || trim($message) === '' || preg_match('/^.{1,160}$/uD', $message) !== 1) {
+        throw new SmsProviderException('The SMS recipient or message is invalid.', 'invalid_request');
     }
 
     $baseUrl = textbee_api_base_url();
@@ -223,11 +227,10 @@ function send_textbee_otp(string $mobile, string $code, string $purpose, int $ex
 
     $endpoint = $baseUrl . '/gateway/send-sms';
     $recipient = '+63' . substr($normalizedMobile, 1);
-    $messagePurpose = $purpose === 'registration' ? 'registration' : 'password reset';
     try {
         $requestBody = [
             'recipients' => [$recipient],
-            'message' => "TanimTrack {$messagePurpose} code: {$code}. Expires in {$expiresInMinutes} minutes. Do not share it.",
+            'message' => $message,
         ];
         $requestBody['deviceId'] = $deviceId;
         $requestBody['simSlotIndex'] = $simSlotIndex;
@@ -348,6 +351,32 @@ function send_textbee_otp(string $mobile, string $code, string $purpose, int $ex
     ];
 }
 
+function send_textbee_otp(string $mobile, string $code, string $purpose, int $expiresInMinutes, string $language = 'English'): array
+{
+    if (!sms_otp_code_is_valid($code, 6)) {
+        throw new SmsProviderException('The verification code is invalid.', 'invalid_request');
+    }
+    $messagePurposes = [
+        'registration' => 'registration',
+        'password reset' => 'password reset',
+        'phone change' => 'phone change',
+    ];
+    if (!isset($messagePurposes[$purpose])) {
+        throw new SmsProviderException('The verification purpose is invalid.', 'invalid_request');
+    }
+    $messagePurpose = $messagePurposes[$purpose];
+    if ($purpose === 'phone change' && $language === 'Filipino') {
+        return send_textbee_message(
+            $mobile,
+            "TanimTrack verification code sa pagpapalit ng numero: {$code}. May bisa ito sa loob ng {$expiresInMinutes} minuto. Huwag itong ibahagi."
+        );
+    }
+    return send_textbee_message(
+        $mobile,
+        "TanimTrack {$messagePurpose} code: {$code}. Expires in {$expiresInMinutes} minutes. Do not share it."
+    );
+}
+
 function textbee_collect_delivery_statuses(array $node, array &$records): void
 {
     $allowedStatuses = ['pending', 'dispatched', 'sent', 'delivered', 'failed', 'unknown'];
@@ -451,7 +480,7 @@ function sync_textbee_otp_delivery_statuses(PDO $pdo): void
         return;
     }
 
-    foreach (['registration_otps', 'password_reset_otps'] as $table) {
+    foreach (['registration_otps', 'password_reset_otps', 'weather_sms_dispatches'] as $table) {
         $select = $pdo->prepare(
             "SELECT id, sms_batch_id
              FROM {$table}
@@ -475,31 +504,43 @@ function sync_textbee_otp_delivery_statuses(PDO $pdo): void
                 continue;
             }
 
-            $update = $pdo->prepare(
-                "UPDATE {$table}
-                 SET sms_status = :status,
-                     sms_status_checked_at = UTC_TIMESTAMP(),
-                     sms_error_code = CASE
-                         WHEN :failed = 1 THEN :error_code
-                         WHEN :clear_error = 1 THEN NULL
-                         ELSE sms_error_code
-                     END,
-                     consumed_at = CASE
-                         WHEN :consume_failed = 1 THEN COALESCE(consumed_at, UTC_TIMESTAMP())
-                         ELSE consumed_at
-                     END
-                 WHERE id = :id"
-            );
+            $statusSql = $table === 'weather_sms_dispatches'
+                ? "UPDATE {$table}
+                   SET sms_status = :status,
+                       sms_status_checked_at = UTC_TIMESTAMP(),
+                       sms_error_code = CASE
+                           WHEN :failed = 1 THEN :error_code
+                           WHEN :clear_error = 1 THEN NULL
+                           ELSE sms_error_code
+                       END
+                   WHERE id = :id"
+                : "UPDATE {$table}
+                   SET sms_status = :status,
+                       sms_status_checked_at = UTC_TIMESTAMP(),
+                       sms_error_code = CASE
+                           WHEN :failed = 1 THEN :error_code
+                           WHEN :clear_error = 1 THEN NULL
+                           ELSE sms_error_code
+                       END,
+                       consumed_at = CASE
+                           WHEN :consume_failed = 1 THEN COALESCE(consumed_at, UTC_TIMESTAMP())
+                           ELSE consumed_at
+                       END
+                   WHERE id = :id";
+            $update = $pdo->prepare($statusSql);
             $failed = $status['status'] === 'failed';
             $clearError = in_array($status['status'], ['sent', 'delivered'], true);
-            $update->execute([
+            $updateParameters = [
                 'status' => $status['status'],
                 'failed' => $failed ? 1 : 0,
                 'error_code' => $status['error_name'] ?? $status['provider_code'],
                 'clear_error' => $clearError ? 1 : 0,
-                'consume_failed' => $failed ? 1 : 0,
                 'id' => $row['id'],
-            ]);
+            ];
+            if ($table !== 'weather_sms_dispatches') {
+                $updateParameters['consume_failed'] = $failed ? 1 : 0;
+            }
+            $update->execute($updateParameters);
 
             if ($failed) {
                 textbee_log_failure('delivery_failed', [
@@ -513,13 +554,13 @@ function sync_textbee_otp_delivery_statuses(PDO $pdo): void
     }
 }
 
-function send_otp_sms(string $mobile, string $code, string $purpose, int $expiresInMinutes): array
+function send_otp_sms(string $mobile, string $code, string $purpose, int $expiresInMinutes, string $language = 'English'): array
 {
     if (!textbee_is_enabled()) {
         throw new SmsProviderException('TextBee SMS is disabled in the backend configuration.', 'provider_disabled');
     }
 
-    return send_textbee_otp($mobile, $code, $purpose, $expiresInMinutes);
+    return send_textbee_otp($mobile, $code, $purpose, $expiresInMinutes, $language);
 }
 
 function sms_failure_result(Throwable $error): array

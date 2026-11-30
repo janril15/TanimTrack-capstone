@@ -8,11 +8,13 @@
   <link rel="icon" href="track2.png">
   <link rel="stylesheet" href="css/responsive-tokens.css">
   <link rel="stylesheet" href="css/plant-monitoring.css?v=20261128-smart-care">
+  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261130-checklist">
+  <script type="module" src="js/dashboard-i18n.js"></script>
 </head>
 <body class="plant-details-body">
   <main class="details-page">
     <header class="details-hero">
-      <a class="details-back" href="TanimTrack%20Dashboard/index%20(1).html#farm-logs" aria-label="Back to Farm Logs">
+      <a class="details-back" href="TanimTrack%20Dashboard/index%20(1).html#farm-logs" aria-label="Back to Garden Logs">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </a>
       <div class="details-hero-copy">
@@ -66,6 +68,9 @@
         </div>
         <p class="details-health-feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 12l4 3 6-8" /><path d="M15 7h5v5" /></svg><span id="health-feedback"></span></p>
       </section>
+      <p class="plant-history-empty" id="care-checklist-scan-context" aria-live="polite"></p>
+      <section class="care-checklist" id="plant-care-checklist" data-care-checklist
+        aria-label="Recommended Plant Care Checklist"></section>
       <section class="details-card details-history" aria-labelledby="scan-history-heading">
         <div class="details-section-heading">
           <div class="details-section-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /><path d="M4 5v4h4" /></svg><h2 id="scan-history-heading">Scan History</h2></div>
@@ -109,6 +114,7 @@
       </button>
     </div>
   </main>
-  <script type="module" src="js/plant-monitoring.js?v=20261128-smart-care"></script>
+  <script type="module" src="js/plant-care-checklist.js?v=20261130-checklist"></script>
+  <script type="module" src="js/plant-monitoring.js?v=20261130-checklist"></script>
 </body>
 </html>
