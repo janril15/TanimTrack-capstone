@@ -9,6 +9,7 @@
   const projectBaseUrl = new URL('/', window.location.origin)
   const apiBaseUrl = new URL('api/', projectBaseUrl)
   const dashboardHomePath = 'TanimTrack Dashboard/index (1).html'
+  const currentPolicyVersions = { privacy_policy: 'v2', terms: 'v2' }
   const state = { route: window.location.hash.slice(1) }
   let pendingRegistration = null
   let resendCooldownTimer = null
@@ -76,7 +77,7 @@
     pageTitle.textContent = pages.register[0]
     pageSubtitle.textContent = pages.register[1]
     const checklist = passwordRules.map(([rule, label]) => `<li data-password-rule="${rule}" style="color:#777;font-size:12px;line-height:1.5"><span aria-hidden="true">×</span> ${label}</li>`).join('')
-    authLayout(`<form data-auth-form="register"><div style="display:flex;gap:10px"><div style="flex:1">${field('First Name', 'reg-first', 'First name', 'text', 'given-name')}</div><div style="flex:1">${field('Last Name', 'reg-last', 'Last name', 'text', 'family-name')}</div></div>${field('Mobile Number', 'reg-mobile', '09XX XXX XXXX', 'tel', 'tel')}${field('Email address', 'reg-email', 'youremail@gmail.com', 'email', 'email')}${passwordField('reg-password', 'new-password')}<div aria-live="polite" style="margin:-8px 0 12px"><strong style="font-size:12px">Password requirements</strong><ul id="password-checklist" style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin:4px 0 6px;padding:0;list-style:none">${checklist}</ul><p id="password-strength" style="margin:0;font-size:12px">Strength: Weak</p><p id="password-match" role="status" style="margin:3px 0 0;font-size:12px"></p><p id="register-status" style="margin:3px 0 0;font-size:12px">Complete all required fields and password requirements.</p></div>${passwordField('reg-confirm-password', 'new-password', 'Confirm Password')}<button class="primary-btn" type="submit" disabled>CREATE ACCOUNT</button></form><div class="footer">Already Registered? <a href="#signin" class="link">Sign In</a></div>`)
+    authLayout(`<form data-auth-form="register"><div style="display:flex;gap:10px"><div style="flex:1">${field('First Name', 'reg-first', 'First name', 'text', 'given-name')}</div><div style="flex:1">${field('Last Name', 'reg-last', 'Last name', 'text', 'family-name')}</div></div>${field('Mobile Number', 'reg-mobile', '09XX XXX XXXX', 'tel', 'tel')}${field('Email address', 'reg-email', 'youremail@gmail.com', 'email', 'email')}${passwordField('reg-password', 'new-password')}<div aria-live="polite" style="margin:-8px 0 12px"><strong style="font-size:12px">Password requirements</strong><ul id="password-checklist" style="display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin:4px 0 6px;padding:0;list-style:none">${checklist}</ul><p id="password-strength" style="margin:0;font-size:12px">Strength: Weak</p><p id="password-match" role="status" style="margin:3px 0 0;font-size:12px"></p><p id="register-status" style="margin:3px 0 0;font-size:12px">Complete all required fields and password requirements.</p></div>${passwordField('reg-confirm-password', 'new-password', 'Confirm Password')}<label for="policy-consent" style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:13px;line-height:1.5;color:#536258"><input id="policy-consent" type="checkbox" required style="width:18px;min-width:18px;height:18px;margin:1px 0 0;accent-color:#276348"><span>I have read and agree to the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms and Conditions</a>.</span></label><button class="primary-btn" type="submit" disabled>CREATE ACCOUNT</button></form><div class="footer">Already Registered? <a href="#signin" class="link">Sign In</a></div>`)
   }
 
   function renderRegistrationVerify(mobileNumber, expiresInSeconds = 300, resendAfterSeconds = 60, requestMessage = '') {
@@ -252,7 +253,11 @@
           last_name: values['reg-last'],
           mobile_number: values['reg-mobile'],
           email: values['reg-email'],
-          password: values['reg-password']
+          password: values['reg-password'],
+          accepted_privacy_policy: form.querySelector('#policy-consent').checked,
+          accepted_terms: form.querySelector('#policy-consent').checked,
+          privacy_policy_version: currentPolicyVersions.privacy_policy,
+          terms_version: currentPolicyVersions.terms
         }
         const result = await requestAuth('register.php', registration)
         pendingRegistration = registration
@@ -485,6 +490,7 @@
     authForm?.addEventListener('submit', submitAuthForm)
     if (authForm?.dataset.authForm === 'register') {
       authForm.addEventListener('input', () => updateRegistrationState(authForm))
+      authForm.addEventListener('change', () => updateRegistrationState(authForm))
       updateRegistrationState(authForm)
     }
     pageCard.querySelector('#password-reset-request')?.addEventListener('submit', requestPasswordReset)
@@ -515,6 +521,22 @@
     }
     setAuthLanguage(state.route !== 'reset')
     ;({ signin: renderSignin, register: renderRegister, reset: renderReset }[state.route] || renderSignin)()
+    if (state.route === 'signin') {
+      try {
+        const deletionNotice = window.sessionStorage.getItem('tanimtrack-account-deletion-notice')
+        if (deletionNotice) {
+          window.sessionStorage.removeItem('tanimtrack-account-deletion-notice')
+          showFeedback(
+            deletionNotice === 'cleanup_pending'
+              ? 'Your account was deleted, but some uploaded files could not be removed. Please contact support.'
+              : 'Your TanimTrack account has been successfully deleted.',
+            false
+          )
+        }
+      } catch {
+        console.warn('Unable to read the account-deletion notice.')
+      }
+    }
   }
 
   window.addEventListener('hashchange', () => {

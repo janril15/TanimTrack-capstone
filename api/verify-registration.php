@@ -31,7 +31,8 @@ $pdo = pdo_connection();
 $pdo->beginTransaction();
 try {
     $lookup = $pdo->prepare(
-        'SELECT id, full_name, mobile_number, email, password_hash, otp_hash, expires_at, attempts
+        'SELECT id, full_name, mobile_number, email, password_hash, otp_hash, expires_at, attempts,
+                privacy_policy_version, terms_version, consented_at
          FROM registration_otps
          WHERE mobile_number = :mobile_number
            AND consumed_at IS NULL
@@ -48,6 +49,16 @@ try {
     if ($pending === false) {
         $pdo->commit();
         json_response(['success' => false, 'message' => 'The code is invalid or has expired. Request a new code.'], 422);
+    }
+    if ($pending['privacy_policy_version'] !== APP_PRIVACY_POLICY_VERSION
+        || $pending['terms_version'] !== APP_TERMS_VERSION
+        || $pending['consented_at'] === null
+    ) {
+        $pdo->commit();
+        json_response([
+            'success' => false,
+            'message' => 'Your pending registration predates the current policy consent. Start registration again and accept both current documents.',
+        ], 409);
     }
 
     $expiresAt = DateTimeImmutable::createFromFormat(
@@ -90,6 +101,22 @@ try {
         'password_hash' => $pending['password_hash'],
     ]);
     $userId = (int) $pdo->lastInsertId();
+    $consent = $pdo->prepare(
+        'INSERT INTO privacy_consents (user_id, policy_key, policy_version, accepted_at)
+         VALUES (:user_id, :policy_key, :policy_version, :accepted_at)'
+    );
+    $consent->execute([
+        'user_id' => $userId,
+        'policy_key' => 'privacy_policy',
+        'policy_version' => $pending['privacy_policy_version'],
+        'accepted_at' => $pending['consented_at'],
+    ]);
+    $consent->execute([
+        'user_id' => $userId,
+        'policy_key' => 'terms',
+        'policy_version' => $pending['terms_version'],
+        'accepted_at' => $pending['consented_at'],
+    ]);
     $pdo->prepare('UPDATE registration_otps SET consumed_at = UTC_TIMESTAMP() WHERE id = :id')
         ->execute(['id' => $pending['id']]);
     $pdo->commit();

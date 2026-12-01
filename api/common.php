@@ -2,6 +2,12 @@
 declare(strict_types=1);
 
 ini_set('display_errors', '0');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
+const APP_PRIVACY_POLICY_VERSION = 'v2';
+const APP_TERMS_VERSION = 'v2';
 
 function json_response(array $payload, int $status = 200): never
 {
@@ -63,6 +69,26 @@ function start_app_session(): void
         'samesite' => 'Lax',
     ]);
     session_start();
+}
+
+function destroy_app_session(): bool
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return true;
+    }
+
+    $_SESSION = [];
+    $cookie = session_get_cookie_params();
+    $cookieExpired = setcookie(session_name(), '', [
+        'expires' => time() - 42000,
+        'path' => $cookie['path'],
+        'domain' => $cookie['domain'],
+        'secure' => $cookie['secure'],
+        'httponly' => $cookie['httponly'],
+        'samesite' => $cookie['samesite'] ?? 'Lax',
+    ]);
+
+    return session_destroy() && $cookieExpired;
 }
 
 function pdo_connection(): PDO
@@ -189,14 +215,43 @@ function normalize_mobile_number(string $mobile): ?string
 
 function session_user(): ?array
 {
-    if (!isset($_SESSION['user_id'], $_SESSION['full_name'], $_SESSION['role'])) {
+    if (!isset($_SESSION['user_id'])) {
         return null;
     }
 
+    $userId = filter_var($_SESSION['user_id'], FILTER_VALIDATE_INT);
+    if ($userId === false || $userId < 1) {
+        if (!destroy_app_session()) {
+            error_log('TanimTrack invalid authenticated session could not be fully destroyed.');
+        }
+        return null;
+    }
+
+    try {
+        $statement = pdo_connection()->prepare(
+            'SELECT id, full_name, role FROM users WHERE id = :id LIMIT 1'
+        );
+        $statement->execute(['id' => $userId]);
+        $user = $statement->fetch();
+    } catch (PDOException $error) {
+        error_log('TanimTrack authenticated session lookup failed (' . get_class($error) . ').');
+        return null;
+    }
+
+    if ($user === false) {
+        if (!destroy_app_session()) {
+            error_log('TanimTrack revoked session could not be fully destroyed.');
+        }
+        return null;
+    }
+
+    $_SESSION['full_name'] = (string) $user['full_name'];
+    $_SESSION['role'] = (string) $user['role'];
+
     return [
-        'id' => (int) $_SESSION['user_id'],
-        'full_name' => (string) $_SESSION['full_name'],
-        'role' => (string) $_SESSION['role'],
+        'id' => (int) $user['id'],
+        'full_name' => (string) $user['full_name'],
+        'role' => (string) $user['role'],
     ];
 }
 

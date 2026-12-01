@@ -40,7 +40,7 @@ function report_response_row(array $row): array
 {
     return [
         'id' => (string) $row['id'],
-        'user_id' => (int) $row['user_id'],
+        'user_id' => $row['user_id'] === null ? null : (int) $row['user_id'],
         'title' => (string) $row['title'],
         'description' => (string) $row['description'],
         'category' => (string) $row['category'],

@@ -69,7 +69,14 @@ Open <http://localhost:5173>. PHP endpoints are proxied through Vite under `/api
 
 Do not open `index.html` with VS Code Live Server for sign-in or registration: Live Server is static and does not provide the Vite `/api` proxy. Start the Docker Compose stack and use <http://localhost:5173> instead. The Compose project name and MySQL/upload volume names are fixed so commands from this checkout reuse the same containers and persistent data instead of creating a second stack or selecting a new volume.
 
-The PHP image is built from `Dockerfile.backend` (not `docker/php/Dockerfile`); the Vite proxy reaches PHP at `http://backend:8000` over the Compose network. The backend Dockerfile installs `libonig-dev` before compiling `mbstring`.
+The PHP image is built from `Dockerfile.backend` (not `docker/php/Dockerfile`); the Vite proxy reaches PHP at `http://backend:8000` over the Compose network. Backend PHP source is copied into the image rather than bind-mounted, so changing API code requires rebuilding the backend; restarting Vite alone does not update it:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+docker compose --env-file $envFile up -d --build --no-deps backend
+```
+
+The backend Dockerfile installs `libonig-dev` before compiling `mbstring`.
 
 On a fresh database volume, MySQL runs every SQL file in `database/migrations` in filename order during its first initialization. The initial `users` table and password-reset table are included, along with the climate, farm activity, and report tables. Existing volumes are not migrated again automatically. For an existing database, inspect its schema and migration state, back it up, and apply only migrations that have not already run; do not delete the volume to force initialization. In particular, apply `20261124_update_farm_activities_for_protocol.sql` once to an existing database before using the updated Add Farm Activity form. Existing rows using retired activity types remain stored but are hidden from the activity API and logs; the old cost column remains only to preserve existing values and is no longer used by the form or API.
 
@@ -99,6 +106,17 @@ Get-Content .\database\migrations\20261125_create_plant_monitoring.sql -Raw |
 ```
 
 The migration is also applied automatically when MySQL initializes a fresh volume.
+
+Privacy consent, personal-data request records, and security audit events are added by `database/migrations/20261201_create_privacy_security.sql`. Fresh database volumes apply it during initialization. For an existing volume, back up the database, confirm the migration has not already run, then apply it once:
+
+```powershell
+Get-Content .\database\migrations\20261201_create_privacy_security.sql -Raw |
+  docker compose exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
+
+Registration now requires an unchecked, explicit acceptance of both current documents. The migration stores their versions and timestamp with the pending OTP and records consent after phone verification. Privacy and Terms pages are draft templates (`v2`): complete the legal-owner and Data Protection Officer/support placeholders, verify third-party provider and retention details, translate and legally review them, and configure production storage protection and HTTPS before relying on them as final notices. Existing accounts are not given fabricated consent; they can review and record the current versions in Profile → Settings → Privacy & Security. Personal-data access requests are recorded for follow-up and do not automatically export data. Account deletion is immediate after password reauthentication; account-owned records are removed and shared report authors are anonymized.
+
+The local Compose database uses persistent Docker volumes, which are not a substitute for encrypted, tested off-host backups. Before production, configure restricted database credentials, encryption for database/files/backups, a documented retention schedule, and a tested restore process; this repository does not yet automate those production controls.
 
 Unassigned manual scans are saved to the signed-in user's scan history with a nullable `plant_id`. On existing database volumes, back up first and apply `database/migrations/20261129_allow_unlinked_plant_scans.sql` after the Plant Monitoring migration:
 
@@ -299,6 +317,14 @@ Get-Content .\database\migrations\20261130_add_otp_sms_status_checked_at.sql -Ra
 ```
 
 Fresh database volumes apply the migrations automatically. The OTP tables record provider status, TextBee batch ID when returned, HTTP status, status-check time, and a non-secret error code. They never store OTP plaintext. Reset requests use a generic response regardless of whether a mobile number is registered.
+
+On an existing database volume, back up the database and apply the immediate-account-deletion migration once. It closes old pending deletion requests, makes shared reports retainable with anonymized authors, and advances both policy documents to version v2:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261202_immediate_account_deletion.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
 
 If a previous version of the tracked environment sample contained real credentials, rotate those credentials before using them. Only placeholder values belong in `.env.example`.
 

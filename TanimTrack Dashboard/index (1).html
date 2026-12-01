@@ -4449,6 +4449,19 @@
       background: linear-gradient(110deg, #1d5038 0%, #397454 58%, #b8cf9e 100%);
     }
 
+    .home-dashboard .home-slide.guide {
+      background-image:
+        linear-gradient(110deg, rgba(29, 80, 56, .9) 0%, rgba(57, 116, 84, .68) 58%, rgba(184, 207, 158, .32) 100%),
+        url("../bgplant.jpg");
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+    }
+
+    html[data-dashboard-layout="desktop"] .home-dashboard .home-slide.guide {
+      background-position: center, center;
+    }
+
     .home-dashboard .home-slide::after {
       background: linear-gradient(90deg, rgba(20, 57, 39, .94) 0%, rgba(32, 86, 60, .84) 48%, rgba(32, 86, 60, .14) 100%);
     }
@@ -5074,6 +5087,10 @@
         width: 100%;
         max-width: 80%;
         padding: 19px 15px;
+      }
+
+      .home-dashboard .home-slide.guide {
+        background-position: center, 68% center;
       }
 
       .home-dashboard .home-slide h2 {
@@ -6887,7 +6904,7 @@
   <link rel="stylesheet" href="../css/watering-schedule.css?v=care-calendar-overdue-1">
   <link rel="stylesheet" href="../css/farm-reports.css?v=design-polish-1">
   <link rel="stylesheet" href="../css/chat-widget.css?v=design-polish-1">
-  <link rel="stylesheet" href="../css/dashboard-theme.css?v=desktop-layout-3">
+  <link rel="stylesheet" href="../css/dashboard-theme.css?v=privacy-account-delete-20261202-v2">
 </head>
 
 <body>
@@ -7206,6 +7223,14 @@
             <button class="profile-row" type="button" data-profile-setting="privacy-security">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
               <span class="row-label">Privacy &amp; Security</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="terms">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 12h7M9 16h7"></path></svg></span>
+              <span class="row-label">Terms and Conditions</span><span class="row-value" aria-hidden="true">›</span>
+            </button>
+            <button class="profile-row" type="button" data-profile-setting="privacy-policy">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="M9 12h6M12 9v6"></path></svg></span>
+              <span class="row-label">Privacy Policy</span><span class="row-value" aria-hidden="true">›</span>
             </button>
             <button class="profile-row" type="button" data-profile-setting="help-support">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.8 1.2-1.8 2.7M12 17h.01"></path></svg></span>
@@ -9951,10 +9976,19 @@
       document.querySelectorAll('#profile-screen [data-profile-setting]').forEach((row) => row.addEventListener('click', () => {
         switch (row.dataset.profileSetting) {
           case 'privacy-security': {
-            const dialog = modal('Privacy & Security', '<p>Keep your password and verification codes private, especially when using a shared device.</p><p>Password recovery is available from the sign-in page and uses a one-time verification code.</p>', '<button class="secondary" data-close>Close</button><button class="primary" id="open-password-recovery">Open password recovery</button>');
-            dialog.querySelector('#open-password-recovery').addEventListener('click', () => window.location.assign('../index.html#reset'));
+            if (window.TanimTrackPrivacy?.openCenter) {
+              void window.TanimTrackPrivacy.openCenter();
+            } else {
+              modal('Privacy & Security', '<p>Privacy and security settings are loading. Please try again in a moment.</p>');
+            }
             return;
           }
+          case 'terms':
+            window.open(new URL('../terms-and-conditions.html', window.location.href), '_blank', 'noopener');
+            return;
+          case 'privacy-policy':
+            window.open(new URL('../privacy-policy.html', window.location.href), '_blank', 'noopener');
+            return;
           case 'help-support':
             modal('Help & Support', '<p>For gardening questions, open the TanimTrack AI launcher on the dashboard. The Featured Guide on Home also provides short guides for plant growth, climate risks, garden logs, and backyard planting.</p><p>For account access, use the password recovery option on the sign-in page.</p>');
             return;
@@ -9979,9 +10013,10 @@
       showRoute();
     })();
   </script>
-  <script type="module" src="../js/dashboard-i18n.js"></script>
+  <script type="module" src="../js/dashboard-i18n.js?v=privacy-account-delete-20261202-v2"></script>
   <script type="module" src="../js/chat-widget.js"></script>
   <script type="module" src="../js/dashboard-profile.js?v=20261201-profile-picture-success-color"></script>
+  <script type="module" src="../js/privacy-security.js?v=privacy-account-delete-20261202-v2"></script>
   <script type="module" src="../js/logout.js">  </script>
   <script type="module" src="../js/watering-schedule.js?v=care-calendar-overdue-1"></script>
   <script type="module" src="../js/farm-reports.js"></script>

@@ -100,6 +100,8 @@ export default defineConfig({
         profile: resolve(__dirname, 'profile-setup.html'),
         plantMonitoring: resolve(__dirname, 'plant-monitoring.html'),
         home: resolve(__dirname, 'TanimTrack Dashboard/index (1).html'),
+        privacyPolicy: resolve(__dirname, 'privacy-policy.html'),
+        terms: resolve(__dirname, 'terms-and-conditions.html'),
       },
     },
   },

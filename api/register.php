@@ -12,6 +12,10 @@ $fullName = trim($firstName . ' ' . $lastName);
 $mobile = normalize_mobile_number(is_string($data['mobile_number'] ?? null) ? $data['mobile_number'] : '');
 $email = strtolower(trim(is_string($data['email'] ?? null) ? $data['email'] : ''));
 $password = is_string($data['password'] ?? null) ? $data['password'] : '';
+$privacyPolicyVersion = is_string($data['privacy_policy_version'] ?? null) ? $data['privacy_policy_version'] : '';
+$termsVersion = is_string($data['terms_version'] ?? null) ? $data['terms_version'] : '';
+$acceptedTerms = ($data['accepted_terms'] ?? false) === true;
+$acceptedPrivacyPolicy = ($data['accepted_privacy_policy'] ?? false) === true;
 
 $errors = [];
 if ($firstName === '' || strlen($firstName) > 75 || preg_match('/[\x00-\x1F\x7F]/', $firstName) === 1) {
@@ -37,6 +41,12 @@ if (strlen($password) < 8 || strlen($password) > 72
     || preg_match('/\s/u', $password) === 1
 ) {
     $errors['password'] = 'Password must be at least 8 characters, no more than 72 bytes, include uppercase and lowercase letters, a number and a special character, and contain no spaces.';
+}
+if (!$acceptedPrivacyPolicy || !$acceptedTerms
+    || $privacyPolicyVersion !== APP_PRIVACY_POLICY_VERSION
+    || $termsVersion !== APP_TERMS_VERSION
+) {
+    $errors['policy_consent'] = 'Review and accept the current Privacy Policy and Terms and Conditions to create an account.';
 }
 if ($errors !== []) {
     json_response(['success' => false, 'message' => 'Please correct the highlighted information.', 'errors' => $errors], 422);
@@ -106,9 +116,11 @@ try {
     )->execute();
     $insert = $pdo->prepare(
         'INSERT INTO registration_otps
-            (full_name, mobile_number, email, password_hash, otp_hash, expires_at, sms_status)
+            (full_name, mobile_number, email, password_hash, otp_hash, expires_at, sms_status,
+             privacy_policy_version, terms_version, consented_at)
          VALUES
-            (:full_name, :mobile_number, :email, :password_hash, :otp_hash, :expires_at, :sms_status)'
+            (:full_name, :mobile_number, :email, :password_hash, :otp_hash, :expires_at, :sms_status,
+             :privacy_policy_version, :terms_version, UTC_TIMESTAMP())'
     );
     $insert->execute([
         'full_name' => $fullName,
@@ -118,6 +130,8 @@ try {
         'otp_hash' => $codeHash,
         'expires_at' => $expiresAt,
         'sms_status' => 'pending',
+        'privacy_policy_version' => $privacyPolicyVersion,
+        'terms_version' => $termsVersion,
     ]);
     $otpId = (int) $pdo->lastInsertId();
     $pdo->commit();

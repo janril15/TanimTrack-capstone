@@ -317,8 +317,8 @@ img {
 
 .onboarding-screen {
   padding: max(20px, env(safe-area-inset-top)) 22px max(14px, env(safe-area-inset-bottom));
-  color: #f4f6f3;
-  background: var(--onboarding-bg);
+  color: #17231c;
+  background: #ffffff;
 }
 
 .onboarding-header {
@@ -337,7 +337,7 @@ img {
   gap: 7px;
   padding: 7px 0;
   border: 0;
-  color: #d3dbd4;
+  color: #45564a;
   background: transparent;
   cursor: pointer;
   font-size: 12px;
@@ -353,7 +353,7 @@ img {
   display: flex;
   align-items: baseline;
   gap: 5px;
-  color: #78867b;
+  color: #637266;
   font-size: 12px;
   font-weight: 600;
 }
@@ -385,13 +385,13 @@ img {
 
 .onboarding-eyebrow {
   margin: 0 0 10px;
-  color: #92ae8d;
+  color: #527a4c;
 }
 
 .onboarding-question h1 {
   max-width: 370px;
   margin: 0;
-  color: #f4f6f3;
+  color: #17231c;
   font-family: var(--tb-font-heading, Manrope, sans-serif);
   font-size: clamp(27px, 7vw, 34px);
   font-weight: 700;
@@ -401,7 +401,7 @@ img {
 
 .onboarding-question > p:last-child:not(.onboarding-eyebrow) {
   margin: 9px 0 0;
-  color: var(--onboarding-muted);
+  color: #5c6e60;
   font-family: var(--tb-font-body, "DM Sans", sans-serif);
   font-size: 14px;
   line-height: 1.45;
@@ -625,7 +625,7 @@ img {
   justify-content: space-between;
   gap: 14px;
   padding-top: 14px;
-  background: linear-gradient(180deg, rgba(9, 14, 11, 0.82), var(--onboarding-bg) 24%);
+  background: #ffffff;
 }
 
 .onboarding-skip,
@@ -644,7 +644,7 @@ img {
   min-width: 88px;
   padding: 12px 16px;
   border: 1px solid #344138;
-  color: #c1cbc3;
+  color: #45564a;
   background: transparent;
 }
 
