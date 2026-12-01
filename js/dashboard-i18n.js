@@ -297,6 +297,8 @@
     ['Save Result', 'I-save ang Resulta'],
     ['Saving scan to history...', 'Sine-save ang scan sa kasaysayan...'],
     ['Scan result saved to history.', 'Na-save ang resulta ng scan sa kasaysayan.'],
+    ['Saved on this device only. Account history could not be updated.', 'Sa device na ito lang na-save. Hindi na-update ang kasaysayan ng account.'],
+    ['Saved to account history, but this device could not cache the result.', 'Na-save sa kasaysayan ng account, pero hindi nakapag-cache ng resulta ang device na ito.'],
     ['Unable to save scan history. Please try again.', 'Hindi ma-save ang kasaysayan ng scan. Subukan muli.'],
     ['The analysis completed, but this scan could not be saved to account history. Please try again.', 'Nakumpleto ang pagsusuri, ngunit hindi na-save ang scan sa kasaysayan ng account. Subukan muli.'],
     ['Unable to prepare another scan. Please try again.', 'Hindi maihanda ang panibagong scan. Subukan muli.'],

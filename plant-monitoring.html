@@ -6,9 +6,12 @@
   <meta name="application-name" content="TanimTrack">
   <title>Plant Monitoring Details | TanimTrack</title>
   <link rel="icon" href="track2.png">
-  <link rel="stylesheet" href="css/responsive-tokens.css">
-  <link rel="stylesheet" href="css/plant-monitoring.css?v=20261128-smart-care">
-  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261130-checklist">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/responsive-tokens.css?v=design-polish-1">
+  <link rel="stylesheet" href="css/plant-monitoring.css?v=20261201-header-alignment-v3">
+  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261201-checklist-redesign">
   <script type="module" src="js/dashboard-i18n.js"></script>
 </head>
 <body class="plant-details-body">
@@ -18,11 +21,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </a>
       <div class="details-hero-copy">
-        <div class="details-hero-title">
-          <svg class="details-brand-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C11.4 3.5 5 7.7 5 14.2a5.3 5.3 0 0 0 5.3 5.3c6.5 0 10.2-6.4 10.2-16Z" /><path d="M4 20c3.3-4.8 7-7.9 12-10.7" /></svg>
+        <svg class="details-brand-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C11.4 3.5 5 7.7 5 14.2a5.3 5.3 0 0 0 5.3 5.3c6.5 0 10.2-6.4 10.2-16Z" /><path d="M4 20c3.3-4.8 7-7.9 12-10.7" /></svg>
+        <div class="details-hero-text">
           <h1>Plant Monitoring</h1>
+          <p>Track and compare your plant's health over time</p>
         </div>
-        <p>Track and compare your plant's health over time</p>
       </div>
     </header>
     <div class="details-content">
@@ -36,35 +39,41 @@
           </div>
           <div class="details-plant-info">
             <div class="details-plant-heading">
+              <h2 class="details-plant-name" id="plant-name">Loading plant…</h2>
               <span class="plant-health-badge is-uncertain" id="latest-health">Not scanned</span>
-              <button class="details-card-scan" id="scan-again" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-                Scan Again
-              </button>
             </div>
-            <h2 class="details-plant-name" id="plant-name">Loading plant…</h2>
             <div class="details-last-scan">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M7.5 3v4M16.5 3v4M4 9.5h16" /></svg>
               <span>Scanned: <strong id="latest-scan-date">No scans recorded yet</strong></span>
             </div>
-            <div class="details-measurements" aria-label="Latest available measurements">
-              <div class="details-measurement">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C11.4 3.5 5 7.7 5 14.2a5.3 5.3 0 0 0 5.3 5.3c6.5 0 10.2-6.4 10.2-16Z" /><path d="M4 20c3.3-4.8 7-7.9 12-10.7" /></svg>
-                <strong id="latest-leaf-count">—</strong>
-                <small>Leaf Count</small>
-              </div>
-              <div class="details-measurement">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" /></svg>
-                <strong><span id="latest-plant-size">—</span> cm</strong>
-                <small>Plant Size</small>
-              </div>
-              <div class="details-measurement">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-4 4M12 3l4 4M12 21l-4-4M12 21l4-4" /></svg>
-                <strong><span id="latest-plant-height">—</span> cm</strong>
-                <small>Height</small>
-              </div>
+            <button class="details-card-scan" id="scan-again" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+              Scan Again
+            </button>
+          </div>
+        </div>
+        <div class="details-measurement-panel">
+          <p class="details-measurement-context" id="measurement-context" role="status" aria-live="polite" hidden></p>
+          <div class="details-measurements" aria-label="Measurements from the selected scan">
+            <div class="details-measurement">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C11.4 3.5 5 7.7 5 14.2a5.3 5.3 0 0 0 5.3 5.3c6.5 0 10.2-6.4 10.2-16Z" /><path d="M4 20c3.3-4.8 7-7.9 12-10.7" /></svg>
+              <strong><span id="latest-leaf-count">Not recorded</span><span id="latest-leaf-count-unit" hidden> leaves</span></strong>
+              <small>Leaf Count</small>
+            </div>
+            <div class="details-measurement">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" /></svg>
+              <strong><span id="latest-plant-size">Not recorded</span><span id="latest-plant-size-unit" hidden> cm</span></strong>
+              <small>Plant Size</small>
+            </div>
+            <div class="details-measurement">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-4 4M12 3l4 4M12 21l-4-4M12 21l4-4" /></svg>
+              <strong><span id="latest-plant-height">Not recorded</span><span id="latest-plant-height-unit" hidden> cm</span></strong>
+              <small>Height</small>
             </div>
           </div>
+          <button class="details-measurement-edit" id="record-measurements" type="button" disabled>
+            Record measurements
+          </button>
         </div>
         <p class="details-health-feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 12l4 3 6-8" /><path d="M15 7h5v5" /></svg><span id="health-feedback"></span></p>
       </section>
@@ -114,7 +123,7 @@
       </button>
     </div>
   </main>
-  <script type="module" src="js/plant-care-checklist.js?v=20261130-checklist"></script>
-  <script type="module" src="js/plant-monitoring.js?v=20261130-checklist"></script>
+  <script type="module" src="js/plant-care-checklist.js?v=20261201-checklist-redesign"></script>
+  <script type="module" src="js/plant-monitoring.js?v=20261201-measurement-workflow"></script>
 </body>
 </html>

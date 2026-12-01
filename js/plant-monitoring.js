@@ -8,6 +8,8 @@ const latestImage = document.querySelector('#latest-image')
 const latestImagePlaceholder = document.querySelector('#latest-image-placeholder')
 const latestScanDate = document.querySelector('#latest-scan-date')
 const latestHealth = document.querySelector('#latest-health')
+const measurementContext = document.querySelector('#measurement-context')
+const recordMeasurementsButton = document.querySelector('#record-measurements')
 const healthFeedback = document.querySelector('#health-feedback')
 const historyList = document.querySelector('#scan-history-list')
 const historyToggle = document.querySelector('#history-toggle')
@@ -109,34 +111,50 @@ function attachImageFallbacks(root) {
 }
 
 function renderLatestScan() {
-  const latest = scans[0] || null
-  const latestAvailableMeasurement = (field) => scans.find((scan) => scan[field] !== null && scan[field] !== undefined && scan[field] !== '')
-  const leafScan = latestAvailableMeasurement('leaf_count')
-  const sizeScan = latestAvailableMeasurement('plant_size_cm')
-  const heightScan = latestAvailableMeasurement('plant_height_cm')
-  document.querySelector('#latest-leaf-count').textContent = leafScan ? displayMeasurement(leafScan.leaf_count) : '—'
-  document.querySelector('#latest-plant-size').textContent = sizeScan ? displayMeasurement(sizeScan.plant_size_cm, 2) : '—'
-  document.querySelector('#latest-plant-height').textContent = heightScan ? displayMeasurement(heightScan.plant_height_cm, 2) : '—'
-  latestScanDate.textContent = latest ? scanDate(latest.scanned_at) : 'No scans recorded yet'
-  const status = scanStatus(latest)
+  const selected = scans.find((scan) => scan.id === selectedScanId) || scans[0] || null
+  const measurementFields = ['leaf_count', 'plant_size_cm', 'plant_height_cm']
+  const setMeasurement = (field, value, unitId, digits = 0) => {
+    const recorded = value !== null && value !== undefined && value !== ''
+    document.querySelector(`#${field}`).textContent = recorded ? displayMeasurement(value, digits) : 'Not recorded'
+    document.querySelector(`#${unitId}`).hidden = !recorded
+  }
+  recordMeasurementsButton.disabled = !selected
+  if (!selected) {
+    measurementContext.textContent = 'Scan this plant before recording measurements.'
+    measurementContext.hidden = false
+  } else if (measurementFields.some((field) => selected[field] === null || selected[field] === undefined || selected[field] === '')) {
+    measurementContext.textContent = 'Some values are not recorded for this scan. Leaf count and dimensions must be measured and entered manually; photos do not provide calibrated centimeter measurements.'
+    measurementContext.hidden = false
+  } else if (scans.length > 1) {
+    measurementContext.textContent = 'These values belong to the selected scan. Choose a different record in Scan History to view its measurements.'
+    measurementContext.hidden = false
+  } else {
+    measurementContext.textContent = ''
+    measurementContext.hidden = true
+  }
+  setMeasurement('latest-leaf-count', selected?.leaf_count, 'latest-leaf-count-unit')
+  setMeasurement('latest-plant-size', selected?.plant_size_cm, 'latest-plant-size-unit', 2)
+  setMeasurement('latest-plant-height', selected?.plant_height_cm, 'latest-plant-height-unit', 2)
+  latestScanDate.textContent = selected ? scanDate(selected.scanned_at) : 'No scans recorded yet'
+  const status = scanStatus(selected)
   latestHealth.textContent = status.text
   latestHealth.className = `plant-health-badge ${status.className}`
-  latestImage.hidden = !latest?.image_url
-  latestImagePlaceholder.hidden = Boolean(latest?.image_url)
-  latestImage.alt = latest ? `Latest scan of ${plant.name}` : ''
-  if (latest?.image_url) {
-    latestImage.src = latest.image_url
+  latestImage.hidden = !selected?.image_url
+  latestImagePlaceholder.hidden = Boolean(selected?.image_url)
+  latestImage.alt = selected ? `Scan of ${plant.name} from ${scanDateOnly(selected.scanned_at)}` : ''
+  if (selected?.image_url) {
+    latestImage.src = selected.image_url
     latestImage.onerror = () => {
       latestImage.hidden = true
       latestImagePlaceholder.hidden = false
     }
   }
   else latestImage.removeAttribute('src')
-  if (!latest) {
+  if (!selected) {
     healthFeedback.textContent = 'Scan your plant to start tracking its growth and health.'
-  } else if (rawHealthStatus(latest) === 'Healthy') {
+  } else if (rawHealthStatus(selected) === 'Healthy') {
     healthFeedback.textContent = 'Your plant looks healthy and is growing well!'
-  } else if (rawHealthStatus(latest) === 'Uncertain') {
+  } else if (rawHealthStatus(selected) === 'Uncertain') {
     healthFeedback.textContent = 'Result unclear. Review details or scan again.'
   } else {
     healthFeedback.textContent = 'May need attention. Review scan findings.'
@@ -155,10 +173,10 @@ function renderHistory() {
     const status = scanStatus(scan)
     const selected = scan.id === selectedScanId
     const latest = index === 0
-    const leafCount = scan.leaf_count == null ? '—' : displayMeasurement(scan.leaf_count)
-    const plantSize = scan.plant_size_cm == null ? '—' : `${displayMeasurement(scan.plant_size_cm, 2)} cm`
-    const plantHeight = scan.plant_height_cm == null ? '—' : `${displayMeasurement(scan.plant_height_cm, 2)} cm`
-    return `<button class="details-history-row${selected ? ' is-selected' : ''}${latest ? ' is-latest' : ''}" type="button" data-scan-id="${escapeHtml(scan.id)}" aria-pressed="${selected}"><span class="details-history-image">${scanImageMarkup(scan, 'details-history-thumb', `${plant.name} scan`)}</span><span class="details-history-copy"><strong>${escapeHtml(scanDate(scan.scanned_at))}</strong><span>${escapeHtml(leafCount)} leaves · ${escapeHtml(plantSize)} · ${escapeHtml(plantHeight)}</span></span><span class="details-history-status"><span class="plant-health-badge ${status.className}">${escapeHtml(status.text)}</span>${latest ? '<small class="details-latest-label">Latest</small>' : ''}</span><span class="details-history-chevron" aria-hidden="true">›</span></button>`
+    const leafCount = scan.leaf_count == null ? 'Not recorded' : displayMeasurement(scan.leaf_count)
+    const plantSize = scan.plant_size_cm == null ? 'Not recorded' : `${displayMeasurement(scan.plant_size_cm, 2)} cm`
+    const plantHeight = scan.plant_height_cm == null ? 'Not recorded' : `${displayMeasurement(scan.plant_height_cm, 2)} cm`
+    return `<button class="details-history-row${selected ? ' is-selected' : ''}${latest ? ' is-latest' : ''}" type="button" data-scan-id="${escapeHtml(scan.id)}" aria-pressed="${selected}"><span class="details-history-image">${scanImageMarkup(scan, 'details-history-thumb', `${plant.name} scan`)}</span><span class="details-history-copy"><strong>${escapeHtml(scanDate(scan.scanned_at))}</strong><span>Leaves: ${escapeHtml(leafCount)} · Size: ${escapeHtml(plantSize)} · Height: ${escapeHtml(plantHeight)}</span></span><span class="details-history-status"><span class="plant-health-badge ${status.className}">${escapeHtml(status.text)}</span>${latest ? '<small class="details-latest-label">Latest</small>' : ''}</span><span class="details-history-chevron" aria-hidden="true">›</span></button>`
   }).join('')
   attachImageFallbacks(historyList)
 }
@@ -216,11 +234,12 @@ function renderScanDetails() {
       <div><h3>Recommendations</h3>${listMarkup(recommendations, 'No recommendations were recorded.')}</div>
       <div><h3>Prevention tips</h3>${listMarkup(preventionTips, 'No prevention tips were recorded.')}</div>
     </div>
+    <h3 class="plant-measurement-heading">Record measurements for this scan</h3>
     <form class="plant-measurement-form" id="measurement-form">
       <label>Leaf count<input name="leaf_count" type="number" min="0" max="1000000" step="1" value="${escapeHtml(scan.leaf_count ?? '')}" inputmode="numeric"></label>
       <label>Plant size · cm<input name="plant_size_cm" type="number" min="0" max="999999.99" step="0.01" value="${escapeHtml(scan.plant_size_cm ?? '')}" inputmode="decimal"></label>
       <label>Plant height · cm<input name="plant_height_cm" type="number" min="0" max="999999.99" step="0.01" value="${escapeHtml(scan.plant_height_cm ?? '')}" inputmode="decimal"></label>
-      <p class="plant-measurement-help">Measurements are optional and must be recorded manually; size means the plant's widest canopy span. Blank values remain unrecorded.</p>
+      <p class="plant-measurement-help">Enter a manually counted leaf total. Plant size is the widest canopy span; height runs from the soil line to the highest point. Measure centimeter values with a ruler—photos cannot provide calibrated dimensions. Leave unmeasured values blank.</p>
       <button class="plant-measurement-save" type="submit">Save measurements</button>
       <p class="plant-measurement-feedback" id="measurement-feedback" role="status"></p>
     </form>`
@@ -384,17 +403,17 @@ function comparisonTrend(earlier, later) {
 
 function renderComparisonScan(scan, label) {
   const status = scanStatus(scan)
-  const measurement = (value, digits = 0) => value == null ? '—' : displayMeasurement(value, digits)
+  const measurement = (value, digits = 0) => value == null ? 'Not recorded' : displayMeasurement(value, digits)
   const date = scanDateOnly(scan.scanned_at)
-  const size = scan.plant_size_cm == null ? '—' : `${measurement(scan.plant_size_cm, 2)} cm`
-  const height = scan.plant_height_cm == null ? '—' : `${measurement(scan.plant_height_cm, 2)} cm`
+  const size = scan.plant_size_cm == null ? 'Not recorded' : `${measurement(scan.plant_size_cm, 2)} cm`
+  const height = scan.plant_height_cm == null ? 'Not recorded' : `${measurement(scan.plant_height_cm, 2)} cm`
   return `<article class="monitoring-compare-card">
     <div class="monitoring-compare-card-heading"><strong aria-label="${escapeHtml(label)}">${escapeHtml(date)}</strong><span class="plant-health-badge ${status.className}">${escapeHtml(status.text)}</span></div>
     <div class="monitoring-compare-image">${scanImageMarkup(scan, 'monitoring-compare-thumb', `${plant.name} ${label.toLowerCase()} scan`)}</div>
     <div class="monitoring-compare-measurements">
-      <strong>${escapeHtml(measurement(scan.leaf_count))} leaves</strong>
-      <strong>${escapeHtml(size)}</strong>
-      <strong>${escapeHtml(height)}</strong>
+      <strong>Leaves: ${escapeHtml(measurement(scan.leaf_count))}</strong>
+      <strong>Size: ${escapeHtml(size)}</strong>
+      <strong>Height: ${escapeHtml(height)}</strong>
     </div>
   </article>`
 }
@@ -469,7 +488,8 @@ async function loadPlant() {
     showFeedback('')
     renderPage()
     if (scanDetailsExpanded) {
-      careChecklist.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const target = requestedTaskId ? careChecklist : scanDetailsCard
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
     await loadCareDetails()
   } catch (error) {
@@ -493,6 +513,13 @@ historyToggle.addEventListener('click', () => {
   renderHistory()
 })
 
+recordMeasurementsButton.addEventListener('click', () => {
+  if (!selectedScanId) return
+  scanDetailsExpanded = true
+  renderScanDetails()
+  scanDetailsCard.scrollIntoView({ behavior: 'smooth', block: 'start' })
+})
+
 document.querySelector('#close-scan-details').addEventListener('click', () => {
   scanDetailsExpanded = false
   renderScanDetails()
@@ -504,9 +531,10 @@ historyList.addEventListener('click', (event) => {
   selectedScanId = button.dataset.scanId
   scanDetailsExpanded = true
   renderHistory()
+  renderLatestScan()
   renderScanDetails()
   renderCareChecklist()
-  careChecklist.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  scanDetailsCard.scrollIntoView({ behavior: 'smooth', block: 'start' })
 })
 
 selectedScanDetails.addEventListener('submit', async (event) => {

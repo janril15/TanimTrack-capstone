@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - TanimTrack</title>
+  <meta name="application-name" content="TanimTrack">
+  <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
+  <link rel="icon" href="/assets/track2-DbUJk4nX.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/dashboard-CZs9oO3a.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-DacLVgJg.js">
+  <link rel="modulepreload" crossorigin href="/assets/plant-care-checklist-tX3Ns96g.js">
+  <link rel="modulepreload" crossorigin href="/assets/chat-widget-CnKiuQbU.js">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-i18n-B5p4afgz.css">
+  <link rel="stylesheet" crossorigin href="/assets/plant-care-checklist-OpaeuJSy.css">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-DrekbYdr.css">
+  <link rel="stylesheet" crossorigin href="/assets/chat-widget-DCO66hTe.css">
+</head>
+
+<body class="scanner-page">
+  <main class="dashboard-page app-shell">
+    <section class="monitor-shell" aria-label="Plant and crop scanner">
+      <header class="monitor-header">
+        <div class="monitor-brand"><span class="brand-mark"><img src="/assets/scannerlogo-DtevakN7.jpg" alt="" aria-hidden="true"></span><span><strong>TanımTrack AI-Powered Plant Analysis</strong><small>AI-powered plant scanning and plant health analysis</small></span></div><button class="history-button" type="button"
+          id="scan-history-button" aria-haspopup="dialog" aria-controls="scan-history-dialog">History</button>
+        <button class="history-button" id="scanner-return-to-watering" type="button" hidden>Watering Schedule</button>
+      </header>
+      <p class="scan-plant-context" id="scan-plant-context" role="status" aria-live="polite" hidden></p>
+      <dialog class="plant-selection-dialog" id="plant-selection-dialog" aria-labelledby="plant-selection-title">
+        <div class="plant-selection-form">
+          <h2 id="plant-selection-title">Choose a plant to scan</h2>
+          <p>Select one of your registered plants. The camera will start after you continue.</p>
+          <label for="plant-selection-select">Registered plant</label>
+          <select id="plant-selection-select" disabled>
+            <option value="">Loading your plants…</option>
+          </select>
+          <p class="plant-selection-feedback" id="plant-selection-feedback" role="status" aria-live="polite"></p>
+          <div class="plant-selection-actions">
+            <button type="button" class="plant-selection-back" id="plant-selection-back">Back to Garden Logs</button>
+            <button type="button" class="plant-selection-back" id="plant-selection-skip">Continue without a registered plant</button>
+            <button type="button" class="plant-selection-continue" id="plant-selection-continue" disabled>Continue to scanner</button>
+          </div>
+        </div>
+      </dialog>
+      <div id="live-scan-view">
+        <section class="camera-card"><video id="camera-live" autoplay playsinline muted
+            aria-label="Live plant camera"></video>
+          <div class="camera-shade"></div>
+          <div class="live-pill"><span></span><span id="live-state">Camera Paused</span></div>
+          <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+          <div class="detection-pill">Camera preview only</div>
+          <p id="camera-error" class="camera-error" hidden></p>
+        </section>
+        <div class="camera-capture-controls">
+          <div class="scan-capture-actions">
+            <button id="capture-live-photo" class="live-capture-button" type="button" aria-label="Capture Photo">
+              <span aria-hidden="true">◉</span>Capture Photo
+            </button>
+            <button id="upload-scan-photo" class="camera-upload-button" type="button" aria-label="Upload Photo">
+              <span aria-hidden="true">▧</span>Upload Photo
+            </button>
+          </div>
+          <input id="scan-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <p id="capture-photo-status" class="capture-photo-status" role="status" aria-live="polite" hidden></p>
+          <div id="captured-photo-preview" class="captured-photo-preview" hidden>
+            <img id="captured-live-photo" alt="Captured plant preview">
+            <div class="captured-photo-actions">
+              <button id="retake-live-photo" class="retake-photo-button" type="button">Retake</button>
+              <button id="analyze-live-photo" class="use-photo-button" type="button">Analyze Plant</button>
+            </div>
+          </div>
+        </div>
+        <div class="camera-capture-controls">
+          <button id="monitor-toggle" class="pause-button" type="button"><span>◉</span>Start Live Camera</button>
+          <button id="analysis-toggle" class="pause-button analysis-pause-button" type="button" disabled><span>▶</span>Start Live Analysis</button>
+        </div>
+        <section class="analysis-card">
+          <div class="section-heading">
+            <h2><span class="leaf-icon">✦</span> AI Health Analysis</h2><span id="monitoring-tag"
+              class="paused-tag">Camera Paused</span>
+          </div>
+          <p class="live-analysis-updated" id="live-analysis-updated">Latest successful analysis: Not available</p>
+          <p class="live-analysis-summary" id="live-analysis-summary">Start the camera or analyze a photo to see Gemini findings.</p>
+          <p class="live-analysis-error" id="live-analysis-error" role="alert" hidden></p>
+          <div class="metric-list">
+            <div><span class="metric-icon">✦</span><span>Plant Health</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Leaf Condition</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Growth Stage</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Disease Risk</span><strong>Not analyzed</strong><b>›</b></div>
+            <div><span aria-hidden="true"></span><span>Discoloration</span><strong>Not analyzed</strong><b>›</b>
+            </div>
+          </div>
+        </section>
+        <section class="dashboard-section">
+          <div class="section-heading">
+            <h2>⟳ &nbsp;Recent Changes</h2><button type="button">View all</button>
+          </div>
+          <p id="recent-change-copy">No scan comparisons are available yet.</p>
+        </section>
+        <section class="recommendation"><span class="about-model-icon-spacer" aria-hidden="true"></span>
+          <div><strong>About model results</strong>
+            <p>Predictions are experimental and limited to the model's trained classes. Confirm crop concerns with a local agricultural expert.</p>
+          </div>
+        </section>
+        <section class="scan-result-actions" id="scan-result-actions" aria-label="Scan actions">
+          <p class="analysis-save-status" id="analysis-save-status" role="status" aria-live="polite" hidden></p>
+          <div class="scan-result-action-buttons">
+            <button id="scan-again-result" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              <span>Scan Again</span>
+            </button>
+            <button id="save-scan-result" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
+              <span>Save Result</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="scan-results" id="scan-analysis-view" hidden>
+        <section class="analysis-unavailable" id="analysis-unavailable" aria-live="polite" hidden>
+          <div class="analysis-unavailable-image"><img id="analysis-unavailable-photo" alt="Submitted crop scan"
+              hidden><span id="analysis-unavailable-placeholder" aria-hidden="true">🌱</span></div>
+          <div class="analysis-result-copy"><span class="analysis-unavailable-label">TANIMTRACK AI RESULT</span>
+            <h2 id="analysis-unavailable-title">Result unavailable</h2>
+            <div class="scan-result-health" id="scan-result-health" hidden>
+              <span class="scan-result-health-icon" id="result-status-icon" aria-hidden="true">✓</span>
+              <div>
+                <strong id="result-health-status-label"></strong>
+                <p id="result-status-description"></p>
+                <small>Qualitative confidence: <strong id="result-confidence"></strong></small>
+              </div>
+            </div>
+            <p class="analysis-unavailable-copy" id="analysis-unavailable-copy"></p>
+            <button class="scan-analysis-retry" id="retry-scan-analysis" type="button" hidden>Retry analysis</button>
+          </div>
+          <p class="live-analysis-updated result-analysis-updated" id="result-analysis-updated">Latest successful analysis: Not available</p>
+          <div class="gemini-result-fields" id="gemini-result-fields" hidden>
+            <div class="gemini-result-grid">
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 3.5C11.4 3.5 5 7.7 5 14.2a5.3 5.3 0 0 0 5.3 5.3c6.5 0 10.2-6.4 10.2-16Z"/><path d="M4 20c3.3-4.8 7-7.9 12-10.7"/></svg></span>
+                <div><span>Plant / crop</span><strong id="result-plant-name"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.2 8.8c0 5-8.2 10.1-8.2 10.1S3.8 13.8 3.8 8.8A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.2 2.4Z"/><path d="M3 12h4l2-3 3.1 6 2.1-4H21"/></svg></span>
+                <div><span>Plant health</span><strong id="result-health-status"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true">❧</span>
+                <div><span>Leaf condition</span><strong id="result-leaf-condition"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true">♣</span>
+                <div><span>Growth stage</span><strong id="result-growth-stage"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true">✿</span>
+                <div><span>Disease risk</span><strong id="result-disease-risk"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true">◈</span>
+                <div><span>Discoloration</span><strong id="result-discoloration"></strong></div>
+              </div>
+              <div class="gemini-result-field">
+                <span class="gemini-result-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></svg></span>
+                <div><span>Possible issue</span><strong id="result-detected-issue"></strong></div>
+              </div>
+              <div class="gemini-result-field gemini-severity-field">
+                <span class="gemini-result-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-5M10 19V9M15 19V5M20 19V2"/></svg></span>
+                <div><span>Severity</span><strong id="result-severity"></strong></div>
+              </div>
+            </div>
+            <p class="gemini-result-verification" id="result-verification" hidden>Manual verification is recommended. AI analysis is not a definitive diagnosis.</p>
+            <section class="gemini-result-section gemini-health-summary">
+              <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 12h6M9 16h6"/></svg> Health Summary</h3>
+              <div class="gemini-health-summary-copy"><span id="result-summary-icon" aria-hidden="true">✓</span><p id="result-health-summary"></p></div>
+            </section>
+            <div class="gemini-result-columns">
+              <section class="gemini-result-section gemini-analysis-section">
+                <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6h4v6M10 20V9h4v11M16 20V4h4v16"/></svg> Analysis</h3>
+                <p class="gemini-identification-note"><strong>Identification explanation</strong><span id="result-identification-explanation"></span></p>
+                <p class="gemini-identification-note"><strong>Possible alternative identifications</strong><span id="result-alternative-identifications"></span></p>
+                <p id="result-analysis"></p>
+                <div class="gemini-visible-symptoms"><h4>Visible symptoms</h4><ul id="result-symptoms"></ul><h4>Possible causes (not confirmed)</h4><ul id="result-causes"></ul></div>
+              </section>
+              <section class="gemini-result-section gemini-recommendations-section">
+                <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a7 7 0 1 1 7 0c-.8.6-1.2 1.4-1.3 2.5H9.8c-.1-1.1-.5-1.9-1.3-2.5Z"/><path d="M12 1v2M4.2 4.2l1.4 1.4M1 12h2M19.8 4.2l-1.4 1.4M21 12h2"/></svg> Recommendations</h3>
+                <ul class="gemini-check-list" id="result-recommendations"></ul>
+              </section>
+            </div>
+            <section class="gemini-result-section gemini-prevention-section">
+              <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v5c0 5.2-3.7 8.7-8 10-4.3-1.3-8-4.8-8-10V6l8-3Z"/><path d="M8.1 13.5c3.7-.1 6.1-2.1 8.2-5.2-.1 4.7-2.3 7.7-6.2 7.7"/></svg> Prevention Tips</h3>
+              <ul class="gemini-check-list" id="result-prevention-tips"></ul>
+            </section>
+          </div>
+        </section>
+        <section class="care-checklist" id="scan-care-checklist" data-care-checklist
+          aria-label="Recommended Plant Care Checklist"></section>
+      </div>
+    </section>
+  </main>
+  <nav class="new-bottom-nav" aria-label="Main navigation">
+    <button type="button" data-dashboard-route="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="active" type="button" aria-current="page" data-dashboard-route="scan"><span
+        class="nav-icon">⌾</span><span>Scan</span></button>
+    <button class="add-nav-item" type="button" data-dashboard-route="add"><span class="add">+</span><span
+        class="add-label">Add</span></button>
+    <button type="button" data-dashboard-route="climate"><span class="nav-icon">⌁</span><span>Climate</span></button>
+    <button type="button" data-dashboard-route="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button>
+  </nav>
+</body>
+
+</html>

@@ -368,24 +368,39 @@ function care_task_rows(PDO $pdo, int $userId, string $start, string $end, ?stri
     $now = care_now();
     return array_map(static function (array $row) use ($now): array {
         $time = substr((string) $row['scheduled_time'], 0, 5);
-        $overdue = $row['status'] === 'pending'
-            && ((string) $row['scheduled_on'] < $now->format('Y-m-d')
-                || ((string) $row['scheduled_on'] === $now->format('Y-m-d') && $time < $now->format('H:i')));
+        $scheduledOn = (string) $row['scheduled_on'];
+        $status = (string) $row['status'];
+        $displayStatus = match (true) {
+            $status === 'completed' => 'completed',
+            $status === 'overdue' || ($status === 'pending' && $scheduledOn < $now->format('Y-m-d')) => 'overdue',
+            $status === 'pending' && $scheduledOn === $now->format('Y-m-d') => 'due_today',
+            $status === 'pending' => 'upcoming',
+            default => $status,
+        };
         return [
             'id' => (string) $row['id'], 'plant_id' => (string) $row['plant_id'],
             'plant_name' => (string) $row['plant_name'],
             'plant_image_url' => $row['latest_scan_id'] !== null
                 ? '/api/plant-monitoring.php?image=' . rawurlencode((string) $row['latest_scan_id']) : null,
-            'scheduled_on' => (string) $row['scheduled_on'], 'scheduled_time' => $time,
+            'scheduled_on' => $scheduledOn, 'scheduled_time' => $time,
             'fertilizer_category' => (string) $row['fertilizer_category'],
-            'guidance' => (string) $row['guidance'], 'status' => (string) $row['status'],
-            'display_status' => $overdue ? 'overdue' : (string) $row['status'],
+            'guidance' => (string) $row['guidance'], 'status' => $status,
+            'display_status' => $displayStatus,
             'product_name' => $row['product_name'] !== null ? (string) $row['product_name'] : null,
             'applied_amount' => $row['applied_amount'] !== null ? (string) $row['applied_amount'] : null,
             'completed_at' => $row['completed_at'] !== null ? (string) $row['completed_at'] : null,
             'reminder_sent_at' => $row['reminder_sent_at'] !== null ? (string) $row['reminder_sent_at'] : null,
         ];
     }, $query->fetchAll());
+}
+
+function care_mark_overdue(PDO $pdo, int $userId, DateTimeImmutable $now): void
+{
+    $statement = $pdo->prepare(
+        "UPDATE fertilizer_tasks SET status = 'overdue'
+         WHERE user_id = :user_id AND status = 'pending' AND scheduled_on < :today"
+    );
+    $statement->execute(['user_id' => $userId, 'today' => $now->format('Y-m-d')]);
 }
 
 function care_log_activity(PDO $pdo, int $userId, string $plantId, string $taskId, string $type, string $date, string $title, string $details): void
@@ -508,9 +523,9 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
             $query = $pdo->prepare(
                 'SELECT plant_id, scheduled_on, fertilizer_category, guidance, product_name, applied_amount
                  FROM fertilizer_tasks
-                 WHERE id = :id AND user_id = :user_id AND status = :pending FOR UPDATE'
+                 WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\') FOR UPDATE'
             );
-            $query->execute(['id' => $taskId, 'user_id' => $userId, 'pending' => 'pending']);
+            $query->execute(['id' => $taskId, 'user_id' => $userId]);
             $task = $query->fetch();
             if ($task === false) {
                 $pdo->rollBack();
@@ -526,12 +541,12 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
             $update = $pdo->prepare(
                 'UPDATE fertilizer_tasks SET status = :completed, completed_at = :at,
                    product_name = :product, applied_amount = :amount
-                 WHERE id = :id AND user_id = :user_id AND status = :pending'
+                 WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\')'
             );
             $update->execute([
                 'completed' => 'completed', 'at' => $now->format('Y-m-d H:i:s'),
                 'product' => $product !== '' ? $product : null, 'amount' => $amount !== '' ? $amount : null,
-                'id' => $taskId, 'user_id' => $userId, 'pending' => 'pending',
+                'id' => $taskId, 'user_id' => $userId,
             ]);
             care_log_activity($pdo, $userId, (string) $task['plant_id'], $taskId, 'Fertilizer', (string) $task['scheduled_on'],
                 'Fertilizer application recorded',
@@ -549,8 +564,8 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
     if ($action === 'dismiss') {
         $taskId = is_string($data['task_id'] ?? null) ? trim($data['task_id']) : '';
         if (!care_valid_uuid($taskId)) json_response(['success' => false, 'message' => 'Select a valid fertilizer task.'], 422);
-        $update = $pdo->prepare('UPDATE fertilizer_tasks SET status = :cancelled WHERE id = :id AND user_id = :user_id AND status = :pending');
-        $update->execute(['cancelled' => 'cancelled', 'id' => $taskId, 'user_id' => $userId, 'pending' => 'pending']);
+        $update = $pdo->prepare('UPDATE fertilizer_tasks SET status = :cancelled WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\')');
+        $update->execute(['cancelled' => 'cancelled', 'id' => $taskId, 'user_id' => $userId]);
         if ($update->rowCount() !== 1) json_response(['success' => false, 'message' => 'Task not found or already updated.'], 409);
         $notice = $pdo->prepare(
             'UPDATE notifications SET dismissed_at = :dismissed_at
@@ -567,12 +582,12 @@ function care_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $now)
         if (!care_valid_uuid($taskId)) json_response(['success' => false, 'message' => 'Select a valid fertilizer reminder.'], 422);
         $claim = $pdo->prepare(
             'UPDATE fertilizer_tasks SET reminder_sent_at = :sent
-             WHERE id = :id AND user_id = :user_id AND status = :pending AND reminder_sent_at IS NULL
+             WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\') AND reminder_sent_at IS NULL
                AND (scheduled_on < :before_today OR (scheduled_on = :on_today AND scheduled_time <= :now_time))'
         );
         $claim->execute([
             'sent' => $now->format('Y-m-d H:i:s'), 'id' => $taskId, 'user_id' => $userId,
-            'pending' => 'pending', 'before_today' => $now->format('Y-m-d'),
+            'before_today' => $now->format('Y-m-d'),
             'on_today' => $now->format('Y-m-d'), 'now_time' => $now->format('H:i:s'),
         ]);
         return ['success' => true, 'claimed' => $claim->rowCount() === 1];
@@ -592,6 +607,7 @@ if ($user === null) json_response(['success' => false, 'message' => 'Authenticat
 try {
     $pdo = pdo_connection();
     $now = care_now();
+    care_mark_overdue($pdo, (int) $user['id'], $now);
     if ($method === 'POST') {
         $data = read_json_request();
         try {
@@ -617,7 +633,7 @@ try {
     $due = care_task_rows($pdo, $userId, $today, $today);
     $overdue = care_task_rows($pdo, $userId, '2000-01-01', $today);
     $overdue = array_values(array_filter($overdue, static fn (array $task): bool =>
-        $task['status'] === 'pending' && $task['display_status'] === 'overdue'
+        $task['status'] === 'overdue' && $task['display_status'] === 'overdue'
     ));
     $requestedPlantId = is_string($_GET['plant_id'] ?? null) ? trim($_GET['plant_id']) : '';
     if ($requestedPlantId !== '' && (!care_valid_uuid($requestedPlantId) || care_owner($pdo, $userId, $requestedPlantId) === null)) {

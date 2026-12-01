@@ -10,11 +10,12 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #dcebe0;
-  border-radius: 14px;
-  background: #f9fcf8;
-  color: #1b5c43;
-  box-shadow: 0 8px 32px rgba(21, 70, 45, .2);
+  border: 1px solid var(--tb-color-chat-border, #dcebe0);
+  border-radius: var(--tb-card-radius, 14px);
+  background: var(--tb-color-surface-soft, #f9fcf8);
+  color: var(--tb-color-deep, #20563c);
+  box-shadow: 0 8px 28px rgba(21, 70, 45, .16);
+  font-family: var(--tb-font-body, "DM Sans", system-ui, sans-serif);
 }
 
 .ai-chat[hidden],
@@ -35,7 +36,7 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #25865f;
+  background: var(--tb-color-action, #25865f);
   color: #fff;
   box-shadow: 0 4px 14px rgba(21, 70, 45, .3);
   font-size: 28px;
@@ -49,11 +50,11 @@
 }
 
 .chat-launcher:hover {
-  background: #176044;
+  background: var(--tb-color-action-hover, #176044);
 }
 
 .chat-launcher:focus-visible {
-  outline: 3px solid #91d45e;
+  outline: 2px solid var(--tb-color-accent, #91d45e);
   outline-offset: 3px;
 }
 
@@ -62,13 +63,14 @@
   align-items: center;
   gap: 9px;
   padding: 17px 14px 14px;
-  background: linear-gradient(135deg, #1f7654, #075038);
+  background: linear-gradient(135deg, var(--tb-color-chat-header-start, #1f7654), var(--tb-color-chat-header-end, #075038));
   color: #fff;
 }
 
 .chat-header>button {
-  width: 25px;
-  height: 25px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   border: 0;
   background: transparent;
   color: #fff;
@@ -103,8 +105,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #91d45e;
-  color: #15553b;
+  background: var(--tb-color-accent, #91d45e);
+  color: var(--tb-color-deep, #20563c);
   object-fit: cover;
 }
 
@@ -128,7 +130,7 @@
   gap: 10px;
   padding: 16px 13px;
   border-radius: 15px;
-  background: #e6f5e5;
+  background: var(--tb-color-light, #e3f1df);
   box-shadow: 0 5px 12px rgba(40, 105, 68, .05);
 }
 
@@ -159,12 +161,13 @@
 }
 
 .chat-topics button {
+  min-height: 36px;
   padding: 9px 12px;
   border: 0;
-  border-radius: 17px;
-  background: #e8f5e9;
+  border-radius: var(--tb-pill-radius, 999px);
+  background: var(--tb-color-light, #e3f1df);
   color: #277151;
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -255,8 +258,8 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #dff2df;
-  color: #396a53;
+  background: var(--tb-color-light, #e3f1df);
+  color: var(--tb-color-deep, #20563c);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -265,7 +268,7 @@
 
 .chat-message.user p {
   border-top-right-radius: 4px;
-  background: #176044;
+  background: var(--tb-color-action-hover, #176044);
   color: #fff;
 }
 
@@ -282,8 +285,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px 20px;
-  border-top: 1px solid #e4eee5;
-  background: #f9fcf8;
+  border-top: 1px solid var(--tb-color-border, #dfe8df);
+  background: var(--tb-color-surface-soft, #f9fcf8);
 }
 
 .image-input {
@@ -292,13 +295,13 @@
 
 .chat-composer button {
   display: grid;
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #25865f;
+  background: var(--tb-color-action, #25865f);
   color: #fff;
   font-size: 19px;
   cursor: pointer;
@@ -310,19 +313,19 @@
 
 .chat-composer input {
   min-width: 0;
-  height: 38px;
+  height: var(--tb-control-height, 44px);
   flex: 1;
   padding: 0 14px;
-  border: 1px solid #dbe9dc;
+  border: 1px solid var(--tb-color-chat-border, #dcebe0);
   border-radius: 20px;
   outline: 0;
   background: #fff;
   color: #315c48;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .chat-composer input:focus {
-  border-color: #55a477;
+  border-color: var(--tb-color-action, #25865f);
 }
 
 .chat-controls {
@@ -450,10 +453,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-top: 1px solid #e4eee5;
-  background: #f9fcf8;
+  border-top: 1px solid var(--tb-color-border, #dfe8df);
+  background: var(--tb-color-surface-soft, #f9fcf8);
   color: #47745d;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .image-preview img {
@@ -471,8 +474,9 @@
 }
 
 .image-preview button {
-  width: 23px;
-  height: 23px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   border: 0;
   border-radius: 50%;
   background: #e4efe5;

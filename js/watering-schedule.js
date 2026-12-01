@@ -8,6 +8,9 @@ if (wateringScreen) {
     selectedDate: manilaToday(),
     data: null,
     loading: false,
+    reloadAfterCurrent: false,
+    pendingTaskId: null,
+    pendingNavigationDate: null,
     reassessing: new Set(),
   }
   const appLocale = () => window.TanimTrackI18n?.getLanguage() === 'Filipino' ? 'fil-PH' : 'en-PH'
@@ -41,6 +44,16 @@ if (wateringScreen) {
     return new Intl.DateTimeFormat(appLocale(), {
       hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila',
     }).format(new Date(`2000-01-01T${time}:00+08:00`))
+  }
+
+  function taskStatusLabel(status) {
+    const labels = {
+      upcoming: 'Upcoming',
+      due_today: 'Due today',
+      overdue: 'Overdue',
+      completed: 'Completed',
+    }
+    return labels[status] || String(status ?? 'Status unavailable').replaceAll('_', ' ')
   }
 
   function setFeedback(message, kind = '') {
@@ -122,7 +135,7 @@ if (wateringScreen) {
 
   function taskMarkup(task) {
     if (task.fertilizer_category) return fertilizerTaskMarkup(task)
-    const pending = task.status === 'pending'
+    const pending = task.status === 'pending' || task.status === 'overdue'
     const amount = amountLabel(task)
     const cups = cupLabel(task)
     const time = timeLabel(task.scheduled_time)
@@ -138,10 +151,8 @@ if (wateringScreen) {
           </details>
         </div>`
       : ''
-    const status = task.display_status === 'pending'
-      ? ''
-      : `<span class="watering-task-status ${escapeHtml(task.display_status)}">${task.status === 'completed' ? 'Completed' : escapeHtml(task.display_status)}</span>`
-    return `<article class="watering-task-card">
+    const status = `<span class="watering-task-status ${escapeHtml(task.display_status)}">${escapeHtml(taskStatusLabel(task.display_status))}</span>`
+    return `<article class="watering-task-card" data-care-task-id="${escapeHtml(task.id)}">
       ${image(task.plant_image_url, 'watering-task-image')}
       <div class="watering-task-main">
         <h4>${escapeHtml(task.plant_name)}</h4>
@@ -149,31 +160,32 @@ if (wateringScreen) {
         ${status}
       </div>
       <span class="watering-task-divider" aria-hidden="true"></span>
-      <span class="watering-task-quantity" title="Scheduled for ${escapeHtml(time)}">
+      <span class="watering-task-quantity" title="Scheduled for ${escapeHtml(dateLabel(task.scheduled_on))} at ${escapeHtml(time)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13Z" fill="#39a9e8"/></svg>
-        <span><strong>${escapeHtml(amount)}</strong>${cups ? `<small>(${escapeHtml(cups)}) · ${escapeHtml(time)}</small>` : `<small>${escapeHtml(time)}</small>`}</span>
+        <span><strong>${escapeHtml(amount)}</strong><small>${escapeHtml(dateLabel(task.scheduled_on, { month: 'short', day: 'numeric' }))} · ${escapeHtml(time)}${cups ? ` · ${escapeHtml(cups)}` : ''}</small></span>
       </span>
       ${details}
     </article>`
   }
 
   function fertilizerTaskMarkup(task) {
-    const pending = task.status === 'pending'
-    const actions = pending
+    const active = task.status === 'pending' || task.status === 'overdue'
+    const status = `<span class="watering-task-status ${escapeHtml(task.display_status)}">${escapeHtml(taskStatusLabel(task.display_status))}</span>`
+    const actions = active
       ? `<form class="care-task-complete" data-complete-fertilizer data-task-id="${escapeHtml(task.id)}">
           <input name="product_name" maxlength="160" placeholder="Product used (optional)" aria-label="Fertilizer product used">
           <input name="applied_amount" maxlength="100" placeholder="Amount applied (optional)" aria-label="Fertilizer amount applied">
           <button type="submit">✓ Mark Applied</button>
           <button type="button" class="care-task-dismiss" data-action="dismiss-fertilizer" data-task-id="${escapeHtml(task.id)}">Dismiss</button>
         </form>`
-      : `<span class="watering-task-status ${escapeHtml(task.display_status)}">${task.status === 'completed' ? 'Completed' : escapeHtml(task.display_status)}</span>`
-    return `<article class="watering-task-card fertilizer-task-card">
+      : ''
+    return `<article class="watering-task-card fertilizer-task-card" data-care-task-id="${escapeHtml(task.id)}">
       ${image(task.plant_image_url, 'watering-task-image')}
       <div class="watering-task-main">
         <h4>${escapeHtml(task.plant_name)}</h4>
-        <span class="watering-task-meta">🪴 ${escapeHtml(task.fertilizer_category.replaceAll('_', ' '))} · ${escapeHtml(timeLabel(task.scheduled_time))}</span>
+        <span class="watering-task-meta">🪴 ${escapeHtml(task.fertilizer_category.replaceAll('_', ' '))} · ${escapeHtml(dateLabel(task.scheduled_on, { month: 'short', day: 'numeric' }))} · ${escapeHtml(timeLabel(task.scheduled_time))}</span>
         <small class="care-task-guidance">${escapeHtml(task.guidance)}</small>
-        ${actions}
+        ${status}${actions}
       </div>
       <span class="watering-task-divider" aria-hidden="true"></span>
       <span class="watering-task-quantity"><span><strong>Fertilizer</strong><small>${escapeHtml(dateLabel(task.scheduled_on))}</small></span></span>
@@ -196,6 +208,7 @@ if (wateringScreen) {
     const days = new Date(Date.UTC(year, month, 0)).getUTCDate()
     const map = new Map()
     const allTasks = [...state.data.tasks, ...(state.data.care?.tasks || [])]
+      .filter((task) => task.status !== 'cancelled')
     allTasks.forEach((task) => {
       if (!map.has(task.scheduled_on)) map.set(task.scheduled_on, [])
       map.get(task.scheduled_on).push(task)
@@ -204,8 +217,8 @@ if (wateringScreen) {
     for (let day = 1; day <= days; day += 1) {
       const date = `${state.month}-${String(day).padStart(2, '0')}`
       const dayTasks = map.get(date) || []
-      const dots = dayTasks.slice(0, 4).map((task) => {
-        const status = task.display_status === 'overdue' ? 'overdue' : task.status
+      const dots = dayTasks.map((task) => {
+        const status = task.display_status
         return `<i class="${escapeHtml(status)}${task.fertilizer_category ? ' fertilizer' : ''}" aria-hidden="true"></i>`
       }).join('')
       cells.push(`<button class="watering-calendar-day${date === state.data.today ? ' is-today' : ''}${date === state.selectedDate ? ' is-selected' : ''}" type="button" role="gridcell" data-calendar-date="${date}" aria-selected="${date === state.selectedDate}">
@@ -213,8 +226,8 @@ if (wateringScreen) {
     }
     $('#watering-calendar-grid').innerHTML = cells.join('')
     const selected = [...state.data.tasks, ...(state.data.care?.tasks || [])]
-      .filter((task) => task.scheduled_on === state.selectedDate)
-    const selectedPending = selected.filter((task) => task.status === 'pending').length
+      .filter((task) => task.scheduled_on === state.selectedDate && task.status !== 'cancelled')
+    const selectedPending = selected.filter((task) => task.status === 'pending' || task.status === 'overdue').length
     const isToday = state.selectedDate === state.data.today
     $('#watering-today-title').textContent = isToday
       ? 'Tasks Due Today'
@@ -416,7 +429,10 @@ if (wateringScreen) {
   }
 
   async function loadSchedule({ auto = true } = {}) {
-    if (state.loading) return
+    if (state.loading) {
+      state.reloadAfterCurrent = true
+      return
+    }
     state.loading = true
     let shouldReassess = false
     try {
@@ -425,9 +441,16 @@ if (wateringScreen) {
         request(`/api/watering.php?${query}`),
         request(`/api/care.php?month=${encodeURIComponent(state.month)}`),
       ])
+      const queuedSelection = state.reloadAfterCurrent
+        ? { month: state.month, date: state.selectedDate }
+        : null
       state.data = { ...wateringData, care: careData }
       state.month = state.data.month
       state.selectedDate = state.data.selected_date
+      if (queuedSelection) {
+        state.month = queuedSelection.month
+        state.selectedDate = queuedSelection.date
+      }
       updateCount(state.data.today_count)
       renderCalendar()
       const overdue = [...state.data.overdue_tasks, ...careData.overdue_tasks]
@@ -437,6 +460,7 @@ if (wateringScreen) {
         ? `(${overdue.length})`
         : ''
       $('.watering-overdue-section').hidden = overdue.length === 0
+      $('.watering-overdue-section').open = overdue.length > 0
       const carePlants = new Map(careData.plants.map((plant) => [plant.id, plant]))
       const plants = state.data.plants.map((plant) => ({
         ...plant,
@@ -448,6 +472,20 @@ if (wateringScreen) {
         : '<p class="watering-empty">No registered plants yet. Add one through Garden Logs.</p>'
       const count = dueToday.filter((task) => task.status === 'pending').length
       $('#watering-reminder-status').textContent = `${count} care task${count === 1 ? '' : 's'} due today · ${overdue.length} overdue. In-app reminders are processed by the backend; browser reminders require permission and this page to remain open.`
+      if (state.pendingTaskId) {
+        const target = Array.from(wateringScreen.querySelectorAll('[data-care-task-id]'))
+          .find((element) => element.dataset.careTaskId === state.pendingTaskId)
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          target.classList.add('is-notification-target')
+          window.setTimeout(() => target.classList.remove('is-notification-target'), 2400)
+          state.pendingTaskId = null
+          state.pendingNavigationDate = null
+        } else if (state.data.selected_date === state.pendingNavigationDate) {
+          state.pendingTaskId = null
+          state.pendingNavigationDate = null
+        }
+      }
       shouldReassess = auto && state.data.plants.some((plant) => plant.latest_scan && plant.plan.needs_reassessment)
         || auto && careData.plants.some((plant) => plant.needs_assessment)
       await pollNotifications()
@@ -461,8 +499,33 @@ if (wateringScreen) {
     } finally {
       state.loading = false
     }
+    if (state.reloadAfterCurrent) {
+      state.reloadAfterCurrent = false
+      void loadSchedule({ auto: false })
+      return
+    }
     if (shouldReassess) await reassessPending()
   }
+
+  function openNotification(notification) {
+    const scheduledDate = String(notification.scheduled_at || '').slice(0, 10)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) {
+      state.month = scheduledDate.slice(0, 7)
+      state.selectedDate = scheduledDate
+      state.pendingNavigationDate = scheduledDate
+      state.pendingTaskId = String(notification.related_record_id || '')
+    } else {
+      state.pendingNavigationDate = null
+      state.pendingTaskId = null
+    }
+    if (location.hash === '#watering') {
+      void loadSchedule({ auto: false })
+    } else {
+      location.hash = 'watering'
+    }
+  }
+
+  window.TanimTrackWatering = { openNotification }
 
   async function reassessPending() {
     for (const plant of state.data.plants.filter((item) => item.latest_scan && item.plan.needs_reassessment)) {

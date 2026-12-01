@@ -205,17 +205,13 @@ function farm_reports_data(PDO $pdo, int $userId, array $filters): array
     }
     $taskSummaryStatement = $pdo->prepare(
         'SELECT status, COUNT(*) task_count,
-                SUM(CASE WHEN status = :pending_status
-                          AND (scheduled_on < :overdue_before
-                               OR (scheduled_on = :overdue_today AND scheduled_time < :overdue_time))
+                SUM(CASE WHEN status = \'overdue\'
+                               OR (status = \'pending\' AND scheduled_on < :overdue_before)
                          THEN 1 ELSE 0 END) overdue_count
          FROM watering_tasks WHERE ' . $taskWhere . ' GROUP BY status'
     );
     $taskSummaryStatement->execute([
-        'pending_status' => 'pending',
         'overdue_before' => $today->format('Y-m-d'),
-        'overdue_today' => $today->format('Y-m-d'),
-        'overdue_time' => $today->format('H:i:s'),
         ...$taskParameters,
     ]);
     $taskTotals = ['completed' => 0, 'pending' => 0, 'overdue' => 0];
@@ -224,11 +220,13 @@ function farm_reports_data(PDO $pdo, int $userId, array $filters): array
         if ($status === 'completed') {
             $taskTotals['completed'] = (int) $row['task_count'];
         } elseif ($status === 'pending') {
-            $taskTotals['pending'] = (int) $row['task_count'];
-            $taskTotals['overdue'] = (int) $row['overdue_count'];
+            $taskTotals['pending'] = (int) $row['task_count'] - (int) $row['overdue_count'];
+            $taskTotals['overdue'] += (int) $row['overdue_count'];
+        } elseif ($status === 'overdue') {
+            $taskTotals['overdue'] += (int) $row['task_count'];
         }
     }
-    $taskTotals['scheduled'] = $taskTotals['completed'] + $taskTotals['pending'];
+    $taskTotals['scheduled'] = $taskTotals['completed'] + $taskTotals['pending'] + $taskTotals['overdue'];
     $taskTotals['completion_percent'] = $taskTotals['scheduled'] > 0
         ? round(100 * $taskTotals['completed'] / $taskTotals['scheduled'], 1)
         : null;
@@ -255,10 +253,8 @@ function farm_reports_data(PDO $pdo, int $userId, array $filters): array
     $taskHistoryStatement = $pdo->prepare($taskSql);
     $taskHistoryStatement->execute($historyParameters);
     $taskHistory = array_map(static function (array $row) use ($today): array {
-        $isOverdue = $row['status'] === 'pending'
-            && ((string) $row['scheduled_on'] < $today->format('Y-m-d')
-                || ((string) $row['scheduled_on'] === $today->format('Y-m-d')
-                    && substr((string) $row['scheduled_time'], 0, 8) < $today->format('H:i:s')));
+        $isOverdue = $row['status'] === 'overdue'
+            || ($row['status'] === 'pending' && (string) $row['scheduled_on'] < $today->format('Y-m-d'));
         return [
             'id' => (string) $row['id'],
             'plant_id' => (string) $row['plant_id'],

@@ -78,12 +78,26 @@ function showScreen(screenName) {
   if (activeScreen === 'intro') clearIntroEntrance()
 
   navigationLocked = true
+  const currentScreen = screens.get(activeScreen)
+  const focusedElement = document.activeElement
+  if (focusedElement instanceof HTMLElement && currentScreen?.contains(focusedElement)) {
+    focusedElement.blur()
+  }
+  const focusTarget = nextScreen.querySelector('h1')
+  nextScreen.classList.add('active')
+  nextScreen.setAttribute('aria-hidden', 'false')
+  if (focusTarget) focusTarget.tabIndex = -1
   screens.forEach((screen, name) => {
-    const isActive = name === screenName
-    screen.classList.toggle('active', isActive)
-    screen.setAttribute('aria-hidden', String(!isActive))
+    if (name === screenName) return
+    screen.classList.remove('active')
+    screen.setAttribute('aria-hidden', 'true')
   })
   activeScreen = screenName
+  if (focusTarget) {
+    window.setTimeout(() => {
+      if (nextScreen.classList.contains('active')) focusTarget.focus({ preventScroll: true })
+    }, reducedMotionPreference.matches ? 0 : 360)
+  }
 
   window.setTimeout(() => {
     navigationLocked = false
@@ -117,6 +131,10 @@ function navigateToSignIn() {
 
   signInNavigationLocked = true
   clearIntroEntrance()
+  const focusedElement = document.activeElement
+  if (focusedElement instanceof HTMLElement && active.contains(focusedElement)) {
+    focusedElement.blur()
+  }
   active.classList.add('is-routing-out')
   active.setAttribute('aria-hidden', 'true')
 

@@ -169,9 +169,15 @@ function watering_plan(PDO $pdo, int $userId, string $plantId): ?array
 function watering_format_task(array $row, DateTimeImmutable $now): array
 {
     $time = substr((string) $row['scheduled_time'], 0, 5);
-    $overdue = $row['status'] === 'pending'
-        && ((string) $row['scheduled_on'] < $now->format('Y-m-d')
-            || ((string) $row['scheduled_on'] === $now->format('Y-m-d') && $time < $now->format('H:i')));
+    $scheduledOn = (string) $row['scheduled_on'];
+    $status = (string) $row['status'];
+    $displayStatus = match (true) {
+        $status === 'completed' => 'completed',
+        $status === 'overdue' || ($status === 'pending' && $scheduledOn < $now->format('Y-m-d')) => 'overdue',
+        $status === 'pending' && $scheduledOn === $now->format('Y-m-d') => 'due_today',
+        $status === 'pending' => 'upcoming',
+        default => $status,
+    };
     return [
         'id' => (string) $row['id'],
         'plant_id' => (string) $row['plant_id'],
@@ -182,17 +188,31 @@ function watering_format_task(array $row, DateTimeImmutable $now): array
         'growth_stage' => $row['growth_stage'] ?? null,
         'plant_size_cm' => watering_number($row['plant_size_cm'] ?? null),
         'health_status' => $row['health_status'] ?? null,
-        'scheduled_on' => (string) $row['scheduled_on'],
+        'scheduled_on' => $scheduledOn,
         'scheduled_time' => $time,
         'reminder_time' => $row['reminder_time'] !== null ? substr((string) $row['reminder_time'], 0, 5) : null,
         'amount_ml' => $row['amount_ml'] !== null ? (int) $row['amount_ml'] : null,
         'amount_min_ml' => $row['amount_min_ml'] !== null ? (int) $row['amount_min_ml'] : null,
         'amount_max_ml' => $row['amount_max_ml'] !== null ? (int) $row['amount_max_ml'] : null,
         'status' => (string) $row['status'],
-        'display_status' => $overdue ? 'overdue' : (string) $row['status'],
+        'display_status' => $displayStatus,
         'completed_at' => $row['completed_at'] !== null ? (string) $row['completed_at'] : null,
         'reminder_sent_at' => $row['reminder_sent_at'] !== null ? (string) $row['reminder_sent_at'] : null,
     ];
+}
+
+function watering_mark_overdue(PDO $pdo, int $userId, DateTimeImmutable $now): void
+{
+    $statement = $pdo->prepare(
+        "UPDATE watering_tasks SET status = 'overdue'
+         WHERE user_id = :user_id AND status = 'pending' AND scheduled_on < :today"
+    );
+    $statement->execute(['user_id' => $userId, 'today' => $now->format('Y-m-d')]);
+    $statement = $pdo->prepare(
+        "UPDATE fertilizer_tasks SET status = 'overdue'
+         WHERE user_id = :user_id AND status = 'pending' AND scheduled_on < :today"
+    );
+    $statement->execute(['user_id' => $userId, 'today' => $now->format('Y-m-d')]);
 }
 
 function watering_count(PDO $pdo, int $userId, string $today): int
@@ -247,28 +267,40 @@ function watering_tasks(PDO $pdo, int $userId, string $where, array $parameters)
 function watering_sync_notifications(PDO $pdo, int $userId): void
 {
     $now = watering_now();
-    $statement = $pdo->prepare(
-        'INSERT IGNORE INTO notifications
-            (user_id, notification_type, title, message, related_module, related_record_id, related_plant_id, scheduled_at, event_key)
-         SELECT t.user_id, :type, CONCAT(:title, p.name),
-                CONCAT(:message, DATE_FORMAT(t.scheduled_on, :date_format), :at_text, TIME_FORMAT(t.scheduled_time, :time_format)),
-                :module, t.id, t.plant_id,
-                CONCAT(t.scheduled_on, :scheduled_separator, COALESCE(t.reminder_time, t.scheduled_time)),
-                CONCAT(:event_prefix, t.id)
-         FROM watering_tasks t
-         JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
-         WHERE t.user_id = :user_id AND t.status = :status AND t.reminder_time IS NOT NULL
-           AND (t.scheduled_on < :before_today OR (t.scheduled_on = :on_today AND t.reminder_time <= :now_time))'
-    );
-    $statement->execute([
-        'type' => 'watering_reminder', 'title' => 'Watering reminder: ',
-        'message' => 'Watering task scheduled for ', 'date_format' => '%b %e, %Y',
-        'at_text' => ' at ', 'time_format' => '%H:%i', 'module' => 'watering',
-        'scheduled_separator' => ' ', 'event_prefix' => 'care-task:watering:',
-        'user_id' => $userId, 'status' => 'pending',
-        'before_today' => $now->format('Y-m-d'), 'on_today' => $now->format('Y-m-d'),
-        'now_time' => $now->format('H:i:s'),
-    ]);
+    foreach (['due', 'overdue'] as $stage) {
+        $dateCondition = $stage === 'overdue'
+            ? 't.scheduled_on < :before_today'
+            : 't.scheduled_on = :on_today AND COALESCE(t.reminder_time, t.scheduled_time) <= :now_time';
+        $statement = $pdo->prepare(
+            'INSERT IGNORE INTO notifications
+                (user_id, notification_type, title, message, related_module, related_record_id, related_plant_id, scheduled_at, event_key)
+             SELECT t.user_id, :type, CONCAT(:title, p.name),
+                    CONCAT(:message, DATE_FORMAT(t.scheduled_on, :date_format), :at_text, TIME_FORMAT(t.scheduled_time, :time_format)),
+                    :module, t.id, t.plant_id,
+                    CONCAT(t.scheduled_on, :scheduled_separator, t.scheduled_time),
+                    CONCAT(:event_prefix, t.id)
+             FROM watering_tasks t
+             JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
+             WHERE t.user_id = :user_id AND t.status IN (\'pending\', \'overdue\')
+               AND ' . $dateCondition
+        );
+        $parameters = [
+            'type' => $stage === 'overdue' ? 'watering_overdue' : 'watering_due',
+            'title' => $stage === 'overdue' ? 'Overdue watering: ' : 'Watering due today: ',
+            'message' => $stage === 'overdue' ? 'You missed the scheduled watering. Scheduled for ' : 'Check soil moisture before watering. Scheduled for ',
+            'date_format' => '%M %e, %Y', 'at_text' => ' at ', 'time_format' => '%l:%i %p',
+            'module' => 'watering', 'scheduled_separator' => ' ',
+            'event_prefix' => 'care-task:watering:' . $stage . ':',
+            'user_id' => $userId,
+        ];
+        if ($stage === 'overdue') {
+            $parameters['before_today'] = $now->format('Y-m-d');
+        } else {
+            $parameters['on_today'] = $now->format('Y-m-d');
+            $parameters['now_time'] = $now->format('H:i:s');
+        }
+        $statement->execute($parameters);
+    }
 }
 
 function watering_schedule(PDO $pdo, int $userId, string $month, string $selectedDate): array
@@ -335,10 +367,10 @@ function watering_schedule(PDO $pdo, int $userId, string $month, string $selecte
         $last = $lastStatement->fetch();
         $nextStatement = $pdo->prepare(
             'SELECT scheduled_on, scheduled_time FROM watering_tasks
-             WHERE user_id = :user_id AND plant_id = :plant_id AND status = :status AND scheduled_on >= :today
+             WHERE user_id = :user_id AND plant_id = :plant_id AND status IN (\'pending\', \'overdue\') AND scheduled_on >= :today
              ORDER BY scheduled_on, scheduled_time LIMIT 1'
         );
-        $nextStatement->execute(['user_id' => $userId, 'plant_id' => $plantId, 'status' => 'pending', 'today' => $now->format('Y-m-d')]);
+        $nextStatement->execute(['user_id' => $userId, 'plant_id' => $plantId, 'today' => $now->format('Y-m-d')]);
         $next = $nextStatement->fetch();
         $growth = $latest['growth_stage'] ?? null;
         if (!$growth || $growth === 'Unable to Determine') {
@@ -363,8 +395,8 @@ function watering_schedule(PDO $pdo, int $userId, string $month, string $selecte
     $tasks = watering_tasks($pdo, $userId, 't.scheduled_on BETWEEN :start_date AND :end_date', ['start_date' => $start, 'end_date' => $end]);
     $today = $now->format('Y-m-d');
     $due = watering_tasks($pdo, $userId, 't.scheduled_on = :today AND t.status = :status', ['today' => $today, 'status' => 'pending']);
-    $overdue = watering_tasks($pdo, $userId, '(t.scheduled_on < :before_today OR (t.scheduled_on = :on_today AND t.scheduled_time < :time)) AND t.status = :status', [
-        'before_today' => $today, 'on_today' => $today, 'time' => $now->format('H:i:s'), 'status' => 'pending',
+    $overdue = watering_tasks($pdo, $userId, 't.scheduled_on < :before_today AND t.status IN (\'pending\', \'overdue\')', [
+        'before_today' => $today,
     ]);
     return [
         'success' => true, 'today' => $today, 'now_time' => $now->format('H:i'),
@@ -550,19 +582,19 @@ function watering_reassess(PDO $pdo, int $userId, string $plantId, string $langu
             'module' => 'watering', 'record_id' => $recommendationId,
             'plant_id' => $plantId, 'event_key' => 'watering-recommendation:' . $recommendationId,
         ]);
-        $cancel = $pdo->prepare('UPDATE watering_tasks SET status = :cancelled WHERE user_id = :user_id AND plant_id = :plant_id AND status = :pending');
+        $cancel = $pdo->prepare('UPDATE watering_tasks SET status = :cancelled WHERE user_id = :user_id AND plant_id = :plant_id AND status IN (\'pending\', \'overdue\')');
         $dismissOldNotices = $pdo->prepare(
             'UPDATE notifications n
              JOIN watering_tasks t ON t.user_id = n.user_id AND t.id = n.related_record_id
              SET n.dismissed_at = :dismissed_at
-             WHERE t.user_id = :user_id AND t.plant_id = :plant_id AND t.status = :pending
+             WHERE t.user_id = :user_id AND t.plant_id = :plant_id AND t.status IN (\'pending\', \'overdue\')
                AND n.related_module = :module AND n.dismissed_at IS NULL'
         );
         $dismissOldNotices->execute([
             'dismissed_at' => $now->format('Y-m-d H:i:s'), 'user_id' => $userId,
-            'plant_id' => $plantId, 'pending' => 'pending', 'module' => 'watering',
+            'plant_id' => $plantId, 'module' => 'watering',
         ]);
-        $cancel->execute(['cancelled' => 'cancelled', 'user_id' => $userId, 'plant_id' => $plantId, 'pending' => 'pending']);
+        $cancel->execute(['cancelled' => 'cancelled', 'user_id' => $userId, 'plant_id' => $plantId]);
         $updatePlan = $pdo->prepare(
             'UPDATE watering_plans SET current_recommendation_id = :recommendation, needs_reassessment = :needs
              WHERE user_id = :user_id AND plant_id = :plant_id'
@@ -668,9 +700,9 @@ function watering_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $
             $lookup = $pdo->prepare(
                 'SELECT t.plant_id, t.scheduled_on, t.amount_ml, p.name
                  FROM watering_tasks t JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
-                 WHERE t.id = :id AND t.user_id = :user_id AND t.status = :pending FOR UPDATE'
+                 WHERE t.id = :id AND t.user_id = :user_id AND t.status IN (\'pending\', \'overdue\') FOR UPDATE'
             );
-            $lookup->execute(['id' => $taskId, 'user_id' => $userId, 'pending' => 'pending']);
+            $lookup->execute(['id' => $taskId, 'user_id' => $userId]);
             $task = $lookup->fetch();
             if ($task === false) {
                 $pdo->rollBack();
@@ -678,11 +710,11 @@ function watering_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $
             }
             $statement = $pdo->prepare(
                 'UPDATE watering_tasks SET status = :completed, completed_at = :at
-                 WHERE id = :id AND user_id = :user_id AND status = :pending'
+                 WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\')'
             );
             $statement->execute([
                 'completed' => 'completed', 'at' => $now->format('Y-m-d H:i:s'),
-                'id' => $taskId, 'user_id' => $userId, 'pending' => 'pending',
+                'id' => $taskId, 'user_id' => $userId,
             ]);
             $reassess = $pdo->prepare(
                 'UPDATE watering_plans SET needs_reassessment = 1
@@ -752,12 +784,12 @@ function watering_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $
             $select = $pdo->prepare('SELECT * FROM watering_tasks WHERE id = :id AND user_id = :user_id FOR UPDATE');
             $select->execute(['id' => $taskId, 'user_id' => $userId]);
             $old = $select->fetch();
-            if (!$old || $old['status'] !== 'pending') {
+            if (!$old || !in_array($old['status'], ['pending', 'overdue'], true)) {
                 $pdo->rollBack();
                 json_response(['success' => false, 'message' => 'Only your pending tasks can be rescheduled.'], 409);
             }
-            $cancel = $pdo->prepare('UPDATE watering_tasks SET status = :cancelled WHERE id = :id AND user_id = :user_id AND status = :pending');
-            $cancel->execute(['cancelled' => 'cancelled', 'id' => $taskId, 'user_id' => $userId, 'pending' => 'pending']);
+            $cancel = $pdo->prepare('UPDATE watering_tasks SET status = :cancelled WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\')');
+            $cancel->execute(['cancelled' => 'cancelled', 'id' => $taskId, 'user_id' => $userId]);
             $dismiss = $pdo->prepare(
                 'UPDATE notifications SET dismissed_at = :dismissed_at
                  WHERE user_id = :user_id AND related_module = :module AND related_record_id = :task_id'
@@ -791,13 +823,13 @@ function watering_action(PDO $pdo, int $userId, array $data, DateTimeImmutable $
         if (!watering_uuid($taskId)) json_response(['success' => false, 'message' => 'Select a valid reminder.'], 422);
         $statement = $pdo->prepare(
             'UPDATE watering_tasks SET reminder_sent_at = :sent
-             WHERE id = :id AND user_id = :user_id AND status = :pending
+             WHERE id = :id AND user_id = :user_id AND status IN (\'pending\', \'overdue\')
                AND reminder_time IS NOT NULL AND reminder_sent_at IS NULL
                AND (scheduled_on < :before_today OR (scheduled_on = :on_today AND reminder_time <= :time))'
         );
         $statement->execute([
             'sent' => $now->format('Y-m-d H:i:s'), 'id' => $taskId, 'user_id' => $userId,
-            'pending' => 'pending', 'before_today' => $now->format('Y-m-d'),
+            'before_today' => $now->format('Y-m-d'),
             'on_today' => $now->format('Y-m-d'), 'time' => $now->format('H:i:s'),
         ]);
         return ['success' => true, 'claimed' => $statement->rowCount() === 1];
@@ -817,6 +849,7 @@ if ($user === null) json_response(['success' => false, 'message' => 'Authenticat
 try {
     $pdo = pdo_connection();
     $now = watering_now();
+    watering_mark_overdue($pdo, (int) $user['id'], $now);
     if ($method === 'GET') {
         if (($_GET['action'] ?? 'schedule') === 'count') {
             watering_sync_notifications($pdo, (int) $user['id']);

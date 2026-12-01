@@ -4,8 +4,8 @@ declare(strict_types=1);
 require __DIR__ . '/common.php';
 
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? '';
-if (!in_array($requestMethod, ['GET', 'POST'], true)) {
-    header('Allow: GET, POST');
+if (!in_array($requestMethod, ['GET', 'POST', 'PUT'], true)) {
+    header('Allow: GET, POST, PUT');
     json_response(['success' => false, 'message' => 'Method not allowed.'], 405);
 }
 
@@ -20,25 +20,17 @@ $pdo = pdo_connection();
 if ($requestMethod === 'GET') {
     try {
         $statement = $pdo->prepare(
-            'SELECT p.id, p.name, p.species, p.location, p.planted_on, p.created_at,
+            'SELECT p.id, p.name, p.species, p.location, p.planted_on, p.estimated_maturity_days, p.created_at,
                     latest_scan.id AS latest_scan_id, latest_scan.created_at AS latest_scanned_at,
                     latest_scan.health_status AS latest_health_status, latest_scan.image_path AS latest_image_path,
                     COALESCE(latest_scan_growth.growth_stage, latest_stage.growth_stage) AS growth_stage,
-                    (SELECT h.leaf_count
-                     FROM plant_analysis_history AS h
-                     WHERE h.user_id = p.user_id AND h.plant_id = p.id AND h.leaf_count IS NOT NULL
-                     ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS latest_leaf_count,
-                    (SELECT h.plant_size_cm
-                     FROM plant_analysis_history AS h
-                     WHERE h.user_id = p.user_id AND h.plant_id = p.id AND h.plant_size_cm IS NOT NULL
-                     ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS latest_plant_size_cm,
-                    (SELECT h.plant_height_cm
-                     FROM plant_analysis_history AS h
-                     WHERE h.user_id = p.user_id AND h.plant_id = p.id AND h.plant_height_cm IS NOT NULL
-                     ORDER BY h.created_at DESC, h.id DESC LIMIT 1) AS latest_plant_height_cm
+                    latest_scan.leaf_count AS latest_leaf_count,
+                    latest_scan.plant_size_cm AS latest_plant_size_cm,
+                    latest_scan.plant_height_cm AS latest_plant_height_cm
              FROM plants AS p
              LEFT JOIN (
                  SELECT h.user_id, h.plant_id, h.id, h.created_at, h.health_status, h.image_path,
+                        h.leaf_count, h.plant_size_cm, h.plant_height_cm,
                         ROW_NUMBER() OVER (
                             PARTITION BY h.user_id, h.plant_id
                             ORDER BY h.created_at DESC, h.id DESC
@@ -97,6 +89,9 @@ if ($requestMethod === 'GET') {
             'species' => $row['species'] !== null ? (string) $row['species'] : '',
             'location' => $row['location'] !== null ? (string) $row['location'] : '',
             'planted_on' => $row['planted_on'] !== null ? (string) $row['planted_on'] : null,
+            'estimated_maturity_days' => $row['estimated_maturity_days'] !== null
+                ? (int) $row['estimated_maturity_days']
+                : null,
             'created_at' => (string) $row['created_at'],
             'growth_stage' => $row['growth_stage'] !== null ? (string) $row['growth_stage'] : '',
             'latest_scan' => $row['latest_scan_id'] !== null ? [
@@ -124,6 +119,10 @@ $name = trim(is_string($data['name'] ?? null) ? $data['name'] : '');
 $species = trim(is_string($data['species'] ?? null) ? $data['species'] : '');
 $location = trim(is_string($data['location'] ?? null) ? $data['location'] : '');
 $plantedOn = trim(is_string($data['planted_on'] ?? null) ? $data['planted_on'] : '');
+$plantId = trim(is_string($data['id'] ?? null) ? $data['id'] : '');
+$maturityInput = $data['estimated_maturity_days'] ?? null;
+$maturityText = is_int($maturityInput) || is_string($maturityInput) ? trim((string) $maturityInput) : '';
+$estimatedMaturityDays = null;
 
 $errors = [];
 if ($name === '' || mb_strlen($name, 'UTF-8') > 120) {
@@ -141,8 +140,66 @@ if ($plantedOn !== '') {
         $errors['planted_on'] = 'Enter a valid planting date.';
     }
 }
+if ($maturityInput !== null && $maturityInput !== '') {
+    if ((!is_int($maturityInput) && !is_string($maturityInput))
+        || preg_match('/^\d{1,5}$/D', $maturityText) !== 1
+        || (int) $maturityText < 1
+        || (int) $maturityText > 65535) {
+        $errors['estimated_maturity_days'] = 'Enter an estimated maturity duration from 1 to 65535 days.';
+    } else {
+        $estimatedMaturityDays = (int) $maturityText;
+    }
+}
+if ($requestMethod === 'PUT'
+    && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD', $plantId) !== 1) {
+    $errors['id'] = 'Choose a valid registered plant to update.';
+}
 if ($errors !== []) {
     json_response(['success' => false, 'message' => 'Please correct the plant details.', 'errors' => $errors], 422);
+}
+
+if ($requestMethod === 'PUT') {
+    try {
+        $existing = $pdo->prepare(
+            'SELECT created_at FROM plants WHERE id = :id AND user_id = :user_id LIMIT 1'
+        );
+        $existing->execute(['id' => $plantId, 'user_id' => $sessionUser['id']]);
+        $createdAt = $existing->fetchColumn();
+        if ($createdAt === false) {
+            json_response(['success' => false, 'message' => 'This plant is no longer available.'], 404);
+        }
+
+        $statement = $pdo->prepare(
+            'UPDATE plants
+             SET name = :name, species = :species, location = :location,
+                 planted_on = :planted_on, estimated_maturity_days = :estimated_maturity_days
+             WHERE id = :id AND user_id = :user_id'
+        );
+        $statement->execute([
+            'id' => $plantId,
+            'user_id' => $sessionUser['id'],
+            'name' => $name,
+            'species' => $species !== '' ? $species : null,
+            'location' => $location !== '' ? $location : null,
+            'planted_on' => $plantedOn !== '' ? $plantedOn : null,
+            'estimated_maturity_days' => $estimatedMaturityDays,
+        ]);
+        json_response([
+            'success' => true,
+            'plant' => [
+                'id' => $plantId,
+                'name' => $name,
+                'species' => $species,
+                'location' => $location,
+                'planted_on' => $plantedOn !== '' ? $plantedOn : null,
+                'estimated_maturity_days' => $estimatedMaturityDays,
+                'created_at' => (string) $createdAt,
+            ],
+        ]);
+    } catch (Throwable $error) {
+        error_log('TanimTrack plant update failed: ' . $error->getMessage());
+        json_response(['success' => false, 'message' => 'Unable to update this plant. Please try again.'], 503);
+    }
 }
 
 try {
@@ -152,10 +209,11 @@ try {
         'species' => $species !== '' ? $species : null,
         'location' => $location !== '' ? $location : null,
         'planted_on' => $plantedOn !== '' ? $plantedOn : null,
+        'estimated_maturity_days' => $estimatedMaturityDays,
     ];
     $statement = $pdo->prepare(
-        'INSERT INTO plants (id, user_id, name, species, location, planted_on)
-         VALUES (:id, :user_id, :name, :species, :location, :planted_on)'
+        'INSERT INTO plants (id, user_id, name, species, location, planted_on, estimated_maturity_days)
+         VALUES (:id, :user_id, :name, :species, :location, :planted_on, :estimated_maturity_days)'
     );
     $statement->execute([
         'id' => $plant['id'],
@@ -164,6 +222,7 @@ try {
         'species' => $plant['species'],
         'location' => $plant['location'],
         'planted_on' => $plant['planted_on'],
+        'estimated_maturity_days' => $plant['estimated_maturity_days'],
     ]);
     $plant['created_at'] = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 } catch (Throwable $error) {

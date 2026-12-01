@@ -9,7 +9,9 @@
   const greeting = document.querySelector('.welcome .eyebrow')
   const greetingName = document.querySelector('.welcome h1')
   const profileName = document.querySelector('#profile-screen .profile-head h1')
-  const profileDetails = document.querySelector('#profile-screen .profile-head p')
+  const profileDetails = document.querySelector('#profile-screen .profile-location')
+  const profileMembership = document.querySelector('#profile-screen .profile-membership')
+  const pictureFeedback = document.querySelector('#profile-picture-feedback')
   const avatar = document.querySelector('header .avatar')
   const profileAvatar = document.querySelector('#profile-screen .profile-avatar')
   const communityAvatar = document.querySelector('.community-avatar')
@@ -29,12 +31,7 @@
   document.body.append(pictureInput)
   let uploadingPicture = false
   let profileData = null
-  let profileDetailsText = profileDetails.textContent
-  const profileDetailsColor = profileDetails.style.color
   let feedbackTimer = null
-
-  profileDetails.setAttribute('role', 'status')
-  profileDetails.setAttribute('aria-live', 'polite')
 
   function setGreeting() {
     const hour = new Date().getHours()
@@ -76,15 +73,14 @@
 
   function showPictureFeedback(message, isError = false) {
     window.clearTimeout(feedbackTimer)
-    profileDetails.textContent = message
-    profileDetails.dataset.kind = isError ? 'error' : 'success'
-    profileDetails.setAttribute('role', isError ? 'alert' : 'status')
-    profileDetails.style.color = isError ? '#b42318' : '#20563c'
+    pictureFeedback.textContent = message
+    pictureFeedback.dataset.kind = isError ? 'error' : 'success'
+    pictureFeedback.setAttribute('role', isError ? 'alert' : 'status')
     feedbackTimer = window.setTimeout(() => {
-      profileDetails.textContent = profileDetailsText
-      profileDetails.style.color = profileDetailsColor
-      delete profileDetails.dataset.kind
-      profileDetails.setAttribute('role', 'status')
+      pictureFeedback.textContent = ''
+      delete pictureFeedback.dataset.kind
+      pictureFeedback.style.removeProperty('color')
+      pictureFeedback.setAttribute('role', 'status')
     }, 4000)
   }
 
@@ -112,6 +108,10 @@
     greetingName.textContent = 'Account unavailable'
     profileName.textContent = 'Account unavailable'
     profileDetails.textContent = message
+    profileDetails.removeAttribute('data-i18n-ignore')
+    profileMembership.textContent = ''
+    profileMembership.hidden = true
+    pictureFeedback.textContent = ''
     setUserAvatars('?', null)
     document.querySelectorAll('[id^="profile-info-"]').forEach((element) => {
       element.removeAttribute('data-i18n-ignore')
@@ -177,17 +177,19 @@
     const fullName = typeof profile.full_name === 'string' ? profile.full_name.trim() : ''
     if (!fullName) return
     const initials = initialsFor(fullName) || '?'
+    const location = typeof profile.location === 'string' ? profile.location.trim() : ''
     greetingName.setAttribute('data-i18n-ignore', '')
     profileName.setAttribute('data-i18n-ignore', '')
     greetingName.replaceChildren(document.createTextNode(`${fullName} `), greetingName.querySelector('.wave'))
     profileName.textContent = fullName
     setUserAvatars(initials, profile.profile_picture)
-    const details = []
-    details.push(typeof profile.location === 'string' && profile.location.trim() ? profile.location.trim() : 'Location not set')
+    const locationText = location || 'Location not set'
+    if (location) profileDetails.setAttribute('data-i18n-ignore', '')
+    else profileDetails.removeAttribute('data-i18n-ignore')
+    profileDetails.textContent = locationText
     const year = registrationYear(profile.created_at)
-    if (year) details.push(`Member since ${year}`)
-    profileDetailsText = details.join(' · ')
-    profileDetails.textContent = profileDetailsText
+    profileMembership.textContent = year ? `Member since ${year}` : ''
+    profileMembership.hidden = !year
   }
 
   async function updateProfile(changes) {

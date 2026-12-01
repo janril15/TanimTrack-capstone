@@ -117,7 +117,8 @@ function legacy_notification_content(array $row): array
                 'title' => ((string) $row['notification_type'] === 'fertilizer_overdue'
                     ? 'Patabang gawain na lampas sa iskedyul'
                     : 'Gawain sa pataba ngayong araw') . ($plantName !== '' ? ': ' . $plantName : ''),
-                'message' => 'Oras na para suriin ang rekomendasyon sa pataba para sa halaman.',
+                'message' => 'Oras na para suriin ang rekomendasyon sa pataba para sa halaman.'
+                    . ($scheduledAt !== '' ? ' Naka-iskedyul: ' . $scheduledAt . '.' : ''),
             ];
         default:
             return ['title' => (string) $row['title'], 'message' => (string) $row['message']];

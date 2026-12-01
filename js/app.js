@@ -69,6 +69,7 @@
     pageTitle.textContent = pages.signin[0]
     pageSubtitle.textContent = pages.signin[1]
     authLayout(`<form data-auth-form="login">${field('Email or Mobile Number', 'signin-identifier', 'Email or mobile number', 'text', 'username')}${passwordField('signin-password', 'current-password')}<div style="text-align:right;margin-bottom:12px"><a href="#reset" class="link">Forgot password?</a></div><button class="primary-btn" type="submit">SIGN IN</button></form><div class="footer">Don't have an account? <a href="#register" class="link">Register</a></div>`)
+    pageCard.querySelector('#signin-identifier')?.focus()
   }
 
   function renderRegister() {

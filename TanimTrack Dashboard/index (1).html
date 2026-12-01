@@ -6,23 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TanimTrack | Home Dashboard</title>
   <meta name="application-name" content="TanimTrack">
+  <script type="module" src="../js/dashboard-theme.js?v=dark-mode-1"></script>
   <link rel="icon" href="../track2.png">
-  <link rel="stylesheet" href="../css/responsive-tokens.css">
-  <link rel="stylesheet" href="../css/plant-monitoring.css">
+  <link rel="stylesheet" href="../css/responsive-tokens.css?v=design-polish-1">
+  <link rel="stylesheet" href="../css/plant-monitoring.css?v=20261201-monitoring-layout">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap');
 
     :root {
-      --ink: #17231c;
-      --muted: #778178;
-      --line: #e8ece7;
-      --paper: #fbfcfa;
+      --ink: var(--tb-color-ink, #17231c);
+      --muted: var(--tb-color-muted, #778178);
+      --line: var(--tb-color-border, #dfe8df);
+      --paper: var(--tb-color-page, #fbfcfa);
       --primary-green: var(--tb-color-primary, #397454);
       --dark-green: var(--tb-color-deep, #20563c);
+      --action-green: var(--tb-color-action, #25865f);
       --light-green: var(--tb-color-light, #e3f1df);
       --soft-green: var(--tb-color-soft, #f1f8ef);
       --green: var(--primary-green);
-      --lime: #b7d982;
+      --lime: var(--tb-color-accent, #91d45e);
       --deep: var(--dark-green);
       --soft: var(--soft-green);
       --page-pad: var(--tb-page-padding, 16px);
@@ -44,7 +46,7 @@
       min-height: 100vh;
       background: var(--paper);
       color: var(--ink);
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--tb-font-body, 'DM Sans', sans-serif);
       overflow-x: hidden;
       scrollbar-width: none;
     }
@@ -54,6 +56,16 @@
       color: inherit;
       border: 0;
       cursor: pointer;
+      transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    :where(button, a, input, select, textarea):focus-visible {
+      outline: 2px solid var(--tb-color-accent, #91d45e);
+      outline-offset: 3px;
     }
 
     .phone-frame {
@@ -263,11 +275,13 @@
 
     .eyebrow {
       margin: 0 0 2px;
-      font-size: 9px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .welcome h1 {
-      font: 800 clamp(16px, 4.35vw, 17px) 'Manrope', sans-serif;
+      font: 800 clamp(19px, 4.6vw, 22px)/1.2 var(--tb-font-heading, 'Manrope', sans-serif);
       margin: 0 0 2px;
       letter-spacing: -.4px;
     }
@@ -278,8 +292,9 @@
 
     .sub {
       margin: 0;
-      color: #657068;
-      font-size: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
     }
 
     .home-featured {
@@ -288,7 +303,7 @@
       overflow: hidden;
       border-radius: 18px;
       background: transparent;
-      box-shadow: 0 7px 18px rgba(39, 95, 53, .16);
+      box-shadow: var(--tb-shadow-card, 0 2px 8px rgba(35, 63, 36, .06));
       touch-action: none;
       user-select: none;
       cursor: grab;
@@ -354,7 +369,7 @@
       border-radius: 999px;
       color: #356944;
       background: #edf7e7;
-      font-size: 8px;
+      font-size: 10px;
       font-weight: 800;
     }
 
@@ -369,19 +384,19 @@
       max-width: 205px;
       margin: 6px 0 12px;
       color: #d9edda;
-      font-size: 9px;
-      line-height: 13px;
+      font-size: 11px;
+      line-height: 1.45;
     }
 
     .home-slide-action {
       display: inline-flex;
       align-items: center;
-      min-height: 29px;
+      min-height: 40px;
       padding: 0 11px;
       border-radius: 999px;
       color: #255d3e;
       background: #fff;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 800;
       box-shadow: 0 3px 8px rgba(8, 46, 26, .14);
     }
@@ -1927,8 +1942,13 @@
     }
 
     .farm-log-summary-card {
+      display: grid;
+      grid-template-rows: 28px minmax(36px, auto) minmax(24px, auto) auto;
+      align-content: stretch;
+      gap: 4px;
       min-width: 0;
-      padding: 9px 7px 8px;
+      min-height: 132px;
+      padding: 12px 9px;
       border: 1px solid #e8efe6;
       border-radius: 12px;
       background: #fff;
@@ -1938,9 +1958,9 @@
 
     .farm-log-summary-icon {
       display: grid;
-      width: 22px;
-      height: 22px;
-      margin: 0 auto 4px;
+      width: 26px;
+      height: 26px;
+      margin: 0 auto;
       place-items: center;
       border-radius: 7px;
       background: #e5f1e4;
@@ -1959,16 +1979,90 @@
     }
 
     .farm-log-summary-card strong {
-      display: block;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
       color: #274d36;
-      font-size: 14px;
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .farm-log-summary-card small {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      color: #7c897f;
+      font-size: 10px;
+      line-height: 1.35;
+      text-align: center;
+      overflow-wrap: anywhere;
     }
 
     .farm-log-summary-card span:last-child {
       display: block;
-      margin-top: 2px;
+      align-self: end;
+      margin-top: 0;
       color: #8a948b;
-      font-size: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .farm-log-summary-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 7px;
+      margin: 0 0 8px;
+    }
+
+    .farm-log-summary-controls label {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #69776c;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .farm-log-summary-controls select {
+      width: 100%;
+      min-width: 0;
+      min-height: var(--tb-control-height, 44px);
+      padding: 7px 9px;
+      border: 1px solid #dfe7df;
+      border-radius: 9px;
+      color: #304337;
+      background: #fff;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    .record-harvest-button {
+      min-height: var(--tb-control-height, 44px);
+      padding: 0 11px;
+      border: 1px solid #d5e6d5;
+      border-radius: 10px;
+      color: #276348;
+      background: #f2f8f0;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .record-harvest-button:hover,
+    .record-harvest-button:focus-visible {
+      background: #e5f1e4;
+    }
+
+    .record-harvest-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
     }
 
     .farm-activities-heading {
@@ -1998,19 +2092,25 @@
     }
 
     .farm-log-filters::-webkit-scrollbar {
-      display: none;
+      height: 4px;
+    }
+
+    .farm-log-filters::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: #bdd0bd;
     }
 
     .farm-log-filter {
       flex: 0 0 auto;
-      min-height: 27px;
-      padding: 0 11px;
+      min-height: 40px;
+      padding: 0 13px;
       border: 1px solid #e0e8de;
       border-radius: 999px;
       color: #435548;
       background: #fff;
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
+      transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
     }
 
     .farm-log-filter.selected {
@@ -2031,11 +2131,12 @@
 
     .farm-log-card {
       display: grid;
-      grid-template-columns: 35px minmax(0, 1fr) 14px;
+      grid-template-columns: 40px minmax(0, 1fr) 14px;
       align-items: center;
       gap: 9px;
       min-width: 0;
-      padding: 10px 9px;
+      min-height: 72px;
+      padding: 10px 12px;
       border: 1px solid #e8eee6;
       border-radius: 13px;
       background: #fff;
@@ -2045,14 +2146,14 @@
     .farm-log-date {
       position: relative;
       display: grid;
-      width: 35px;
-      height: 35px;
+      width: 40px;
+      height: 40px;
       place-items: center;
       align-content: center;
       border-radius: 9px;
       color: #397454;
       background: #e6f2e5;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       line-height: 12px;
     }
@@ -2094,16 +2195,16 @@
     .farm-log-copy strong {
       display: block;
       color: #263d2c;
-      font-size: 10px;
-      line-height: 13px;
+      font-size: 12px;
+      line-height: 1.35;
       overflow-wrap: anywhere;
     }
 
     .farm-log-copy p {
       margin: 3px 0 5px;
       color: #7d887f;
-      font-size: 8px;
-      line-height: 11px;
+      font-size: 10px;
+      line-height: 1.4;
       overflow-wrap: anywhere;
     }
 
@@ -2113,7 +2214,7 @@
       border-radius: 999px;
       color: #4d8b52;
       background: #e3f1df;
-      font-size: 7px;
+      font-size: 9px;
       font-weight: 800;
     }
 
@@ -2149,7 +2250,7 @@
     .farm-log-add {
       display: block;
       width: 100%;
-      min-height: 39px;
+      min-height: var(--tb-control-height, 44px);
       margin-top: 12px;
       border-radius: 999px;
       color: #fff;
@@ -2710,6 +2811,32 @@
     .community-bottom-nav .nav-icon {
       height: 20px;
       font-size: 16px;
+    }
+
+    .community-bottom-nav .nav-icon svg,
+    .new-bottom-nav .nav-icon svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+
+    .community-bottom-nav button[data-community-nav="profile"]:hover,
+    .community-bottom-nav button[data-community-nav="profile"]:focus-visible,
+    .new-bottom-nav button[data-route="profile"]:hover,
+    .new-bottom-nav button[data-route="profile"]:focus-visible {
+      color: #397454;
+    }
+
+    .community-bottom-nav button[data-community-nav="profile"]:focus-visible,
+    .new-bottom-nav button[data-route="profile"]:focus-visible {
+      outline: 2px solid #9cbea0;
+      outline-offset: -2px;
+      border-radius: 10px;
+    }
+
+    .community-bottom-nav button[data-community-nav="profile"]:active,
+    .new-bottom-nav button[data-route="profile"]:active {
+      transform: translateY(1px);
     }
 
     .community-bottom-nav button.active .nav-icon {
@@ -6173,10 +6300,614 @@
         font-size: 12px;
       }
     }
+
+    .screen-title {
+      color: var(--dark-green);
+      font-family: var(--tb-font-heading, Manrope, sans-serif);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .screen-title a {
+      color: var(--action-green);
+      font-size: 11px;
+    }
+
+    .forecast-card,
+    .farm-log-summary-card,
+    .farm-log-card,
+    .community-card,
+    .profile-card,
+    .profile-settings-card,
+    .profile-information-grid > div,
+    .profile-preference-card,
+    .home-card,
+    .guide-topic-card,
+    .activity-modal-card,
+    .notification-card,
+    .history-card {
+      border-color: var(--line);
+      border-radius: var(--tb-card-radius, 14px);
+      box-shadow: var(--tb-shadow-card, 0 2px 8px rgba(35, 63, 36, .06));
+    }
+
+    .farm-logs-screen,
+    .community-screen {
+      background: var(--paper);
+    }
+
+    .forecast-card.today {
+      border-color: var(--action-green);
+      background: var(--action-green);
+      box-shadow: var(--tb-shadow-card, 0 2px 8px rgba(35, 63, 36, .06));
+    }
+
+    .farm-log-summary-card span:last-child,
+    .farm-log-copy p,
+    .farm-log-category,
+    .community-heading p,
+    .community-report-copy span,
+    .community-filters .community-filter,
+    .community-meta,
+    .community-card p,
+    .community-engagement {
+      font-size: 10px;
+    }
+
+    .farm-log-copy strong,
+    .community-report-copy strong,
+    .community-card h2 {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .farm-activities-heading h2 {
+      font-size: 15px;
+    }
+
+    .farm-activities-heading p {
+      font-size: 11px;
+    }
+
+    .registered-plants-heading {
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .registered-plants-heading > div {
+      min-width: 0;
+    }
+
+    .registered-plants-heading h2 {
+      margin: 0;
+      color: var(--dark-green);
+      font: 800 17px/1.3 var(--tb-font-heading, Manrope, sans-serif);
+    }
+
+    .registered-plants-heading p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .register-plant-button {
+      display: inline-flex;
+      min-height: var(--tb-control-height, 44px);
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 13px;
+      border: 1px solid var(--action-green);
+      border-radius: var(--tb-control-radius, 10px);
+      color: #fff;
+      background: var(--action-green);
+      font: 700 11px/1.2 var(--tb-font-body, 'DM Sans', sans-serif);
+      white-space: nowrap;
+      transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+    }
+
+    .register-plant-button:hover,
+    .farm-log-add:hover,
+    .scan-plant-button:hover {
+      border-color: var(--tb-color-action-hover, #176044);
+      background: var(--tb-color-action-hover, #176044);
+    }
+
+    .registered-plants-list {
+      display: grid;
+      min-width: 0;
+      gap: 10px;
+    }
+
+    .registered-plant-item {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--tb-card-radius, 14px);
+      background: var(--tb-color-surface, #fff);
+      box-shadow: var(--tb-shadow-card, 0 2px 8px rgba(35, 63, 36, .06));
+    }
+
+    .registered-plant-card {
+      appearance: none;
+      display: grid;
+      min-width: 0;
+      min-height: 74px;
+      grid-template-columns: 58px minmax(0, 1fr) 12px;
+      align-items: center;
+      gap: 10px;
+      padding: 4px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color .16s ease;
+    }
+
+    .registered-plant-card:hover {
+      background: var(--soft-green);
+    }
+
+    .registered-plant-image,
+    .registered-plant-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      overflow: hidden;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--primary-green);
+      background: var(--soft-green);
+      object-fit: cover;
+    }
+
+    .registered-plant-icon {
+      font-size: 24px;
+    }
+
+    .registered-plant-copy {
+      display: grid;
+      min-width: 0;
+      gap: 3px;
+    }
+
+    .registered-plant-copy strong {
+      color: var(--dark-green);
+      font: 800 14px/1.3 var(--tb-font-heading, Manrope, sans-serif);
+      overflow-wrap: anywhere;
+    }
+
+    .registered-plant-copy small {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .registered-plant-copy .plant-card-health {
+      width: fit-content;
+      max-width: 100%;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--tb-color-muted, #778178);
+      background: #f0f3f0;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .registered-plant-copy .plant-card-health.is-healthy {
+      color: var(--tb-color-success, #20563c);
+      background: var(--tb-color-success-soft, #e3f1df);
+    }
+
+    .registered-plant-copy .plant-card-health.is-attention {
+      color: var(--tb-color-warning, #805d1e);
+      background: var(--tb-color-warning-soft, #fff5df);
+    }
+
+    .registered-plant-copy .plant-card-health.is-uncertain,
+    .registered-plant-copy .plant-card-health.is-unavailable {
+      color: var(--tb-color-muted, #778178);
+      background: #f0f3f0;
+    }
+
+    .registered-plant-chevron {
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .registered-plant-edit {
+      min-width: 58px;
+      min-height: var(--tb-control-height, 44px);
+      padding: 0 10px;
+      border: 1px solid var(--tb-color-border, #dfe8df);
+      border-radius: var(--tb-control-radius, 10px);
+      color: var(--dark-green);
+      background: var(--soft-green);
+      font: 700 11px/1.2 var(--tb-font-body, 'DM Sans', sans-serif);
+      cursor: pointer;
+      transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+    }
+
+    .registered-plant-edit:hover {
+      border-color: var(--action-green);
+      background: var(--light-green);
+    }
+
+    .registered-plant-edit:active,
+    .register-plant-button:active,
+    .farm-log-filter:active,
+    .farm-log-add:active {
+      transform: translateY(1px);
+    }
+
+    .registered-plants-empty {
+      margin: 0;
+      padding: 16px;
+      border: 1px dashed var(--line);
+      border-radius: var(--tb-card-radius, 14px);
+      color: var(--muted);
+      background: var(--tb-color-surface-soft, #f9fcf8);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .registered-plants-feedback {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .farm-logs-screen :is(button, a, input, select):focus-visible {
+      outline: 2px solid var(--tb-color-focus, #25865f);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--tb-color-focus-soft, rgba(37, 134, 95, .2));
+    }
+
+    .farm-log-filter,
+    .community-filter {
+      min-height: var(--tb-control-height, 44px);
+      border-radius: var(--tb-control-radius, 10px);
+      font-size: 11px;
+    }
+
+    .farm-log-add {
+      min-height: var(--tb-control-height, 44px);
+      border-radius: var(--tb-control-radius, 10px);
+      background: var(--action-green);
+      box-shadow: var(--tb-shadow-card, 0 2px 8px rgba(35, 63, 36, .06));
+      font-size: 12px;
+    }
+
+    .farm-log-add:hover,
+    .community-report-button:hover {
+      background: var(--tb-color-action-hover, #176044);
+    }
+
+    .farm-log-filter.selected,
+    .community-filter.selected {
+      border-color: var(--action-green);
+      background: var(--action-green);
+    }
+
+    .community-report {
+      border-color: var(--line);
+      border-radius: var(--tb-card-radius, 14px);
+      background: var(--soft-green);
+    }
+
+    .community-report::after {
+      content: none;
+    }
+
+    .community-report-icon,
+    .community-report-button {
+      background: var(--action-green);
+    }
+
+    .community-report-button {
+      width: 40px;
+      height: 40px;
+      flex-basis: 40px;
+      border-radius: 50%;
+    }
+
+    .community-badge {
+      font-size: 9px;
+    }
+
+    .profile-head {
+      height: auto;
+      min-height: 196px;
+      padding: 18px var(--page-pad, 16px) 20px;
+      gap: 0;
+      border-radius: 0 0 24px 24px;
+      background: linear-gradient(150deg, var(--tb-color-chat-header-start, #1f7654), var(--tb-color-chat-header-end, #075038));
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      margin: 0 0 10px;
+      border: 2px solid rgba(255, 255, 255, .72);
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      font-family: var(--tb-font-heading, Manrope, sans-serif);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .16s ease, transform .16s ease;
+    }
+
+    .profile-avatar > svg {
+      width: 27px;
+      height: 27px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    .profile-avatar > img {
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .profile-avatar:hover {
+      border-color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .profile-avatar:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .profile-head h1 {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      color: #fff;
+      font-family: var(--tb-font-heading, Manrope, sans-serif);
+      font-size: clamp(18px, 4.5vw, 21px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .profile-head p {
+      width: min(100%, 360px);
+      margin: 0;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .profile-head .profile-location {
+      margin-top: 5px;
+      color: #e7f4e8;
+      font-size: 13px;
+    }
+
+    #profile-screen .profile-head h1 {
+      font-size: clamp(18px, 4.5vw, 21px);
+    }
+
+    #profile-screen .profile-head .profile-location {
+      font-size: 13px;
+    }
+
+    .profile-head .profile-membership {
+      margin-top: 4px;
+      color: #c5dfca;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    #profile-screen .profile-head .profile-membership,
+    #profile-screen .profile-head .profile-picture-feedback {
+      font-size: 11px;
+    }
+
+    .profile-head .profile-picture-feedback {
+      min-height: 0;
+      margin-top: 5px;
+      color: #e7f4e8;
+      font-size: 11px;
+    }
+
+    .profile-head .profile-picture-feedback[data-kind="error"] {
+      color: #ffe0dc;
+    }
+
+    .profile-settings-card {
+      border: 1px solid var(--line);
+      background: var(--tb-color-surface, #fff);
+    }
+
+    #profile-screen .profile-settings-section {
+      margin-top: 20px;
+      padding-right: 16px;
+      padding-left: 16px;
+    }
+
+    #profile-screen .profile-settings-section > .screen-title {
+      margin-bottom: 10px;
+      color: var(--dark-green);
+      font-size: 11px;
+      letter-spacing: .1em;
+    }
+
+    .profile-accordion-item,
+    .profile-settings-card .profile-row {
+      border-color: var(--line);
+    }
+
+    .profile-accordion-trigger,
+    .profile-settings-card .profile-row {
+      color: var(--ink);
+    }
+
+    .profile-accordion-trigger,
+    .profile-settings-card .profile-row {
+      min-height: 60px;
+      padding-right: 14px;
+      padding-left: 14px;
+      gap: 12px;
+    }
+
+    .profile-accordion-trigger:hover,
+    .profile-accordion-trigger[aria-expanded="true"],
+    .profile-settings-card .profile-row:hover,
+    .profile-settings-card .profile-row:active {
+      background: var(--soft-green);
+    }
+
+    .profile-accordion-trigger:focus-visible,
+    .profile-settings-card .profile-row:focus-visible {
+      outline-color: var(--tb-color-accent, #91d45e);
+    }
+
+    .profile-accordion-title {
+      color: var(--dark-green);
+      font-family: var(--tb-font-heading, Manrope, sans-serif);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .profile-settings-card .row-icon,
+    .profile-settings-card .profile-row:nth-child(2) .row-icon,
+    .profile-settings-card .profile-row:nth-child(3) .row-icon {
+      color: var(--action-green);
+      background: var(--light-green);
+    }
+
+    .profile-settings-card .row-label {
+      min-width: 0;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    #profile-screen .profile-settings-card .row-label {
+      font-size: 13px;
+    }
+
+    .profile-settings-card .row-value {
+      font-size: 11px;
+    }
+
+    .profile-settings-card .row-icon {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+      border-radius: 11px;
+    }
+
+    .profile-information-actions button,
+    .profile-picture-control button,
+    .profile-preference-card > button,
+    .profile-editor-contact button {
+      min-height: 40px;
+      border-color: var(--line);
+      border-radius: var(--tb-control-radius, 10px);
+      background: var(--soft-green);
+      color: var(--dark-green);
+      font-size: 11px;
+    }
+
+    .profile-information-actions button:hover,
+    .profile-picture-control button:hover,
+    .profile-preference-card > button:hover,
+    .profile-editor-contact button:hover {
+      background: var(--light-green);
+    }
+
+    .profile-editor-grid input,
+    .profile-editor-grid select,
+    .profile-preference-card select {
+      min-height: var(--tb-control-height, 44px);
+      border-color: var(--line);
+      border-radius: var(--tb-control-radius, 10px);
+      font-family: var(--tb-font-body, 'DM Sans', sans-serif);
+    }
+
+    .profile-editor-contact > div,
+    .profile-editor-fieldset,
+    .profile-editor-plants,
+    .profile-account-summary > div,
+    .profile-preference-card {
+      border-color: var(--line);
+      border-radius: var(--tb-control-radius, 10px);
+      background: var(--tb-color-surface-soft, #f9fcf8);
+    }
+
+    .profile-editor-options input,
+    .profile-toggle input {
+      accent-color: var(--action-green);
+    }
+
+    .profile-editor-section h3,
+    .profile-info-group h3 {
+      color: var(--dark-green);
+    }
+
+    .profile-editor-modal .modal-actions {
+      border-color: var(--line);
+      background: var(--tb-color-surface, #fff);
+    }
+
+    @media (max-width: 420px) {
+      .community-report-button {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+      }
+
+      .profile-head {
+        min-height: 188px;
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .profile-accordion-trigger,
+      .profile-settings-card .profile-row {
+        min-height: 58px;
+        padding-right: 11px;
+        padding-left: 11px;
+      }
+
+      .profile-settings-card .row-icon {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+      }
+    }
   </style>
-  <link rel="stylesheet" href="../css/watering-schedule.css">
-  <link rel="stylesheet" href="../css/farm-reports.css">
-  <link rel="stylesheet" href="../css/chat-widget.css">
+  <link rel="stylesheet" href="../css/watering-schedule.css?v=care-calendar-overdue-1">
+  <link rel="stylesheet" href="../css/farm-reports.css?v=design-polish-1">
+  <link rel="stylesheet" href="../css/chat-widget.css?v=design-polish-1">
+  <link rel="stylesheet" href="../css/dashboard-theme.css?v=dark-mode-1">
 </head>
 
 <body>
@@ -6367,9 +7098,11 @@
         </section>
       </section>
       <section class="new-screen" id="profile-screen">
-        <div class="profile-head"><span class="profile-avatar">♙</span>
+        <div class="profile-head"><span class="profile-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.5 7-5.5s6.3 2 7 5.5"></path></svg></span>
           <h1>Loading profile…</h1>
-          <p>Loading account information…</p>
+          <p class="profile-location">Loading account information…</p>
+          <p class="profile-membership" hidden></p>
+          <p class="profile-picture-feedback" id="profile-picture-feedback" role="status" aria-live="polite"></p>
         </div>
         <section class="profile-section profile-settings-section" aria-labelledby="profile-settings-title">
           <div class="screen-title"><span id="profile-settings-title">SETTINGS</span></div>
@@ -6512,7 +7245,7 @@
             data-community-nav="farm-logs"><span class="nav-icon">♧</span><span>My Farm</span></button><button
             class="active" type="button" data-community-nav="community-alerts"><span
               class="nav-icon">♧</span><span>Community Alerts</span></button><button type="button"
-            data-community-nav="profile"><span class="nav-icon">♙</span><span>Profile</span></button></nav>
+            data-community-nav="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button></nav>
       </section>
       <section class="new-screen watering-screen" id="watering-screen" aria-labelledby="watering-title">
         <header class="watering-header">
@@ -6667,13 +7400,18 @@
           </div>
           <button class="scan-plant-button" id="scan-plant-button" type="button">Scan Plant</button>
         </section>
+        <div class="farm-log-summary-controls">
+          <label for="garden-summary-plant">Plant statistics</label>
+          <select id="garden-summary-plant" aria-label="Choose a plant for garden statistics"></select>
+          <button type="button" class="record-harvest-button" id="record-harvest-button">Record harvest</button>
+        </div>
         <div class="farm-log-summary" aria-label="Garden log summary">
           <div class="farm-log-summary-card"><span class="farm-log-summary-icon"
-              aria-hidden="true">⚖</span><strong>—</strong><span>Last yield</span></div>
+              aria-hidden="true">⚖</span><strong id="garden-last-yield">Loading…</strong><small id="garden-last-yield-date"></small><span>Last yield</span></div>
           <div class="farm-log-summary-card"><span class="farm-log-summary-icon"
-              aria-hidden="true">♧</span><strong>—</strong><span>Since plant</span></div>
+              aria-hidden="true">♧</span><strong id="garden-since-plant">Loading…</strong><small id="garden-since-plant-context"></small><span>Since plant</span></div>
           <div class="farm-log-summary-card"><span class="farm-log-summary-icon"
-              aria-hidden="true">⌛</span><strong>—</strong><span>To harvest</span></div>
+              aria-hidden="true">⌛</span><strong id="garden-to-harvest">Loading…</strong><small id="garden-to-harvest-context"></small><span>To harvest</span></div>
         </div>
         <section class="registered-plants" aria-labelledby="registered-plants-title">
           <div class="registered-plants-heading">
@@ -6741,7 +7479,7 @@
             class="nav-icon">⌾</span><span>Scan</span></button><button class="add-nav-item" type="button"><span
             class="add">+</span><span class="add-label">Add</span></button><button data-route="climate"><span
             class="nav-icon">⌁</span><span>Climate</span></button><button data-route="profile"><span
-            class="nav-icon">♙</span><span>Profile</span></button></nav>
+            class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button></nav>
       <span class="home-indicator" aria-hidden="true"></span>
     </main>
   </div>
@@ -6875,6 +7613,8 @@
       const dashboardActivityFeedback = document.getElementById('dashboard-activity-feedback');
       const registeredPlantsList = document.getElementById('registered-plants-list');
       const registeredPlantsFeedback = document.getElementById('registered-plants-feedback');
+      const gardenSummaryPlant = document.getElementById('garden-summary-plant');
+      const recordHarvestButton = document.getElementById('record-harvest-button');
       let selectedFarmLogFilter = 'all';
       let farmActivityRequestPending = false;
       let farmActivitySaving = false;
@@ -6890,6 +7630,7 @@
       let plantsLoading = false;
       let plantsLoadPromise = null;
       let plantRegistrationSaving = false;
+      let plantUpdateSaving = false;
       let previousRoute = '';
       const modal = (title, body, actions = '') => { const backdrop = document.createElement('div'); backdrop.className = 'modal-backdrop'; backdrop.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h2>${title}</h2>${body}<div class="modal-actions">${actions || '<button class="secondary" data-close>Close</button>'}</div></div>`; document.body.appendChild(backdrop); backdrop.addEventListener('click', (event) => { if (event.target === backdrop || event.target.closest('[data-close]')) backdrop.remove(); }); return backdrop; };
       const notifications = [];
@@ -6904,7 +7645,11 @@
         const time = new Intl.DateTimeFormat(appLocale(), {
           dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila',
         }).format(new Date(`${notification.created_at.replace(' ', 'T')}Z`));
-        const route = notification.module === 'watering'
+        const careTaskNotification = ['watering_due', 'watering_overdue', 'watering_reminder', 'fertilizer_due', 'fertilizer_overdue'].includes(notification.type)
+          && notification.related_record_id && notification.scheduled_at;
+        const route = careTaskNotification
+          ? `data-open-watering="true" data-care-task-id="${notificationEscape(notification.related_record_id)}" data-scheduled-at="${notificationEscape(notification.scheduled_at)}"`
+          : notification.module === 'watering'
           ? 'data-open-watering="true"'
           : notification.module === 'climate'
             ? 'data-open-climate="true"'
@@ -6974,7 +7719,19 @@
           card.classList.remove('unread');
           card.querySelector('.notification-unread')?.remove();
           updateNotificationBadge();
-          if (card.dataset.openWatering === 'true') { closeNotifications(); location.hash = 'watering'; }
+          if (card.dataset.openWatering === 'true') {
+            closeNotifications();
+            const record = savedNotifications.find((item) => String(item.id) === card.dataset.notificationId);
+            if (record && window.TanimTrackWatering?.openNotification) {
+              window.TanimTrackWatering.openNotification({
+                ...record,
+                related_record_id: card.dataset.careTaskId || record.related_record_id,
+                scheduled_at: card.dataset.scheduledAt || record.scheduled_at,
+              });
+            } else {
+              location.hash = 'watering';
+            }
+          }
           else if (card.dataset.openClimate === 'true') { closeNotifications(); location.hash = 'climate'; }
           else if (card.dataset.openChecklist) {
             const record = savedNotifications.find((item) => String(item.id) === card.dataset.notificationId);
@@ -7820,11 +8577,167 @@
         }
       };
       const plantMeasurementLabel = (value) => Number(value).toLocaleString(appLocale(), { maximumFractionDigits: 2 });
+      const gardenDateUtc = (value) => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').slice(0, 10));
+        if (!match) return null;
+        const year = Number(match[1]);
+        const month = Number(match[2]) - 1;
+        const day = Number(match[3]);
+        const timestamp = Date.UTC(year, month, day);
+        const parsed = new Date(timestamp);
+        return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month && parsed.getUTCDate() === day
+          ? timestamp
+          : null;
+      };
+      const gardenTodayUtc = () => {
+        const today = new Date();
+        return Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      };
+      const formatGardenDuration = (days) => {
+        if (days === 0) return 'Today';
+        if (days < 30) return `${days} day${days === 1 ? '' : 's'}`;
+        const start = new Date(gardenTodayUtc() - days * 86400000);
+        const today = new Date(gardenTodayUtc());
+        let months = (today.getUTCFullYear() - start.getUTCFullYear()) * 12
+          + today.getUTCMonth() - start.getUTCMonth()
+          - (today.getUTCDate() < start.getUTCDate() ? 1 : 0);
+        months = Math.max(1, months);
+        if (months < 12) return `${months} month${months === 1 ? '' : 's'}`;
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        return remainingMonths
+          ? `${years} year${years === 1 ? '' : 's'}, ${remainingMonths} month${remainingMonths === 1 ? '' : 's'}`
+          : `${years} year${years === 1 ? '' : 's'}`;
+      };
+      const harvestRecordsForPlant = (plant) => {
+        const normalizedName = String(plant.name || '').trim().toLocaleLowerCase();
+        const sameNameCount = registeredPlants.filter(
+          (item) => String(item.name || '').trim().toLocaleLowerCase() === normalizedName,
+        ).length;
+        return farmActivities
+          .filter((activity) => activity.type === 'Harvest' && (
+            String(activity.plant_id || '') === String(plant.id)
+            || (!activity.plant_id && sameNameCount === 1
+              && String(activity.related || '').trim().toLocaleLowerCase() === normalizedName)
+          ))
+          .sort((first, second) => `${second.date || ''} ${second.created_at || ''}`.localeCompare(`${first.date || ''} ${first.created_at || ''}`));
+      };
+      const renderGardenSummary = () => {
+        const previousPlantId = gardenSummaryPlant.value;
+        gardenSummaryPlant.innerHTML = registeredPlants.length
+          ? registeredPlants.map((plant) => `<option value="${escapeHtml(plant.id)}">${escapeHtml(plant.name)}</option>`).join('')
+          : `<option value="">${homePlantsState === 'error' ? 'Plants unavailable' : homePlantsState === 'ready' ? 'No plants registered' : 'Loading plants…'}</option>`;
+        const selectedPlant = registeredPlants.find((plant) => plant.id === previousPlantId) || registeredPlants[0] || null;
+        gardenSummaryPlant.value = selectedPlant?.id || '';
+        gardenSummaryPlant.disabled = !selectedPlant;
+        recordHarvestButton.disabled = !selectedPlant;
+        const linkedHarvests = selectedPlant && homeActivitiesState === 'ready'
+          ? harvestRecordsForPlant(selectedPlant)
+          : [];
+        const latestHarvest = linkedHarvests[0] || null;
+        const latestHarvestDate = latestHarvest ? gardenDateUtc(latestHarvest.date) : null;
+
+        const lastYield = document.getElementById('garden-last-yield');
+        const lastYieldDate = document.getElementById('garden-last-yield-date');
+        const sincePlant = document.getElementById('garden-since-plant');
+        const sincePlantContext = document.getElementById('garden-since-plant-context');
+        const toHarvest = document.getElementById('garden-to-harvest');
+        const toHarvestContext = document.getElementById('garden-to-harvest-context');
+        if (!selectedPlant) {
+          lastYield.textContent = homeActivitiesState === 'error' ? 'Unavailable' : homeActivitiesState === 'loading' ? 'Loading…' : 'No plant selected';
+          lastYieldDate.textContent = '';
+          sincePlant.textContent = homePlantsState === 'error' ? 'Unavailable' : homePlantsState === 'loading' ? 'Loading…' : 'Not recorded';
+          sincePlantContext.textContent = '';
+          toHarvest.textContent = homePlantsState === 'error' ? 'Unavailable' : homePlantsState === 'loading' ? 'Loading…' : 'Not estimated';
+          toHarvestContext.textContent = '';
+          return;
+        }
+
+        if (homeActivitiesState === 'loading') {
+          lastYield.textContent = 'Loading…';
+          lastYieldDate.textContent = '';
+        } else if (homeActivitiesState === 'error') {
+          lastYield.textContent = 'Unavailable';
+          lastYieldDate.textContent = 'Could not load harvest records';
+        } else {
+          if (!latestHarvest) {
+            lastYield.textContent = 'No harvest yet';
+            lastYieldDate.textContent = '';
+          } else {
+            const quantity = Number(latestHarvest.harvest_quantity);
+            lastYield.textContent = latestHarvest.harvest_quantity !== '' && Number.isFinite(quantity)
+              ? `${new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 3 }).format(quantity)}${latestHarvest.harvest_unit ? ` ${latestHarvest.harvest_unit}` : ''}`
+              : 'Harvest recorded';
+            lastYieldDate.textContent = latestHarvest.date
+              ? `Recorded ${farmActivityDateLabel(latestHarvest.date)}`
+              : 'Date not recorded';
+          }
+        }
+
+        const today = gardenTodayUtc();
+        const plantedAt = gardenDateUtc(selectedPlant.planted_on);
+        const registeredAt = gardenDateUtc(selectedPlant.created_at);
+        const ageDate = plantedAt ?? registeredAt;
+        if (ageDate === null) {
+          sincePlant.textContent = 'Date not recorded';
+          sincePlantContext.textContent = 'Add a planting date to track age';
+        } else {
+          const ageDays = Math.floor((today - ageDate) / 86400000);
+          if (ageDays < 0) {
+            sincePlant.textContent = 'Not planted yet';
+          } else {
+            sincePlant.textContent = formatGardenDuration(ageDays);
+          }
+          sincePlantContext.textContent = plantedAt === null ? 'Since registration (planting date not set)' : 'Since planting';
+        }
+
+        if (homeActivitiesState === 'loading') {
+          toHarvest.textContent = 'Loading…';
+          toHarvestContext.textContent = 'Checking harvest records';
+        } else if (homeActivitiesState === 'error') {
+          toHarvest.textContent = 'Unavailable';
+          toHarvestContext.textContent = 'Could not load harvest records';
+        } else if (plantedAt === null) {
+          toHarvest.textContent = selectedPlant.planted_on ? 'Invalid planting date' : 'Planting date needed';
+          toHarvestContext.textContent = 'Set the actual planting date';
+        } else if (plantedAt > today) {
+          toHarvest.textContent = 'Planting date is upcoming';
+          toHarvestContext.textContent = 'Maturity countdown starts on planting date';
+        } else if (latestHarvestDate !== null
+          && latestHarvestDate >= plantedAt
+          && latestHarvestDate <= today) {
+          toHarvest.textContent = 'Harvest recorded';
+          toHarvestContext.textContent = 'Next harvest needs a repeat-cycle estimate';
+        } else if (!Number.isInteger(Number(selectedPlant.estimated_maturity_days))
+          || Number(selectedPlant.estimated_maturity_days) < 1
+          || Number(selectedPlant.estimated_maturity_days) > 65535) {
+          toHarvest.textContent = 'Not estimated';
+          toHarvestContext.textContent = 'Add an estimated maturity duration';
+        } else {
+          const maturityDays = Number(selectedPlant.estimated_maturity_days);
+          const daysRemaining = maturityDays - Math.floor((today - plantedAt) / 86400000);
+          toHarvest.textContent = daysRemaining > 0
+            ? `${daysRemaining} day${daysRemaining === 1 ? '' : 's'}`
+            : daysRemaining === 0
+              ? 'Ready today'
+              : `Overdue by ${Math.abs(daysRemaining)} day${Math.abs(daysRemaining) === 1 ? '' : 's'}`;
+          toHarvestContext.textContent = `Grower estimate: ${maturityDays} days from planting`;
+        }
+      };
       const renderRegisteredPlants = () => {
         registeredPlantsList.innerHTML = registeredPlants.length
           ? registeredPlants.map((plant) => {
-            const details = [plant.species, plant.location, plant.planted_on ? `Planted ${plant.planted_on}` : ''].filter(Boolean).join(' · ');
+            const details = [
+              plant.species,
+              plant.location,
+              plant.planted_on ? `Planted ${plant.planted_on}` : '',
+              plant.estimated_maturity_days ? `Maturity estimate ${plant.estimated_maturity_days} days` : '',
+            ].filter(Boolean).join(' · ');
             const latest = plant.latest_scan;
+            const healthStatus = latest?.health_status || 'Not scanned yet';
+            const healthTone = !latest || healthStatus.toLowerCase() === 'uncertain'
+              ? 'is-uncertain'
+              : healthStatus.toLowerCase() === 'healthy' ? 'is-healthy' : 'is-attention';
             const measurements = latest ? [
               latest.leaf_count !== null && latest.leaf_count !== undefined ? `${latest.leaf_count} leaves` : '',
               latest.plant_size_cm !== null && latest.plant_size_cm !== undefined ? `Size ${plantMeasurementLabel(latest.plant_size_cm)} cm` : '',
@@ -7833,7 +8746,7 @@
             const image = latest?.image_url
               ? `<img class="registered-plant-image" src="${escapeHtml(latest.image_url)}" alt="${escapeHtml(`${plant.name} latest scan`)}" loading="lazy">`
               : '<span class="registered-plant-icon" aria-hidden="true">🌱</span>';
-            return `<button class="registered-plant-card" type="button" data-plant-id="${escapeHtml(plant.id)}">${image}<span class="registered-plant-copy"><strong data-i18n-ignore>${escapeHtml(plant.name)}</strong><small data-i18n-ignore>${escapeHtml(details || 'Registered plant')}</small><span class="plant-card-health">${escapeHtml(latest?.health_status || 'Not scanned yet')}</span><small><span>Growth stage: </span>${escapeHtml(plant.growth_stage || 'Not recorded')}</small><small class="plant-card-measurements">Measurements: ${escapeHtml(measurements.length ? measurements.join(' · ') : 'None recorded')}</small><small>Last scan: ${escapeHtml(latest ? plantDateLabel(latest.scanned_at) : 'Not scanned yet')}</small></span><span class="registered-plant-chevron" aria-hidden="true">›</span></button>`;
+            return `<div class="registered-plant-item"><button class="registered-plant-card" type="button" data-plant-id="${escapeHtml(plant.id)}">${image}<span class="registered-plant-copy"><strong data-i18n-ignore>${escapeHtml(plant.name)}</strong><small data-i18n-ignore>${escapeHtml(details || 'Registered plant')}</small><span class="plant-card-health ${healthTone}">${escapeHtml(healthStatus)}</span><small><span>Growth stage: </span>${escapeHtml(plant.growth_stage || 'Not recorded')}</small><small class="plant-card-measurements">Measurements: ${escapeHtml(measurements.length ? measurements.join(' · ') : 'None recorded')}</small><small>Last scan: ${escapeHtml(latest ? plantDateLabel(latest.scanned_at) : 'Not scanned yet')}</small></span><span class="registered-plant-chevron" aria-hidden="true">›</span></button><button class="registered-plant-edit" type="button" data-edit-plant-id="${escapeHtml(plant.id)}" aria-label="Edit ${escapeHtml(plant.name)}">Edit</button></div>`;
           }).join('')
           : '<p class="registered-plants-empty">No registered plants yet. Add a plant to start its individual monitoring history.</p>';
         registeredPlantsList.querySelectorAll('.registered-plant-image').forEach((image) => {
@@ -7847,6 +8760,7 @@
         });
         renderHomePlantTracker();
         renderHomeGardenLog();
+        renderGardenSummary();
       };
       const loadRegisteredPlants = () => {
         if (plantsLoadPromise) return plantsLoadPromise;
@@ -7855,6 +8769,7 @@
           homePlantsState = 'loading';
           renderHomePlantTracker();
           renderHomeGardenLog();
+          renderGardenSummary();
         }
         homePlantsError = '';
         plantsLoadPromise = (async () => {
@@ -7900,7 +8815,7 @@
         if (event.target.closest('a[href="#watering"]')) previousRoute = '';
       });
       const openPlantRegistration = (associateWithActivity = false) => {
-        const backdrop = modal('Register a plant', '<form class="plant-registration-form" id="plant-registration-form"><label for="plant-name">Plant name</label><input id="plant-name" name="name" maxlength="120" placeholder="e.g. North field tomato" required><label for="plant-species">Species or variety <span>(optional)</span></label><input id="plant-species" name="species" maxlength="120" placeholder="e.g. Tomato"><label for="plant-location">Location <span>(optional)</span></label><input id="plant-location" name="location" maxlength="200" placeholder="e.g. Greenhouse bed 2"><label for="plant-planted-on">Planting date <span>(optional)</span></label><input id="plant-planted-on" name="planted_on" type="date"><p class="plant-registration-error" id="plant-registration-error" role="alert"></p></form>', '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="plant-registration-form" id="save-registered-plant">Save plant</button>');
+        const backdrop = modal('Register a plant', '<form class="plant-registration-form" id="plant-registration-form"><label for="plant-name">Plant name</label><input id="plant-name" name="name" maxlength="120" placeholder="e.g. North field tomato" required><label for="plant-species">Species or variety <span>(optional)</span></label><input id="plant-species" name="species" maxlength="120" placeholder="e.g. Tomato"><label for="plant-location">Location <span>(optional)</span></label><input id="plant-location" name="location" maxlength="200" placeholder="e.g. Greenhouse bed 2"><label for="plant-planted-on">Planting date <span>(optional)</span></label><input id="plant-planted-on" name="planted_on" type="date"><label for="plant-maturity-days">Estimated days to maturity from planting <span>(optional)</span></label><input id="plant-maturity-days" name="estimated_maturity_days" type="number" min="1" max="65535" step="1" inputmode="numeric" placeholder="Only enter a known estimate"><p class="plant-registration-error" id="plant-registration-error" role="alert"></p></form>', '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="plant-registration-form" id="save-registered-plant">Save plant</button>');
         const form = backdrop.querySelector('#plant-registration-form');
         const saveButton = backdrop.querySelector('#save-registered-plant');
         const error = backdrop.querySelector('#plant-registration-error');
@@ -7925,6 +8840,7 @@
                 species: String(formData.get('species') || '').trim(),
                 location: String(formData.get('location') || '').trim(),
                 planted_on: String(formData.get('planted_on') || '').trim(),
+                estimated_maturity_days: String(formData.get('estimated_maturity_days') || '').trim(),
               }),
             });
             const result = await response.json();
@@ -7960,6 +8876,56 @@
           }
         });
       };
+      const openPlantEditor = (plant) => {
+        const backdrop = modal('Edit plant details', `<form class="plant-registration-form" id="plant-edit-form"><label for="edit-plant-name">Plant name</label><input id="edit-plant-name" name="name" maxlength="120" value="${escapeHtml(plant.name)}" required><label for="edit-plant-species">Species or variety <span>(optional)</span></label><input id="edit-plant-species" name="species" maxlength="120" value="${escapeHtml(plant.species || '')}"><label for="edit-plant-location">Location <span>(optional)</span></label><input id="edit-plant-location" name="location" maxlength="200" value="${escapeHtml(plant.location || '')}"><label for="edit-plant-planted-on">Planting date <span>(optional)</span></label><input id="edit-plant-planted-on" name="planted_on" type="date" value="${escapeHtml(plant.planted_on || '')}"><label for="edit-plant-maturity-days">Estimated days to maturity from planting <span>(optional)</span></label><input id="edit-plant-maturity-days" name="estimated_maturity_days" type="number" min="1" max="65535" step="1" inputmode="numeric" value="${escapeHtml(plant.estimated_maturity_days ?? '')}" placeholder="Only enter a known estimate"><p class="plant-registration-error" id="plant-edit-error" role="alert"></p></form>`, '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="plant-edit-form" id="save-plant-changes">Save changes</button>');
+        const form = backdrop.querySelector('#plant-edit-form');
+        const saveButton = backdrop.querySelector('#save-plant-changes');
+        const error = backdrop.querySelector('#plant-edit-error');
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (plantUpdateSaving || !form.reportValidity()) return;
+          plantUpdateSaving = true;
+          saveButton.disabled = true;
+          saveButton.textContent = 'Saving…';
+          error.textContent = '';
+          try {
+            const formData = new FormData(form);
+            const response = await fetch('/api/plants.php', {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                id: plant.id,
+                name: String(formData.get('name') || '').trim(),
+                species: String(formData.get('species') || '').trim(),
+                location: String(formData.get('location') || '').trim(),
+                planted_on: String(formData.get('planted_on') || '').trim(),
+                estimated_maturity_days: String(formData.get('estimated_maturity_days') || '').trim(),
+              }),
+            });
+            const result = await response.json();
+            if (response.status === 401) throw new Error('Your session has expired. Sign in again before updating a plant.');
+            if (!response.ok || !result.success || !result.plant) {
+              const fieldErrors = result.errors && Object.values(result.errors);
+              throw new Error(fieldErrors?.join(' ') || result.message || 'Unable to update this plant.');
+            }
+            registeredPlants = registeredPlants.map((item) => item.id === plant.id ? { ...item, ...result.plant } : item);
+            renderRegisteredPlants();
+            window.dispatchEvent(new CustomEvent('tanodbukid:plants-changed'));
+            setRegisteredPlantsFeedback('Plant details updated.', 'success');
+            backdrop.remove();
+          } catch (requestError) {
+            console.error('Unable to update plant:', requestError);
+            error.textContent = requestError.message || 'Unable to update this plant. Please try again.';
+          } finally {
+            plantUpdateSaving = false;
+            if (saveButton.isConnected) {
+              saveButton.disabled = false;
+              saveButton.textContent = 'Save changes';
+            }
+          }
+        });
+      };
       document.getElementById('register-plant-button').addEventListener('click', () => openPlantRegistration());
       document.getElementById('activity-register-plant').addEventListener('click', () => openPlantRegistration(true));
       activityTitleInput.addEventListener('input', () => {
@@ -7972,6 +8938,12 @@
         window.location.href = '/dashboard.html?return_to=farm-logs';
       });
       registeredPlantsList.addEventListener('click', (event) => {
+        const editButton = event.target.closest('[data-edit-plant-id]');
+        if (editButton) {
+          const plantToEdit = registeredPlants.find((item) => item.id === editButton.dataset.editPlantId);
+          if (plantToEdit) openPlantEditor(plantToEdit);
+          return;
+        }
         const card = event.target.closest('[data-plant-id]');
         if (!card) return;
         const plant = registeredPlants.find((item) => item.id === card.dataset.plantId);
@@ -8092,6 +9064,7 @@
         homeActivitiesError = '';
         renderHomeGardenLog();
         renderRecentActivities();
+        renderGardenSummary();
         const requestVersion = ++farmActivityLoadVersion;
         try {
           const response = await fetch('/api/farm-activities.php', {
@@ -8104,6 +9077,7 @@
             farmActivities = [];
             renderFarmLogs(selectedFarmLogFilter);
             renderRecentActivities();
+            renderGardenSummary();
             throw new Error('Your session has expired. Sign in again to view farm activities.');
           }
           if (!response.ok || !result.success || !Array.isArray(result.activities)) {
@@ -8115,6 +9089,7 @@
           renderFarmLogs(selectedFarmLogFilter);
           renderRecentActivities();
           renderHomeGardenLog();
+          renderGardenSummary();
           if (farmLogFeedback.dataset.kind === 'error') setFarmLogFeedback('', '');
           if (dashboardActivityFeedback.dataset.kind === 'error') setDashboardActivityFeedback('', '');
           return true;
@@ -8125,6 +9100,7 @@
           homeActivitiesError = error.message || 'Unable to load farm activities. Please try again.';
           renderRecentActivities();
           renderHomeGardenLog();
+          renderGardenSummary();
           setFarmLogFeedback(error.message || 'Unable to load farm activities. Please try again.', 'error');
           setDashboardActivityFeedback(error.message || 'Unable to load farm activities. Please try again.', 'error');
           return false;
@@ -8149,6 +9125,104 @@
           ? 'Date unavailable'
           : date.toLocaleDateString(appLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
       };
+      const localDateInputValue = () => {
+        const date = new Date();
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      };
+      const openHarvestEntry = () => {
+        if (!registeredPlants.length) {
+          setFarmLogFeedback('Register a plant before adding a harvest record.', 'error');
+          return;
+        }
+        const initialPlantId = registeredPlants.some((plant) => plant.id === gardenSummaryPlant.value)
+          ? gardenSummaryPlant.value
+          : registeredPlants[0].id;
+        const options = registeredPlants.map((plant) => `<option value="${escapeHtml(plant.id)}" ${plant.id === initialPlantId ? 'selected' : ''}>${escapeHtml(plant.name)}</option>`).join('');
+        const backdrop = modal('Record a harvest', `<form class="plant-registration-form" id="harvest-entry-form"><label for="harvest-plant">Plant</label><select id="harvest-plant" name="plant_id" required>${options}</select><label for="harvest-date">Harvest date</label><input id="harvest-date" name="activity_date" type="date" max="${localDateInputValue()}" value="${localDateInputValue()}" required><label for="harvest-quantity">Yield quantity</label><input id="harvest-quantity" name="harvest_quantity" type="number" min="0" max="999999999.999" step="0.001" inputmode="decimal" required><label for="harvest-unit">Unit (for example kg, g, or pieces)</label><input id="harvest-unit" name="harvest_unit" maxlength="40" required><p class="plant-registration-error" id="harvest-entry-error" role="alert"></p></form>`, '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="harvest-entry-form" id="save-harvest-entry">Save harvest</button>');
+        const form = backdrop.querySelector('#harvest-entry-form');
+        const saveButton = backdrop.querySelector('#save-harvest-entry');
+        const error = backdrop.querySelector('#harvest-entry-error');
+        let requestId = '';
+        let requestFingerprint = '';
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (farmActivitySaving || !form.reportValidity()) return;
+          const formData = new FormData(form);
+          const plantId = String(formData.get('plant_id') || '');
+          const plant = registeredPlants.find((item) => item.id === plantId);
+          if (!plant) {
+            error.textContent = 'Choose a registered plant.';
+            return;
+          }
+          const payload = {
+            activity_type: 'Harvest',
+            activity_date: String(formData.get('activity_date') || ''),
+            title: `Harvest · ${plant.name}`,
+            details: '',
+            related_plant: plant.name,
+            plant_id: plant.id,
+            harvest_quantity: String(formData.get('harvest_quantity') || '').trim(),
+            harvest_unit: String(formData.get('harvest_unit') || '').trim(),
+          };
+          const fingerprint = JSON.stringify(payload);
+          farmActivitySaving = true;
+          saveButton.disabled = true;
+          saveButton.textContent = 'Saving…';
+          error.textContent = '';
+          try {
+            if (fingerprint !== requestFingerprint) {
+              requestId = createFarmActivityRequestId();
+              requestFingerprint = fingerprint;
+            }
+            const response = await fetch('/api/farm-activities.php', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ ...payload, request_id: requestId }),
+            });
+            const result = await response.json();
+            if (response.status === 401) throw new Error('Your session has expired. Sign in again before saving a harvest.');
+            if (!response.ok || !result.success || !result.activity) {
+              const fieldErrors = result.errors && Object.values(result.errors);
+              throw new Error(fieldErrors?.join(' ') || result.message || 'Unable to save this harvest.');
+            }
+            farmActivities = [normalizeFarmActivity(result.activity), ...farmActivities.filter((activity) => activity.id !== result.activity.id)]
+              .sort((first, second) => `${second.date || ''} ${second.created_at || ''}`.localeCompare(`${first.date || ''} ${first.created_at || ''}`));
+            homeActivitiesState = 'ready';
+            renderFarmLogs(selectedFarmLogFilter);
+            renderRecentActivities();
+            renderHomeGardenLog();
+            renderGardenSummary();
+            backdrop.remove();
+            const refreshed = await loadFarmActivities(true);
+            setFarmLogFeedback(
+              refreshed ? 'Harvest record saved.' : 'Harvest record saved, but the activity list could not be refreshed.',
+              'success',
+            );
+          } catch (requestError) {
+            console.error('Unable to save harvest record:', requestError);
+            error.textContent = requestError.message || 'Unable to save this harvest. Please try again.';
+          } finally {
+            farmActivitySaving = false;
+            if (saveButton.isConnected) {
+              saveButton.disabled = false;
+              saveButton.textContent = 'Save harvest';
+            }
+          }
+        });
+      };
+      gardenSummaryPlant.addEventListener('change', renderGardenSummary);
+      recordHarvestButton.addEventListener('click', openHarvestEntry);
+      window.addEventListener('focus', renderGardenSummary);
+      const scheduleGardenSummaryRefresh = () => {
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+        window.setTimeout(() => {
+          renderGardenSummary();
+          scheduleGardenSummaryRefresh();
+        }, nextMidnight.getTime() - now.getTime());
+      };
+      scheduleGardenSummaryRefresh();
       const renderRecentActivities = () => {
         if (homeActivitiesState === 'loading') {
           recentActivityList.innerHTML = '<p class="home-empty">Loading your recent activities…</p>';
@@ -8897,9 +9971,9 @@
   </script>
   <script type="module" src="../js/dashboard-i18n.js"></script>
   <script type="module" src="../js/chat-widget.js"></script>
-  <script type="module" src="../js/dashboard-profile.js?v=20261201-profile-accordion-refresh"></script>
+  <script type="module" src="../js/dashboard-profile.js?v=20261201-profile-picture-success-color"></script>
   <script type="module" src="../js/logout.js">  </script>
-  <script type="module" src="../js/watering-schedule.js"></script>
+  <script type="module" src="../js/watering-schedule.js?v=care-calendar-overdue-1"></script>
   <script type="module" src="../js/farm-reports.js"></script>
 </body>
 

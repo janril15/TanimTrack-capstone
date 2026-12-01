@@ -7,15 +7,20 @@
   <title>Dashboard - TanimTrack</title>
   <meta name="application-name" content="TanimTrack">
   <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
-  <link rel="icon" href="/assets/track2-DbUJk4nX.png">
-  <script type="module" crossorigin src="/assets/dashboard-CuCuwBzI.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-gu4s2loF.js">
-  <link rel="modulepreload" crossorigin href="/assets/plant-care-checklist-C7jmyS0h.js">
+  <script src="/js/dashboard-theme.js?v=dark-mode-3"></script>
+  <link rel="icon" href="/assets/track2-DbUJk4nX.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/dashboard-HL27L1wy.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/plant-care-checklist-tX3Ns96g.js">
+  <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-Cef161uJ.js">
   <link rel="modulepreload" crossorigin href="/assets/chat-widget-CnKiuQbU.js">
-  <link rel="stylesheet" crossorigin href="/assets/dashboard-i18n-DvAcVn5e.css">
-  <link rel="stylesheet" crossorigin href="/assets/plant-care-checklist-CF7eJPH6.css">
-  <link rel="stylesheet" crossorigin href="/assets/styles-DTq3COQK.css">
-  <link rel="stylesheet" crossorigin href="/assets/chat-widget-Dvm9YZcb.css">
+  <link rel="stylesheet" crossorigin href="/assets/plant-care-checklist-OpaeuJSy.css">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-DrekbYdr.css">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-theme-Bv5WTJxx.css">
+  <link rel="stylesheet" crossorigin href="/assets/chat-widget-DCO66hTe.css">
 </head>
 
 <body class="scanner-page">
@@ -103,10 +108,22 @@
             <p>Predictions are experimental and limited to the model's trained classes. Confirm crop concerns with a local agricultural expert.</p>
           </div>
         </section>
+        <section class="scan-result-actions" id="scan-result-actions" aria-label="Scan actions">
+          <p class="analysis-save-status" id="analysis-save-status" role="status" aria-live="polite" hidden></p>
+          <div class="scan-result-action-buttons">
+            <button id="scan-again-result" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              <span>Scan Again</span>
+            </button>
+            <button id="save-scan-result" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
+              <span>Save Result</span>
+            </button>
+          </div>
+        </section>
       </div>
 
       <div class="scan-results" id="scan-analysis-view" hidden>
-        <p class="analysis-save-status" id="analysis-save-status" role="status" aria-live="polite" hidden></p>
         <section class="analysis-unavailable" id="analysis-unavailable" aria-live="polite" hidden>
           <div class="analysis-unavailable-image"><img id="analysis-unavailable-photo" alt="Submitted crop scan"
               hidden><span id="analysis-unavailable-placeholder" aria-hidden="true">🌱</span></div>
@@ -183,13 +200,6 @@
             </section>
           </div>
         </section>
-        <section class="scan-result-actions" id="scan-result-actions" aria-label="Quick Actions" hidden>
-          <h3>Quick Actions</h3>
-          <div class="scan-result-action-buttons">
-            <button id="scan-again-result" type="button">Scan Again</button>
-            <button id="save-scan-result" type="button">Save Result</button>
-          </div>
-        </section>
         <section class="care-checklist" id="scan-care-checklist" data-care-checklist
           aria-label="Recommended Plant Care Checklist"></section>
       </div>
@@ -202,7 +212,7 @@
     <button class="add-nav-item" type="button" data-dashboard-route="add"><span class="add">+</span><span
         class="add-label">Add</span></button>
     <button type="button" data-dashboard-route="climate"><span class="nav-icon">⌁</span><span>Climate</span></button>
-    <button type="button" data-dashboard-route="profile"><span class="nav-icon">♙</span><span>Profile</span></button>
+    <button type="button" data-dashboard-route="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button>
   </nav>
 </body>
 

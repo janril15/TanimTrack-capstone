@@ -118,6 +118,16 @@ Get-Content .\database\migrations\20261125_link_farm_activities_to_plants.sql -R
   docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
 ```
 
+Garden Logs reads yields from saved Harvest activities linked to a plant and calculates plant age from its planting date (falling back to registration date with that source labeled). To show an estimated maturity countdown, growers can optionally record the known days-to-maturity value when registering or editing a plant. On an existing database volume, back up first and apply the additive, repeat-safe migration:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261130_add_plant_maturity_estimate.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+```
+
+Fresh database volumes apply the migration automatically. Scan leaf counts, canopy size, and plant height remain per-scan manual measurements; image analysis does not infer physical dimensions. In Plant Monitoring, choose **Record measurements** to enter or update measurements for the selected scan. Blank values remain unrecorded.
+
 The adaptive Watering Schedule reuses registered plants, saved scan history, Gemini, and weather data matched to a plant's location. On existing databases, back up first, then apply `database/migrations/20261127_create_watering_schedule.sql`:
 
 ```powershell
@@ -137,7 +147,18 @@ Get-Content .\database\migrations\20261128_create_smart_farm_care.sql -Raw |
 docker compose --env-file $envFile up -d --build backend reminders ai frontend
 ```
 
-Fresh database volumes apply the migration automatically. The `reminders` service writes due and overdue care notifications to MySQL once per minute, including while users are logged out or the browser is closed. Browser notifications remain optional and require permission while the app is open. Fertilizer recommendations are tied to the latest saved plant scan and actual care records; growers approve recommendations before they become schedule tasks. Product labels control application rates; the app does not infer a deficiency from leaf color or invent dosage amounts.
+Fresh database volumes apply the migration automatically. The `reminders` service writes due and overdue care notifications to MySQL once per minute, including while users are logged out or the browser is closed. Missed tasks are stored as overdue in Asia/Manila time, and due and overdue notifications use separate idempotency keys. Browser notifications remain optional and require permission while the app is open. Fertilizer recommendations are tied to the latest saved plant scan and actual care records; growers approve recommendations before they become schedule tasks. Product labels control application rates; the app does not infer a deficiency from leaf color or invent dosage amounts.
+
+On an existing database volume, back up the database and apply the overdue-status migration once after the watering and Smart Farm Care migrations:
+
+```powershell
+$envFile = Join-Path $env:LOCALAPPDATA 'TanodBukid\.env'
+Get-Content .\database\migrations\20261201_add_care_task_overdue_status.sql -Raw |
+  docker compose --env-file $envFile exec -T database sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" tanodbukid_db'
+docker compose --env-file $envFile up -d --build backend reminders frontend
+```
+
+Fresh database volumes apply this migration automatically. It preserves existing care tasks and notification history.
 
 The Recommended Plant Care Checklist appears after a successful saved scan and in Plant Monitoring for the latest scan. Select a scan in Scan History to revisit its scan-specific checklist. Both entry points use the same per-user, per-scan MySQL tasks, so completion and reminder dates stay in sync; progress updates as tasks are checked. Tasks combine scan recommendations with condition- and growth-stage-specific, low-risk care steps. Visual findings are not confirmed diagnoses, and scan-only suggestions do not prescribe chemical treatments. On existing databases, back up first and apply `database/migrations/20261130_add_scan_checklists_and_weather_preferences.sql` after the Smart Farm Care migration:
 

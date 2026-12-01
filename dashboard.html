@@ -8,12 +8,15 @@
   <meta name="application-name" content="TanimTrack">
   <meta name="live-analysis-interval-ms" content="%VITE_LIVE_ANALYSIS_INTERVAL_MS%">
   <link rel="icon" href="track2.png">
-  <link rel="stylesheet" href="css/responsive-tokens.css">
-  <link rel="stylesheet" href="src/styles.css">
-  <link rel="stylesheet" href="css/chat-widget.css">
-  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261130-checklist">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/responsive-tokens.css?v=design-polish-1">
+  <link rel="stylesheet" href="src/styles.css?v=scanner-result-actions-1">
+  <link rel="stylesheet" href="css/chat-widget.css?v=design-polish-1">
+  <link rel="stylesheet" href="css/plant-care-checklist.css?v=20261201-checklist-redesign">
   <script type="module" src="js/dashboard-i18n.js"></script>
-  <script type="module" src="js/plant-care-checklist.js?v=20261130-checklist"></script>
+  <script type="module" src="js/plant-care-checklist.js?v=20261201-checklist-redesign"></script>
 </head>
 
 <body class="scanner-page">
@@ -101,10 +104,22 @@
             <p>Predictions are experimental and limited to the model's trained classes. Confirm crop concerns with a local agricultural expert.</p>
           </div>
         </section>
+        <section class="scan-result-actions" id="scan-result-actions" aria-label="Scan actions">
+          <p class="analysis-save-status" id="analysis-save-status" role="status" aria-live="polite" hidden></p>
+          <div class="scan-result-action-buttons">
+            <button id="scan-again-result" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              <span>Scan Again</span>
+            </button>
+            <button id="save-scan-result" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>
+              <span>Save Result</span>
+            </button>
+          </div>
+        </section>
       </div>
 
       <div class="scan-results" id="scan-analysis-view" hidden>
-        <p class="analysis-save-status" id="analysis-save-status" role="status" aria-live="polite" hidden></p>
         <section class="analysis-unavailable" id="analysis-unavailable" aria-live="polite" hidden>
           <div class="analysis-unavailable-image"><img id="analysis-unavailable-photo" alt="Submitted crop scan"
               hidden><span id="analysis-unavailable-placeholder" aria-hidden="true">🌱</span></div>
@@ -181,13 +196,6 @@
             </section>
           </div>
         </section>
-        <section class="scan-result-actions" id="scan-result-actions" aria-label="Quick Actions" hidden>
-          <h3>Quick Actions</h3>
-          <div class="scan-result-action-buttons">
-            <button id="scan-again-result" type="button">Scan Again</button>
-            <button id="save-scan-result" type="button">Save Result</button>
-          </div>
-        </section>
         <section class="care-checklist" id="scan-care-checklist" data-care-checklist
           aria-label="Recommended Plant Care Checklist"></section>
       </div>
@@ -200,7 +208,7 @@
     <button class="add-nav-item" type="button" data-dashboard-route="add"><span class="add">+</span><span
         class="add-label">Add</span></button>
     <button type="button" data-dashboard-route="climate"><span class="nav-icon">⌁</span><span>Climate</span></button>
-    <button type="button" data-dashboard-route="profile"><span class="nav-icon">♙</span><span>Profile</span></button>
+    <button type="button" data-dashboard-route="profile"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 21a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Profile</span></button>
   </nav>
   <script type="module">
     import { getScanImage, listScanRecords, saveScanRecord } from './js/scan-history.js'
@@ -278,13 +286,26 @@
       let capturedPhotoUrl = ''
       let selectedScanId = null
       let selectedScanSaved = false
+      let selectedScanSaveConfirmed = false
       let scanSavePromise = null
       let scanRequestPromise = null
       let saveResultActionPromise = null
       let currentAnalysis = null
+      let latestLiveResult = null
       let analysisAttempted = false
       let analysisError = ''
       const liveAnalysisIntervalMs = Math.max(5000, Number(document.querySelector('meta[name="live-analysis-interval-ms"]')?.content) || 7000)
+
+      const currentScanResultId = () => selectedScanPhoto ? selectedScanId : latestLiveResult?.id || null
+      function updateScanResultActionState(processing = false) {
+        scanResultActions.hidden = false
+        const isProcessing = processing || Boolean(saveResultActionPromise)
+        scanAgainResultButton.disabled = isProcessing
+        saveScanResultButton.disabled = isProcessing || !currentAnalysis
+          || (!selectedScanPhoto && !latestLiveResult)
+          || selectedScanSaveConfirmed
+          || Boolean(latestLiveResult?.saved)
+      }
 
       const escapeScanHistoryHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character])
       const scanHistoryDate = (value) => {
@@ -434,9 +455,10 @@
         }
       }
       const makeScanId = () => globalThis.crypto?.randomUUID?.() || `scan-${Date.now()}-${Math.random().toString(36).slice(2)}`
-      const setScanHistoryStatus = (message) => {
+      const setScanHistoryStatus = (message, kind = '') => {
         setCaptureStatus(message)
         analysisSaveStatus.textContent = message
+        analysisSaveStatus.dataset.kind = kind
         analysisSaveStatus.hidden = !message
       }
 
@@ -461,8 +483,31 @@
         }
       })()
 
+      function scanHistoryAnalysisResult(result) {
+        const plantName = typeof result?.plant_name === 'string' ? result.plant_name : null
+        return {
+          summary: plantName ? `${plantName}: ${result.plant_health}` : result.plant_health,
+          healthStatus: result.health_status,
+          plantHealth: result.plant_health,
+          leafCondition: result.leaf_condition,
+          growthStage: result.growth_stage,
+          diseaseRisk: result.disease_risk,
+          discoloration: result.discoloration,
+          detectedIssue: result.detected_issue,
+          visibleSymptoms: result.visible_symptoms,
+          possibleCauses: result.possible_causes,
+          severity: result.severity,
+          confidence: result.confidence,
+          analysis: result.analysis,
+          recommendations: result.recommendations,
+          preventionTips: result.prevention_tips,
+          needsVerification: result.needs_verification
+        }
+      }
+
       async function persistSelectedScan(result = null, unavailableReason = '') {
-        if (!selectedScanPhoto || selectedScanSaved) return
+        if (!selectedScanPhoto) return { localSaved: false, serverSaved: result?.scan_saved === true }
+        if (selectedScanSaved) return { localSaved: true, serverSaved: result?.scan_saved === true }
         if (scanSavePromise) return scanSavePromise
         selectedScanId ||= makeScanId()
         const scanId = selectedScanId
@@ -483,28 +528,11 @@
               plantId: selectedPlantId || null,
               serverScanId: analysisReceived && typeof result.scan_id === 'string' ? result.scan_id : null,
               scanSaved: analysisReceived && result.scan_saved !== false,
-              scannedAt: new Date().toISOString(),
+              scannedAt: latestAnalysisAt?.toISOString() || new Date().toISOString(),
               cropName: analysisReceived ? plantName : null,
               fieldName: null,
               analysisStatus: analysisReceived ? 'complete' : 'unavailable',
-              analysisResult: analysisReceived ? {
-                summary: plantName ? `${plantName}: ${result.plant_health}` : result.plant_health,
-                healthStatus: result.health_status,
-                plantHealth: result.plant_health,
-                leafCondition: result.leaf_condition,
-                growthStage: result.growth_stage,
-                diseaseRisk: result.disease_risk,
-                discoloration: result.discoloration,
-                detectedIssue: result.detected_issue,
-                visibleSymptoms: result.visible_symptoms,
-                possibleCauses: result.possible_causes,
-                severity: result.severity,
-                confidence: result.confidence,
-                analysis: result.analysis,
-                recommendations: result.recommendations,
-                preventionTips: result.prevention_tips,
-                needsVerification: result.needs_verification
-              } : null,
+              analysisResult: analysisReceived ? scanHistoryAnalysisResult(result) : null,
               resultUnavailableReason: analysisReceived ? null : unavailableReason
             }, image)
             if (scanId === selectedScanId) {
@@ -512,16 +540,42 @@
               const historyMessage = serverPersistenceWarning || (analysisReceived
                 ? 'Scan result saved to history.'
                 : 'Scan attempt saved on this device; analysis result is unavailable.')
-              setScanHistoryStatus(historyMessage)
+              setScanHistoryStatus(historyMessage, serverPersistenceWarning ? 'error' : 'success')
             }
+            return { localSaved: true, serverSaved: analysisReceived && result.scan_saved === true }
           } catch (storageError) {
             console.error('[scanner history] Unable to save scan', storageError)
-            if (scanId === selectedScanId) setScanHistoryStatus('Unable to save scan history. Please try again.')
+            if (scanId === selectedScanId) setScanHistoryStatus('Unable to save scan history. Please try again.', 'error')
+            return { localSaved: false, serverSaved: analysisReceived && result.scan_saved === true }
           } finally {
-          scanSavePromise = null
+            scanSavePromise = null
           }
         })()
         return scanSavePromise
+      }
+
+      async function persistLatestLiveResult(snapshot) {
+        if (!snapshot) throw new Error('There is no current scan result to save.')
+        if (snapshot.saved) {
+          return { localSaved: true, serverSaved: snapshot.result.scan_saved === true }
+        }
+        const userId = await authenticatedUserIdPromise
+        if (!userId) throw new Error('Your session could not be verified. Sign in again before saving scan history.')
+        await saveScanRecord({
+          id: snapshot.id,
+          userId,
+          plantId: selectedPlantId || null,
+          serverScanId: typeof snapshot.result.scan_id === 'string' ? snapshot.result.scan_id : null,
+          scanSaved: snapshot.result.scan_saved === true,
+          scannedAt: snapshot.scannedAt.toISOString(),
+          cropName: typeof snapshot.result.plant_name === 'string' ? snapshot.result.plant_name : null,
+          fieldName: null,
+          analysisStatus: 'complete',
+          analysisResult: scanHistoryAnalysisResult(snapshot.result),
+          resultUnavailableReason: null
+        }, snapshot.imageBlob)
+        snapshot.saved = true
+        return { localSaved: true, serverSaved: snapshot.result.scan_saved === true }
       }
 
       function scanAnalysisValue(record) {
@@ -992,10 +1046,22 @@
         output.classList.toggle('analysis-attention', attention)
       }
 
-      function renderLiveAnalysis(result) {
+      function renderLiveAnalysis(result, imageBlob = null) {
         assertGeminiResultMarkup()
         currentAnalysis = result
         latestAnalysisAt = new Date()
+        if (selectedScanPhoto) {
+          latestLiveResult = null
+        } else {
+          latestLiveResult = {
+            id: makeScanId(),
+            imageBlob,
+            result,
+            scannedAt: latestAnalysisAt,
+            saved: false
+          }
+          selectedScanSaveConfirmed = false
+        }
         const timestamp = latestAnalysisAt.toLocaleString()
         liveAnalysisUpdated.textContent = `Latest successful analysis: ${timestamp}`
         document.querySelector('#result-analysis-updated').textContent = `Latest successful analysis: ${timestamp}`
@@ -1076,17 +1142,16 @@
         renderGeminiList('#result-prevention-tips', result.prevention_tips, 'No prevention tips provided.')
         scanResultHealth.hidden = false
         geminiResultFields.hidden = false
-        scanResultActions.hidden = !(selectedScanPhoto && typeof result.scan_saved === 'boolean')
-        scanAgainResultButton.disabled = false
-        saveScanResultButton.disabled = false
         retryAnalysisButton.hidden = true
         analysisUnavailable.setAttribute('aria-busy', 'false')
+        updateScanResultActionState()
       }
 
       async function analyzeSelectedScan() {
         if (!selectedScanPhoto || scanRequestPromise || analysisAttempted) return scanRequestPromise
         analysisAttempted = true
-        scanResultActions.hidden = true
+        latestLiveResult = null
+        updateScanResultActionState(true)
         if (monitoring && !analysisPaused) {
           analysisPaused = true
           stopLiveAnalysisTimer()
@@ -1252,8 +1317,8 @@
           analysisUnavailablePlaceholder.hidden = false
           scanResultHealth.hidden = true
           geminiResultFields.hidden = true
-          scanResultActions.hidden = true
         }
+        updateScanResultActionState()
         scanAnalysisView.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
 
@@ -1264,7 +1329,9 @@
         selectedScanPhoto = null
         selectedScanId = null
         selectedScanSaved = false
+        selectedScanSaveConfirmed = false
         currentAnalysis = null
+        latestLiveResult = null
         analysisAttempted = false
         analysisError = ''
         capturedLivePhoto.removeAttribute('src')
@@ -1273,11 +1340,9 @@
         analysisUnavailable.hidden = true
         scanResultHealth.hidden = true
         geminiResultFields.hidden = true
-        scanResultActions.hidden = true
         retryAnalysisButton.hidden = true
         analysisSaveStatus.hidden = true
-        scanAgainResultButton.disabled = false
-        saveScanResultButton.disabled = false
+        delete analysisSaveStatus.dataset.kind
         setCaptureStatus('')
         liveAnalysisUpdated.textContent = 'Latest successful analysis: Not available'
         liveAnalysisSummary.textContent = 'Start the camera or analyze a photo to see Gemini findings.'
@@ -1291,66 +1356,98 @@
         })
         document.querySelector('#recent-change-copy').textContent = 'No scan comparisons are available yet.'
         setCameraStatus(monitoring ? 'Camera Active' : 'Camera Paused')
+        updateScanResultActionState()
         document.querySelector('.camera-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
 
       scanAgainResultButton.addEventListener('click', async () => {
-        const scanId = selectedScanId
-        scanAgainResultButton.disabled = true
-        saveScanResultButton.disabled = true
+        const scanId = currentScanResultId()
+        updateScanResultActionState(true)
         try {
           if (scanRequestPromise) await scanRequestPromise
           if (scanSavePromise) await scanSavePromise
-          if (scanId !== selectedScanId) return
+          if (!selectedScanPhoto && monitoring && !analysisPaused) {
+            analysisPaused = true
+            stopLiveAnalysisTimer()
+            analysisRequestController?.abort()
+            analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
+            setCameraStatus('Camera Active')
+          }
+          if (!selectedScanPhoto && analysisRequestPromise) {
+            await analysisRequestPromise.catch(() => {})
+          }
+          if (scanId !== currentScanResultId()) return
           resetSelectedScan()
           const nextAction = hasActiveCameraTrack(stream || video.srcObject)
             ? capturePhotoButton
-            : uploadScanPhotoButton
+            : toggle
           nextAction.focus()
         } catch (resetError) {
           console.error('[scanner] Unable to prepare another scan', resetError)
-          setCaptureStatus('Unable to prepare another scan. Please try again.')
+          setScanHistoryStatus('Unable to prepare another scan. Please try again.', 'error')
         } finally {
-          if (scanId === selectedScanId) {
-            scanAgainResultButton.disabled = false
-            saveScanResultButton.disabled = false
-          }
+          updateScanResultActionState()
         }
       })
 
       saveScanResultButton.addEventListener('click', async () => {
-        if (saveResultActionPromise || !selectedScanPhoto || !currentAnalysis
-          || typeof currentAnalysis.scan_saved !== 'boolean') return
-        const scanId = selectedScanId
+        if (saveResultActionPromise || !currentAnalysis) return
+        const isSelectedPhoto = Boolean(selectedScanPhoto)
+        const liveResult = latestLiveResult
+        if (!isSelectedPhoto && !liveResult) return
+        const scanId = isSelectedPhoto ? selectedScanId : liveResult.id
         const result = currentAnalysis
-        saveScanResultButton.disabled = true
+        if (!isSelectedPhoto && monitoring && !analysisPaused) {
+          analysisPaused = true
+          stopLiveAnalysisTimer()
+          analysisRequestController?.abort()
+          analysisToggle.innerHTML = '<span>▶</span>Start Live Analysis'
+          setCameraStatus('Camera Active')
+        }
+        updateScanResultActionState(true)
         const actionPromise = (async () => {
           try {
-            if (scanRequestPromise) await scanRequestPromise
-            if (scanId !== selectedScanId) return
-            await persistSelectedScan(result, analysisError)
-            if (scanId !== selectedScanId) return
-            analysisSaveStatus.textContent = result.scan_saved === true
-              ? 'Scan result saved to history.'
-              : (typeof result.scan_save_error === 'string'
+            if (isSelectedPhoto && scanRequestPromise) await scanRequestPromise
+            if (scanId !== currentScanResultId()) return
+            const persistence = isSelectedPhoto
+              ? await persistSelectedScan(result, analysisError)
+              : await persistLatestLiveResult(liveResult)
+            if (scanId !== currentScanResultId()) return
+            let message
+            let kind
+            if (persistence.serverSaved && persistence.localSaved) {
+              message = 'Scan result saved to history.'
+              kind = 'success'
+            } else if (persistence.serverSaved) {
+              message = 'Saved to account history, but this device could not cache the result.'
+              kind = 'success'
+            } else if (persistence.localSaved) {
+              message = 'Saved on this device only. Account history could not be updated.'
+              kind = 'error'
+            } else {
+              message = typeof result.scan_save_error === 'string'
                 ? result.scan_save_error
-                : 'The analysis completed, but this scan could not be saved to account history. Please try again.')
-            analysisSaveStatus.hidden = false
+                : 'Unable to save scan history. Please try again.'
+              kind = 'error'
+            }
+            setScanHistoryStatus(message, kind)
+            if (isSelectedPhoto) selectedScanSaveConfirmed = persistence.localSaved || persistence.serverSaved
           } catch (saveError) {
             console.error('[scanner history] Save result action failed', saveError)
-            analysisSaveStatus.textContent = saveError instanceof Error
+            const message = saveError instanceof Error
               ? saveError.message
               : 'Unable to save scan history. Please try again.'
-            analysisSaveStatus.hidden = false
-          } finally {
-            if (scanId === selectedScanId) saveScanResultButton.disabled = false
+            setScanHistoryStatus(message, 'error')
           }
         })()
         saveResultActionPromise = actionPromise
         try {
           await actionPromise
         } finally {
-          if (saveResultActionPromise === actionPromise) saveResultActionPromise = null
+          if (saveResultActionPromise === actionPromise) {
+            saveResultActionPromise = null
+            updateScanResultActionState()
+          }
         }
       })
 
@@ -1358,9 +1455,11 @@
         if (!selectedScanPhoto || scanRequestPromise) return
         selectedScanId = makeScanId()
         selectedScanSaved = false
+        selectedScanSaveConfirmed = false
         currentAnalysis = null
         analysisAttempted = false
         analysisError = ''
+        updateScanResultActionState()
         void analyzeSelectedScan()
       })
       analysisToggle.addEventListener('click', () => {
@@ -1604,7 +1703,7 @@
           try {
             const result = await request
             if (pageLeaving || !monitoring || analysisPaused) return
-            renderLiveAnalysis(result)
+            renderLiveAnalysis(result, frame.blob)
             setCameraStatus('Analysis Updated')
             window.setTimeout(() => {
               if (!pageLeaving && monitoring && !analysisPaused && !document.hidden) {
@@ -1773,15 +1872,19 @@
           selectedScanPhoto = photo
           selectedScanId = makeScanId()
           selectedScanSaved = false
+          selectedScanSaveConfirmed = false
           currentAnalysis = null
+          latestLiveResult = null
           analysisAttempted = false
           analysisError = ''
           scanAnalysisView.hidden = true
-          scanResultActions.hidden = true
+          analysisSaveStatus.hidden = true
+          delete analysisSaveStatus.dataset.kind
           capturedPhotoUrl = URL.createObjectURL(photo)
           capturedLivePhoto.src = capturedPhotoUrl
           capturedPhotoPreview.hidden = false
           setCaptureStatus('')
+          updateScanResultActionState()
         } catch {
           setCaptureStatus('Unable to capture photo. Please try again.')
         } finally {
@@ -1803,15 +1906,19 @@
         selectedScanPhoto = photo
         selectedScanId = makeScanId()
         selectedScanSaved = false
+        selectedScanSaveConfirmed = false
         currentAnalysis = null
+        latestLiveResult = null
         analysisAttempted = false
         analysisError = ''
         scanAnalysisView.hidden = true
-        scanResultActions.hidden = true
+        analysisSaveStatus.hidden = true
+        delete analysisSaveStatus.dataset.kind
         capturedPhotoUrl = URL.createObjectURL(photo)
         capturedLivePhoto.src = capturedPhotoUrl
         capturedPhotoPreview.hidden = false
         setCaptureStatus('')
+        updateScanResultActionState()
       })
 
       retakeLivePhotoButton.addEventListener('click', () => {
@@ -1819,17 +1926,21 @@
         selectedScanPhoto = null
         selectedScanId = null
         selectedScanSaved = false
+        selectedScanSaveConfirmed = false
         currentAnalysis = null
+        latestLiveResult = null
         analysisAttempted = false
         analysisError = ''
         scanAnalysisView.hidden = true
-        scanResultActions.hidden = true
         retryAnalysisButton.hidden = true
+        analysisSaveStatus.hidden = true
+        delete analysisSaveStatus.dataset.kind
         capturedLivePhoto.removeAttribute('src')
         capturedPhotoPreview.hidden = true
         if (capturedPhotoUrl) URL.revokeObjectURL(capturedPhotoUrl)
         capturedPhotoUrl = ''
         setCaptureStatus('')
+        updateScanResultActionState()
       })
 
       analyzeLivePhotoButton.addEventListener('click', () => {

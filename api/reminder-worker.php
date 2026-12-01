@@ -19,19 +19,30 @@ function reminder_language(mixed $value): string
 function process_care_reminders(PDO $pdo): void
 {
     $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
+    $today = $now->format('Y-m-d');
+    $markWateringOverdue = $pdo->prepare(
+        "UPDATE watering_tasks SET status = 'overdue'
+         WHERE status = 'pending' AND scheduled_on < :today"
+    );
+    $markWateringOverdue->execute(['today' => $today]);
+    $markFertilizerOverdue = $pdo->prepare(
+        "UPDATE fertilizer_tasks SET status = 'overdue'
+         WHERE status = 'pending' AND scheduled_on < :today"
+    );
+    $markFertilizerOverdue->execute(['today' => $today]);
+
     $watering = $pdo->prepare(
         'SELECT t.user_id, t.id, t.plant_id, t.scheduled_on, t.scheduled_time, t.reminder_time,
                 p.name, u.preferred_language
          FROM watering_tasks t
          JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
          JOIN users u ON u.id = t.user_id
-         WHERE t.status = :status
+         WHERE t.status IN (\'pending\', \'overdue\')
            AND (t.scheduled_on < :before_today OR
              (t.scheduled_on = :on_today AND COALESCE(t.reminder_time, t.scheduled_time) <= :now_time))'
     );
     $watering->execute([
-        'status' => 'pending', 'before_today' => $now->format('Y-m-d'),
-        'on_today' => $now->format('Y-m-d'), 'now_time' => $now->format('H:i:s'),
+        'before_today' => $today, 'on_today' => $today, 'now_time' => $now->format('H:i:s'),
     ]);
     $insert = $pdo->prepare(
         'INSERT IGNORE INTO notifications
@@ -42,21 +53,28 @@ function process_care_reminders(PDO $pdo): void
     );
     foreach ($watering->fetchAll() as $task) {
         $isOverdue = (string) $task['scheduled_on'] < $now->format('Y-m-d');
-        $dueAt = (string) $task['scheduled_on'] . ' ' . (string) ($task['reminder_time'] ?? $task['scheduled_time']);
+        $dueAt = (string) $task['scheduled_on'] . ' ' . (string) $task['scheduled_time'];
         $name = (string) $task['name'];
-        $title = ($isOverdue ? 'Overdue watering: ' : 'Watering due today: ') . $name;
-        $message = 'Check soil moisture before watering. Scheduled ' . $dueAt . '.';
+        $scheduled = new DateTimeImmutable($dueAt, new DateTimeZone('Asia/Manila'));
+        $scheduledDate = $scheduled->format('F j, Y');
+        $scheduledTime = $scheduled->format('g:i A');
+        $title = ($isOverdue ? 'Overdue watering: ' : 'Watering reminder: ') . $name;
+        $message = $isOverdue
+            ? 'You missed the scheduled watering for your ' . $name . ' on ' . $scheduledDate . ' at ' . $scheduledTime . '.'
+            : 'Your ' . $name . ' needs watering today. Scheduled for ' . $scheduledDate . ' at ' . $scheduledTime . '.';
         $localizedContent = localized_notification_content(
             $title,
             $message,
-            ($isOverdue ? 'Pagdidilig na lampas sa iskedyul: ' : 'Iskedyul ng pagdidilig ngayong araw: ') . $name,
-            'Suriin muna ang halumigmig ng lupa bago magdilig. Naka-iskedyul: ' . $dueAt . '.'
+            ($isOverdue ? 'Hindi natuloy ang nakatakdang pagdidilig: ' : 'Paalala sa pagdidilig: ') . $name,
+            $isOverdue
+                ? 'Hindi natuloy ang nakatakdang pagdidilig sa ' . $name . ' noong ' . $scheduledDate . ' nang ' . $scheduledTime . '.'
+                : 'Kailangan nang diligan ang ' . $name . ' ngayong araw. Naka-iskedyul sa ' . $scheduledDate . ' nang ' . $scheduledTime . '.'
         );
         $insert->execute([
             'user_id' => $task['user_id'], 'type' => $isOverdue ? 'watering_overdue' : 'watering_due',
             'title' => $title, 'message' => $message, 'localized_content' => $localizedContent,
             'module' => 'watering', 'record_id' => $task['id'], 'plant_id' => $task['plant_id'],
-            'scheduled_at' => $dueAt, 'event_key' => 'care-task:watering:' . $task['id'],
+            'scheduled_at' => $dueAt, 'event_key' => 'care-task:watering:' . ($isOverdue ? 'overdue:' : 'due:') . $task['id'],
         ]);
     }
 
@@ -66,33 +84,39 @@ function process_care_reminders(PDO $pdo): void
          FROM fertilizer_tasks t
          JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
          JOIN users u ON u.id = t.user_id
-         WHERE t.status = :status
+         WHERE t.status IN (\'pending\', \'overdue\')
            AND (t.scheduled_on < :before_today OR
              (t.scheduled_on = :on_today AND t.scheduled_time <= :now_time))'
     );
     $fertilizer->execute([
-        'status' => 'pending', 'before_today' => $now->format('Y-m-d'),
-        'on_today' => $now->format('Y-m-d'), 'now_time' => $now->format('H:i:s'),
+        'before_today' => $today, 'on_today' => $today, 'now_time' => $now->format('H:i:s'),
     ]);
     foreach ($fertilizer->fetchAll() as $task) {
         $isOverdue = (string) $task['scheduled_on'] < $now->format('Y-m-d');
         $dueAt = (string) $task['scheduled_on'] . ' ' . (string) $task['scheduled_time'];
+        $scheduled = new DateTimeImmutable($dueAt, new DateTimeZone('Asia/Manila'));
+        $scheduledDate = $scheduled->format('F j, Y');
+        $scheduledTime = $scheduled->format('g:i A');
         $name = (string) $task['name'];
         $category = str_replace('_', ' ', (string) $task['fertilizer_category']);
         $guidance = (string) $task['guidance'];
-        $title = ($isOverdue ? 'Overdue fertilizer task: ' : 'Fertilizer due today: ') . $name;
-        $message = $category . '. ' . $guidance;
+        $title = ($isOverdue ? 'Overdue fertilizer task: ' : 'Fertilizer reminder: ') . $name;
+        $message = $isOverdue
+            ? 'You missed the scheduled fertilizer application for your ' . $name . ' on ' . $scheduledDate . ' at ' . $scheduledTime . '. ' . $category . '. ' . $guidance
+            : 'Your ' . $name . ' is scheduled for fertilizer application today. ' . $category . '. Scheduled for ' . $scheduledDate . ' at ' . $scheduledTime . '. ' . $guidance;
         $localizedContent = localized_notification_content(
             $title,
             $message,
-            ($isOverdue ? 'Patabang gawain sa pataba: ' : 'Gawain sa pataba ngayong araw: ') . $name,
-            'Uri ng pataba: ' . $category . '. ' . $guidance
+            ($isOverdue ? 'Lampas na sa iskedyul ang pagpapataba: ' : 'Paalala sa pagpapataba: ') . $name,
+            $isOverdue
+                ? 'Hindi natuloy ang nakatakdang pagpapataba sa ' . $name . ' noong ' . $scheduledDate . ' nang ' . $scheduledTime . '. ' . $category . '. ' . $guidance
+                : 'Naka-iskedyul ngayong araw ang pagpapataba sa ' . $name . '. ' . $category . '. ' . $scheduledDate . ' nang ' . $scheduledTime . '. ' . $guidance
         );
         $insert->execute([
             'user_id' => $task['user_id'], 'type' => $isOverdue ? 'fertilizer_overdue' : 'fertilizer_due',
             'title' => $title, 'message' => $message, 'localized_content' => $localizedContent,
             'module' => 'plant-care', 'record_id' => $task['id'], 'plant_id' => $task['plant_id'],
-            'scheduled_at' => $dueAt, 'event_key' => 'care-task:fertilizer:' . $task['id'],
+            'scheduled_at' => $dueAt, 'event_key' => 'care-task:fertilizer:' . ($isOverdue ? 'overdue:' : 'due:') . $task['id'],
         ]);
     }
 }

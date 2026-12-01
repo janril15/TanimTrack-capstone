@@ -3,12 +3,12 @@
 }
 
 :root {
-  --text: #252825;
+  --text: var(--tb-color-ink, #17231c);
   --primary-green: var(--tb-color-primary, #397454);
   --dark-green: var(--tb-color-deep, #20563c);
   --light-green: var(--tb-color-light, #e3f1df);
   --soft-green: var(--tb-color-soft, #f1f8ef);
-  --field-border: #d8ddd8;
+  --field-border: var(--tb-color-border, #dfe8df);
   --field-shadow: rgba(30, 45, 32, .06);
 }
 
@@ -20,7 +20,7 @@ body {
 }
 
 body {
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--tb-font-body, "DM Sans", system-ui, sans-serif);
   color: var(--text);
 }
 
@@ -504,7 +504,7 @@ select {
   min-height: 100dvh;
   overflow: visible;
   isolation: isolate;
-  background: #f4f8f2;
+  background: var(--tb-color-soft, #f1f8ef);
   padding: 0;
 }
 
@@ -864,7 +864,7 @@ select {
   height: 38px;
   margin-top: 24px;
   border-radius: 14px;
-  background: linear-gradient(100deg, #397454, #2c674a);
+  background: var(--tb-color-action, #25865f);
   font-size: 12px;
   letter-spacing: .3px;
 }
@@ -981,8 +981,8 @@ select {
 }
 
 .farm-type-grid .selection-pill.selected {
-  border-color: #397454;
-  background: linear-gradient(100deg, #397454, #2c674a);
+  border-color: var(--tb-color-action, #25865f);
+  background: var(--tb-color-action, #25865f);
   color: #fff;
 }
 
@@ -1123,8 +1123,8 @@ select {
 }
 
 .step-three-content .selection-pill.selected {
-  border-color: #397454;
-  background: linear-gradient(100deg, #397454, #2c674a);
+  border-color: var(--tb-color-action, #25865f);
+  background: var(--tb-color-action, #25865f);
   color: #fff;
 }
 
@@ -1171,6 +1171,9 @@ select {
 
 .profile-title {
   font-size: var(--tb-text-page, 22px);
+  font-family: var(--tb-font-heading, Manrope, sans-serif);
+  letter-spacing: -.3px;
+  text-transform: none;
 }
 
 .profile-subtitle {
@@ -1211,6 +1214,7 @@ select {
   min-height: var(--tb-control-height, 44px);
   height: var(--tb-control-height, 44px);
   font-size: 13px;
+  border-radius: var(--tb-control-radius, 10px);
 }
 
 .selection-pill,
