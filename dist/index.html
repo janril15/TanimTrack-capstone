@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>TanimTrack</title>
   <meta name="application-name" content="TanimTrack">
   <meta name="description" content="TanimTrack helps farmers make smarter decisions and build a better tomorrow.">
@@ -13,69 +13,187 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@300;400;500;700&display=swap"
     rel="stylesheet">
-  <script type="module" crossorigin src="/assets/main-Td4U5YjC.js"></script>
+  <script type="module" crossorigin src="/assets/main-CIodzoa9.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/dashboard-i18n-gu4s2loF.js">
   <link rel="stylesheet" crossorigin href="/assets/dashboard-i18n-DvAcVn5e.css">
-  <link rel="stylesheet" crossorigin href="/assets/main-Cb1eb7bp.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-tfxlQylJ.css">
   <link rel="stylesheet" crossorigin href="/assets/styles-DTq3COQK.css">
   <link rel="stylesheet" crossorigin href="/assets/chat-widget-Dvm9YZcb.css">
 </head>
 
 <body>
-  <div id="landing-app" class="app-shell">
-    <main class="hero screen active" aria-label="Landing screen">
-      <div class="page-shell">
-        <div class="decor decor-left" aria-hidden="true"></div>
-        <div class="decor decor-right" aria-hidden="true"></div>
-        <header class="brand-wrap">
-          <button class="logo-button" type="button" aria-label="Open introduction">
-            <div class="logo-animator" aria-label="TanimTrack logo"><img src="/assets/track2-DbUJk4nX.png"
-                alt="TanimTrack logo" class="brand-logo"></div>
-          </button>
-        </header>
+  <div id="landing-app" class="phone-frame" data-i18n-ignore>
+    <div class="app-shell">
+      <main id="intro-screen" class="screen journey-screen welcome-screen active intro-entrance" data-screen="intro"
+        aria-labelledby="welcome-title" aria-hidden="false">
+      <div class="welcome-copy">
+        <h1 id="welcome-title">TanimTrack</h1>
+        <p class="welcome-tagline">Keep your plants alive</p>
+      </div>
+      <div class="welcome-photo" aria-hidden="true"></div>
+      <div class="welcome-actions">
+        <button class="welcome-primary" type="button" data-action="start">
+          Get Started With TanimTrack
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        <p class="welcome-signin">Already a member? <a href="#signin">Sign in here →</a></p>
       </div>
     </main>
-    <section class="feature-screen page-two screen" aria-label="Intro screen" data-i18n-ignore>
-      <div class="feature-device">
-        <div class="feature-illustration-wrap"><img src="/assets/landingpage2-D2W7b1Lw.jpg" alt="Plant growth monitoring"
-            class="feature-illustration"></div>
-        <div class="feature-content">
-          <div class="feature-dots" aria-label="Page indicator"><span class="dot active"></span><span
-              class="dot"></span><span class="dot"></span></div>
-          <h2>Monitor your plants from<br>seed to harvest</h2>
-          <p>Track plant growth, stay informed about climate risks, and keep your gardening activities organized with
-            smart tools designed for Filipino backyard gardeners.</p><button type="button" class="cta-button"><span>Get Started</span><span
-              class="arrow">→</span></button><button type="button" class="skip-button">Skip introduction</button>
+
+    <section class="screen journey-screen onboarding-screen" data-screen="locations" aria-labelledby="locations-title"
+      aria-hidden="true">
+      <header class="onboarding-header">
+        <button class="onboarding-back" type="button" data-action="back" aria-label="Back to introduction">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+          <span>Back</span>
+        </button>
+        <div class="onboarding-progress" aria-label="Step 1 of 3">
+          <span class="progress-number">01</span><span class="progress-divider">/</span><span>03</span>
+        </div>
+      </header>
+      <div class="onboarding-scroll">
+        <div class="onboarding-question">
+          <p class="onboarding-eyebrow">LET'S START WITH YOUR SPACE</p>
+          <h1 id="locations-title">Where are your plants?</h1>
+          <p>You can pick multiple options</p>
+        </div>
+        <div class="choice-list location-list" aria-label="Plant locations">
+          <button class="location-choice" type="button" data-choice-group="locations" data-choice-value="indoor"
+            aria-pressed="false">
+            <span class="location-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="m4 14 12-10 12 10M8 12v15h16V12M13 27v-9h6v9" /></svg>
+            </span>
+            <span class="location-label">Potted plants indoor</span>
+            <span class="choice-indicator" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg></span>
+          </button>
+          <button class="location-choice" type="button" data-choice-group="locations" data-choice-value="outdoor"
+            aria-pressed="false">
+            <span class="location-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 20V8m0 7c-5 0-8-3-8-7 5 0 8 3 8 7Zm0-3c0-5 3-8 8-8 0 5-3 8-8 8ZM9 21h14l-2 7H11l-2-7Z" /></svg>
+            </span>
+            <span class="location-label">Potted plants outdoor</span>
+            <span class="choice-indicator" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg></span>
+          </button>
+          <button class="location-choice" type="button" data-choice-group="locations" data-choice-value="garden"
+            aria-pressed="false">
+            <span class="location-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 18v10m0-14c-6 0-9-3-9-8 6 0 9 3 9 8Zm0-3c0-5 3-8 9-8 0 5-3 8-9 8ZM5 28h22" /></svg>
+            </span>
+            <span class="location-label">Garden, plants in ground</span>
+            <span class="choice-indicator" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" /></svg></span>
+          </button>
         </div>
       </div>
+      <nav class="onboarding-footer" aria-label="Onboarding navigation">
+        <button class="onboarding-skip" type="button" data-action="skip">Skip</button>
+        <button class="onboarding-next" type="button" data-action="next">Next
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </nav>
     </section>
-    <section class="feature-screen page-three screen" aria-label="Climate alerts screen" data-i18n-ignore>
-      <div class="feature-device">
-        <div class="feature-illustration-wrap"><img src="/assets/landingpage3-DbXq1Wr-.jpg"
-            alt="Climate risk alerts and forecasts" class="feature-illustration"></div>
-        <div class="feature-content">
-          <div class="feature-dots" aria-label="Page indicator"><span class="dot"></span><span
-              class="dot active"></span><span class="dot"></span></div>
-          <h2>Climate Risk Forecaster</h2>
-          <p>Stay informed about weather-related risks with alerts and forecasts to support climate-resilient planting.</p><button type="button" class="cta-button"><span>Next</span><span
-              class="arrow">→</span></button><button type="button" class="skip-button">Skip introduction</button>
+
+    <section class="screen journey-screen onboarding-screen" data-screen="interest" aria-labelledby="interest-title"
+      aria-hidden="true">
+      <header class="onboarding-header">
+        <button class="onboarding-back" type="button" data-action="back" aria-label="Back to plant locations">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+          <span>Back</span>
+        </button>
+        <div class="onboarding-progress" aria-label="Step 2 of 3">
+          <span class="progress-number">02</span><span class="progress-divider">/</span><span>03</span>
+        </div>
+      </header>
+      <div class="onboarding-scroll">
+        <div class="onboarding-question">
+          <p class="onboarding-eyebrow">YOUR GARDENING STYLE</p>
+          <h1 id="interest-title">How interested are you in plant care?</h1>
+        </div>
+        <div class="choice-list photo-choice-list" aria-label="Plant care interest">
+          <button class="photo-choice" type="button" data-choice-group="interest" data-choice-value="low"
+            aria-pressed="false">
+            <img src="/assets/low-BLVF0hzn.webp" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Low</strong><span>I just want to keep my plants alive</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice" type="button" data-choice-group="interest" data-choice-value="medium"
+            aria-pressed="false">
+            <img src="/assets/medium-h07TngD0.jpg" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Medium</strong><span>I like plant care and I'm alright with spending time on my plants</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice" type="button" data-choice-group="interest" data-choice-value="high"
+            aria-pressed="false">
+            <img src="/assets/high-DYx_a__Y.webp" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>High</strong><span>I live for plants. I want to spend every waking hour on them</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
+      <nav class="onboarding-footer" aria-label="Onboarding navigation">
+        <button class="onboarding-skip" type="button" data-action="skip">Skip</button>
+        <button class="onboarding-next" type="button" data-action="next">Next
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </nav>
     </section>
-    <section class="feature-screen page-four screen" aria-label="Garden log and harvest screen" data-i18n-ignore>
-      <div class="feature-device">
-        <div class="feature-illustration-wrap"><img src="/assets/landingpage4-yT6r1nLa.jpg"
-            alt="Garden records and harvest guidance" class="feature-illustration"></div>
-        <div class="feature-content">
-          <div class="feature-dots" aria-label="Page indicator"><span class="dot"></span><span class="dot"></span><span
-              class="dot active"></span></div>
-          <h2>Garden Log and Harvest Advisor</h2>
-          <p>Organize garden records, monitor harvests, and find guidance for common plant diseases and pest problems.</p><button
-            type="button" class="cta-button final-cta"><span>Get Started</span><span
-              class="arrow">→</span></button><button type="button" class="skip-button">Skip introduction</button>
+
+    <section class="screen journey-screen onboarding-screen" data-screen="experience" aria-labelledby="experience-title"
+      aria-hidden="true">
+      <header class="onboarding-header">
+        <button class="onboarding-back" type="button" data-action="back" aria-label="Back to plant care interest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+          <span>Back</span>
+        </button>
+        <div class="onboarding-progress" aria-label="Step 3 of 3">
+          <span class="progress-number">03</span><span class="progress-divider">/</span><span>03</span>
+        </div>
+      </header>
+      <div class="onboarding-scroll">
+        <div class="onboarding-question">
+          <p class="onboarding-eyebrow">EVERY GARDENER STARTS SOMEWHERE</p>
+          <h1 id="experience-title">How good are you at taking care of plants?</h1>
+        </div>
+        <div class="choice-list photo-choice-list experience-choice-list" aria-label="Plant care experience">
+          <button class="photo-choice experience-choice" type="button" data-choice-group="experience"
+            data-choice-value="hopeless" aria-pressed="false">
+            <img src="/assets/hopeless-HECxduHK.webp" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Hopeless</strong><span>The only plants that's still alive are the ones that never lived</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice experience-choice" type="button" data-choice-group="experience"
+            data-choice-value="beginner" aria-pressed="false">
+            <img src="/assets/low-Dhd5Bagw.jpg" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Beginner</strong><span>Every now and then I manage to keep a cactus alive</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice experience-choice" type="button" data-choice-group="experience"
+            data-choice-value="experienced" aria-pressed="false">
+            <img src="/assets/experienced-SzLCDOEJ.jpg" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Experienced</strong><span>I have my plants under control, we are alright</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice experience-choice" type="button" data-choice-group="experience"
+            data-choice-value="skilled" aria-pressed="false">
+            <img src="/assets/skilled-CEQq5Rq5.avif" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Skilled</strong><span>What I don't know about plants is not worth knowing</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
+          <button class="photo-choice experience-choice" type="button" data-choice-group="experience"
+            data-choice-value="master" aria-pressed="false">
+            <img src="/assets/master-BXgqNoKb.jpg" alt="" class="choice-photo" loading="lazy">
+            <span class="photo-choice-copy"><strong>Master</strong><span>I'm Linné!</span></span>
+            <span class="choice-radio" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
-    </section>
+      <nav class="onboarding-footer" aria-label="Onboarding navigation">
+        <button class="onboarding-skip" type="button" data-action="skip">Skip</button>
+        <button class="onboarding-next" type="button" data-action="next">Next
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </nav>
+      </section>
+    </div>
   </div>
 
   <main id="auth-app" class="mobile-mock auth-app" lang="en" data-i18n-ignore hidden>

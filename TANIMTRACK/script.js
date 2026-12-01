@@ -1,61 +1,189 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const logoButton = document.querySelector('.logo-button');
-    const screens = document.querySelectorAll('.screen');
-    const skipButtons = document.querySelectorAll('.skip-button');
-    const ctaButtons = document.querySelectorAll('.cta-button');
+const landingApp = document.getElementById('landing-app')
+const authApp = document.getElementById('auth-app')
+const screenOrder = ['intro', 'locations', 'interest', 'experience']
+const screens = new Map(
+  Array.from(landingApp.querySelectorAll('.journey-screen'), (screen) => [screen.dataset.screen, screen]),
+)
+const answers = {
+  locations: new Set(),
+  interest: null,
+  experience: null,
+}
 
-    const navigateTo = (target, direction = 'forward') => {
-        const current = document.querySelector('.screen.active');
-        const next = document.querySelector(target);
+if (screenOrder.some((screenName) => !screens.has(screenName))) {
+  throw new Error('The TanimTrack introduction and onboarding screens are incomplete.')
+}
+if (!authApp) {
+  throw new Error('The existing TanimTrack sign-in page is unavailable.')
+}
 
-        if (!next || current === next) {
-            return;
-        }
+let activeScreen = 'intro'
+let navigationLocked = false
+let signInNavigationLocked = false
+let signInNavigationTimer = null
+const introScreen = screens.get('intro')
+const reducedMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-        screens.forEach((screen) => {
-            screen.classList.remove('active', 'exit-left', 'exit-right', 'enter-from-left');
-        });
+function clearIntroEntrance() {
+  introScreen.classList.remove('intro-entrance')
+}
 
-        if (direction === 'backward') {
-            next.classList.add('enter-from-left');
-        }
+introScreen.querySelector('.welcome-signin').addEventListener('animationend', clearIntroEntrance, { once: true })
 
-        current.classList.add(direction === 'forward' ? 'exit-left' : 'exit-right');
-        next.classList.add('active');
+function resetSignInTransition() {
+  if (signInNavigationTimer !== null) {
+    window.clearTimeout(signInNavigationTimer)
+    signInNavigationTimer = null
+  }
 
-        window.setTimeout(() => {
-            current.classList.remove('exit-left', 'exit-right', 'enter-from-left');
-        }, 800);
-    };
+  signInNavigationLocked = false
+  const active = landingApp.querySelector('.journey-screen.active')
+  screens.forEach((screen) => {
+    screen.classList.remove('is-routing-out')
+    screen.setAttribute('aria-hidden', String(screen !== active))
+  })
+  authApp.classList.remove('onboarding-login-enter')
+}
 
-    const showFeature = () => {
-        navigateTo('.feature-screen', 'forward');
-    };
+authApp.addEventListener('animationend', (event) => {
+  if (event.target === authApp && event.animationName === 'auth-login-reveal') {
+    authApp.classList.remove('onboarding-login-enter')
+  }
+})
 
-    const showLanding = () => {
-        navigateTo('.hero', 'backward');
-    };
+window.addEventListener('hashchange', () => {
+  clearIntroEntrance()
+  if (window.location.hash !== '#signin') resetSignInTransition()
+})
+reducedMotionPreference.addEventListener('change', (event) => {
+  if (!event.matches) return
 
-    const showNextFeature = (event) => {
-        const currentFeature = event.currentTarget.closest('.feature-screen');
-        const nextFeature = currentFeature.classList.contains('page-two')
-            ? '.page-three'
-            : '.page-four';
+  clearIntroEntrance()
+  if (signInNavigationTimer !== null) {
+    window.clearTimeout(signInNavigationTimer)
+    signInNavigationTimer = null
+    window.location.hash = '#signin'
+  }
+  authApp.classList.remove('onboarding-login-enter')
+})
 
-        navigateTo(nextFeature, 'forward');
-    };
+if (reducedMotionPreference.matches || window.location.hash) {
+  clearIntroEntrance()
+}
 
-    if (logoButton) {
-        logoButton.addEventListener('click', showFeature);
-    }
+function showScreen(screenName) {
+  const nextScreen = screens.get(screenName)
+  if (!nextScreen || navigationLocked || activeScreen === screenName) return
 
-    skipButtons.forEach((button) => {
-        button.addEventListener('click', () => { window.location.hash = 'signin'; });
-    });
+  if (activeScreen === 'intro') clearIntroEntrance()
 
-    ctaButtons.forEach((button) => {
-        button.addEventListener('click', button.classList.contains('final-cta')
-            ? () => { window.location.hash = 'signin'; }
-            : showNextFeature);
-    });
-});
+  navigationLocked = true
+  screens.forEach((screen, name) => {
+    const isActive = name === screenName
+    screen.classList.toggle('active', isActive)
+    screen.setAttribute('aria-hidden', String(!isActive))
+  })
+  activeScreen = screenName
+
+  window.setTimeout(() => {
+    navigationLocked = false
+  }, 300)
+}
+
+function advance() {
+  const currentScreen = landingApp.querySelector('.journey-screen.active')?.dataset.screen
+  const currentIndex = screenOrder.indexOf(currentScreen)
+  if (currentIndex < 0) {
+    throw new Error('The active TanimTrack onboarding screen is not recognized.')
+  }
+
+  activeScreen = currentScreen
+  const nextScreen = screenOrder[currentIndex + 1]
+  if (!nextScreen) {
+    navigateToSignIn()
+    return
+  }
+
+  showScreen(nextScreen)
+}
+
+function navigateToSignIn() {
+  if (signInNavigationLocked) return
+
+  const active = landingApp.querySelector('.journey-screen.active')
+  if (!active) {
+    throw new Error('Cannot leave onboarding because there is no active screen.')
+  }
+
+  signInNavigationLocked = true
+  clearIntroEntrance()
+  active.classList.add('is-routing-out')
+  active.setAttribute('aria-hidden', 'true')
+
+  authApp.classList.remove('onboarding-login-enter')
+  if (!reducedMotionPreference.matches) {
+    void authApp.offsetWidth
+    authApp.classList.add('onboarding-login-enter')
+  }
+
+  const navigate = () => {
+    signInNavigationTimer = null
+    window.location.hash = '#signin'
+  }
+  if (reducedMotionPreference.matches) {
+    navigate()
+    return
+  }
+
+  signInNavigationTimer = window.setTimeout(navigate, 260)
+}
+
+function goBack() {
+  const previousIndex = screenOrder.indexOf(activeScreen) - 1
+  if (previousIndex >= 0) showScreen(screenOrder[previousIndex])
+}
+
+function selectChoice(button) {
+  const { choiceGroup, choiceValue } = button.dataset
+  if (!choiceGroup || !choiceValue) return
+
+  if (choiceGroup === 'locations') {
+    const selected = answers.locations.has(choiceValue)
+    if (selected) answers.locations.delete(choiceValue)
+    else answers.locations.add(choiceValue)
+
+    button.classList.toggle('is-selected', !selected)
+    button.setAttribute('aria-pressed', String(!selected))
+    return
+  }
+
+  const screen = button.closest('[data-screen]')
+  screen.querySelectorAll(`[data-choice-group="${choiceGroup}"]`).forEach((choice) => {
+    const isSelected = choice === button
+    choice.classList.toggle('is-selected', isSelected)
+    choice.setAttribute('aria-pressed', String(isSelected))
+  })
+  answers[choiceGroup] = choiceValue
+}
+
+landingApp.addEventListener('click', (event) => {
+  if (signInNavigationLocked) return
+
+  const button = event.target.closest('button')
+  if (!button || !landingApp.contains(button)) return
+
+  switch (button.dataset.action) {
+    case 'start':
+    case 'next':
+      advance()
+      break
+    case 'skip':
+      navigateToSignIn()
+      break
+    case 'back':
+      goBack()
+      break
+    default:
+      selectChoice(button)
+  }
+})
