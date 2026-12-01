@@ -5467,7 +5467,10 @@
     @media (prefers-reduced-motion: reduce) {
       .guide-modal-backdrop,
       .guide-modal,
-      .guide-topic-card {
+      .guide-topic-card,
+      .profile-accordion-panel,
+      .profile-accordion-content,
+      .profile-accordion-chevron {
         animation: none;
         transition: none;
       }
@@ -5487,10 +5490,88 @@
     }
 
     .profile-settings-card {
+      overflow: hidden;
       border: 1px solid #d6eeea;
       border-radius: 17px;
       background: #e8f7f5;
       box-shadow: 0 3px 12px rgba(34, 96, 83, .06);
+    }
+
+    .profile-accordion-item {
+      border-bottom: 1px solid #d5ece8;
+    }
+
+    .profile-accordion-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 11px;
+      width: 100%;
+      min-height: 57px;
+      padding: 8px 12px;
+      border: 0;
+      background: transparent;
+      color: #294239;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .16s ease;
+    }
+
+    .profile-accordion-trigger:hover,
+    .profile-accordion-trigger[aria-expanded="true"] {
+      background: #def2ef;
+    }
+
+    .profile-accordion-trigger:focus-visible {
+      position: relative;
+      z-index: 1;
+      outline: 2px solid #397f70;
+      outline-offset: -3px;
+    }
+
+    .profile-accordion-title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .profile-accordion-chevron {
+      flex: 0 0 auto;
+      margin-left: auto;
+      transition: transform .24s ease;
+    }
+
+    .profile-accordion-trigger[aria-expanded="true"] .profile-accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .profile-accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+      transition: grid-template-rows .24s ease;
+    }
+
+    .profile-accordion-trigger[aria-expanded="true"] + .profile-accordion-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .profile-accordion-content {
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 12px;
+      transition: padding .24s ease;
+    }
+
+    .profile-accordion-trigger[aria-expanded="true"] + .profile-accordion-panel > .profile-accordion-content {
+      padding: 0 12px 14px;
+    }
+
+    .profile-accordion-description {
+      margin: 0 0 12px;
+      color: #718074;
+      font-size: 11px;
+      line-height: 1.45;
     }
 
     .profile-settings-card .profile-row {
@@ -5576,33 +5657,6 @@
       box-shadow: none;
     }
 
-    .personal-information-panel {
-      padding: 16px;
-      border-bottom: 1px solid #e6efec;
-    }
-
-    .personal-information-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .personal-information-header h2 {
-      margin: 0;
-      color: #294239;
-      font-size: 15px;
-      line-height: 1.35;
-    }
-
-    .personal-information-header p {
-      margin: 4px 0 0;
-      color: #718074;
-      font-size: 11px;
-      line-height: 1.45;
-    }
-
     .profile-information-actions {
       display: flex;
       flex: 0 0 auto;
@@ -5636,6 +5690,42 @@
     .profile-preference-card > button:focus-visible {
       outline: 2px solid #397f70;
       outline-offset: 2px;
+    }
+
+    .profile-account-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .profile-account-summary > div {
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid #e3eeea;
+      border-radius: 11px;
+      background: #f7faf9;
+    }
+
+    .profile-account-summary span {
+      display: block;
+      margin-bottom: 4px;
+      color: #718074;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .profile-account-summary strong {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #294239;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    #profile-screen .profile-basic-information,
+    #profile-screen .profile-farming-information {
+      display: none;
     }
 
     .profile-information-groups {
@@ -5714,6 +5804,237 @@
 
     .profile-information-feedback[data-kind="success"] {
       color: #20563c;
+    }
+
+    .profile-editor-modal {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 20px 20px 0;
+    }
+
+    .profile-editor-modal > h2 {
+      flex: 0 0 auto;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .profile-editor-content {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 2px 2px 12px;
+    }
+
+    .profile-editor-intro {
+      margin: 0 0 14px;
+      font-size: 12px !important;
+    }
+
+    .profile-editor-section {
+      margin: 0 0 18px;
+    }
+
+    .profile-editor-section h3 {
+      margin: 0 0 10px;
+      color: #438174;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .profile-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .profile-editor-grid label,
+    .profile-editor-fieldset legend {
+      color: #294239;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .profile-editor-grid label {
+      display: grid;
+      align-content: start;
+      gap: 5px;
+      margin: 0;
+    }
+
+    .profile-editor-grid input,
+    .profile-editor-grid select {
+      min-width: 0;
+      min-height: 42px;
+      border-color: #ccdcd5;
+      border-radius: 9px;
+      color: #294239;
+      font-size: 13px;
+    }
+
+    .profile-editor-contact {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .profile-editor-contact > div {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid #e3eeea;
+      border-radius: 10px;
+      background: #f7faf9;
+    }
+
+    .profile-editor-contact span {
+      display: block;
+      margin-bottom: 5px;
+      color: #718074;
+      font-size: 10px;
+    }
+
+    .profile-editor-contact strong {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #294239;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .profile-editor-contact button {
+      min-height: 30px;
+      margin-top: 7px;
+      padding: 5px 8px;
+      border: 1px solid #cfe5db;
+      border-radius: 8px;
+      background: #edf6f0;
+      color: #285d3b;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-editor-fieldset {
+      min-width: 0;
+      margin: 0 0 12px;
+      padding: 10px 11px;
+      border: 1px solid #e3eeea;
+      border-radius: 11px;
+      background: #f7faf9;
+    }
+
+    .profile-editor-fieldset legend {
+      padding: 0 4px;
+    }
+
+    .profile-editor-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    .profile-editor-options label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0;
+      color: #536457;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .profile-editor-options input {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      min-height: 16px;
+      margin: 1px 0 0;
+      accent-color: #318267;
+    }
+
+    .profile-editor-plants {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      margin-bottom: 12px;
+      padding: 11px;
+      border: 1px solid #e3eeea;
+      border-radius: 11px;
+      background: #f7faf9;
+    }
+
+    .profile-editor-plants span {
+      display: block;
+      color: #718074;
+      font-size: 10px;
+    }
+
+    .profile-editor-plants strong {
+      display: block;
+      margin-top: 4px;
+      color: #294239;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-editor-plants p {
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 11px;
+    }
+
+    .profile-editor-modal .modal-actions {
+      position: sticky;
+      z-index: 1;
+      bottom: 0;
+      flex: 0 0 auto;
+      margin: 0 -20px;
+      padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid #e6efec;
+      background: #fff;
+    }
+
+    .profile-editor-modal .modal-actions button {
+      min-width: 110px;
+      cursor: pointer;
+    }
+
+    .profile-editor-modal .modal-actions button:disabled {
+      cursor: wait;
+      opacity: .65;
+    }
+
+    .profile-editor-modal .profile-information-feedback {
+      min-height: 18px;
+      margin: 4px 0 8px;
+    }
+
+    @media (max-width: 520px) {
+      .profile-account-summary {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .profile-editor-modal {
+        padding: 16px 16px 0;
+      }
+
+      .profile-editor-modal .modal-actions {
+        margin: 0 -16px;
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .profile-editor-grid,
+      .profile-editor-options,
+      .profile-editor-contact {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .profile-preferences-grid {
@@ -6053,22 +6374,20 @@
         <section class="profile-section profile-settings-section" aria-labelledby="profile-settings-title">
           <div class="screen-title"><span id="profile-settings-title">SETTINGS</span></div>
           <div class="profile-card profile-settings-card">
-            <section class="profile-information-card personal-information-panel" aria-labelledby="personal-information-title">
-              <div class="personal-information-header">
-                <div>
-                  <h2 id="personal-information-title">Personal Information</h2>
-                  <p>Review and update your account and farming details.</p>
-                </div>
-                <div class="profile-information-actions">
-                  <button type="button" id="profile-edit-button">Edit Profile</button>
-                </div>
-              </div>
-              <div class="profile-information-groups">
-                <section class="profile-info-group" aria-labelledby="basic-information-title">
-                  <h3 id="basic-information-title">Basic Information</h3>
-                  <div class="profile-information-grid">
-                    <div><span>Full Name</span><strong id="profile-info-full-name">Loading…</strong></div>
-                    <div><span>Email Address</span><strong id="profile-info-email">Loading…</strong></div>
+            <section class="profile-accordion-item" aria-labelledby="personal-information-trigger">
+              <button class="profile-accordion-trigger" type="button" id="personal-information-trigger" aria-expanded="false" aria-controls="personal-information-panel">
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.5 7-5.5s6.3 2 7 5.5"></path></svg></span>
+                <span class="profile-accordion-title row-label">Personal Information</span>
+                <span class="row-value profile-row-arrow profile-accordion-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="profile-accordion-panel" id="personal-information-panel" role="region" aria-labelledby="personal-information-trigger" aria-hidden="true" inert>
+                <div class="profile-accordion-content">
+                  <p class="profile-accordion-description">Review and update your account and farming details.</p>
+                  <div class="profile-account-summary" aria-label="Account contact information">
+                    <div>
+                      <span>Email Address</span>
+                      <strong id="profile-info-email">Loading…</strong>
+                    </div>
                     <div>
                       <span>Phone Number</span>
                       <div class="profile-picture-control">
@@ -6083,29 +6402,23 @@
                         <button type="button" id="profile-picture-edit-button">Change</button>
                       </div>
                     </div>
-                    <div><span>Age</span><strong id="profile-info-age">Loading…</strong></div>
-                    <div><span>Gender</span><strong id="profile-info-gender">Loading…</strong></div>
-                    <div><span>Location</span><strong id="profile-info-location">Loading…</strong></div>
                   </div>
-                </section>
-                <section class="profile-info-group" aria-labelledby="farming-information-title">
-                  <h3 id="farming-information-title">Farming Information</h3>
-                  <div class="profile-information-grid">
-                    <div><span>Plants Being Grown</span><strong id="profile-info-plants">Loading…</strong></div>
-                    <div><span>Registered Plants</span><strong id="profile-info-plant-count">Loading…</strong></div>
+                  <div class="profile-information-actions">
+                    <button type="button" id="profile-edit-button">Edit Profile</button>
                   </div>
-                </section>
-                <section class="profile-info-group" aria-labelledby="profile-preferences-title">
-                  <h3 id="profile-preferences-title">Preferences and Notifications</h3>
+                  <p class="profile-information-feedback" id="profile-data-feedback" role="status" aria-live="polite"></p>
+                </div>
+              </div>
+            </section>
+            <section class="profile-accordion-item" aria-labelledby="notifications-accordion-trigger">
+              <button class="profile-accordion-trigger" type="button" id="notifications-accordion-trigger" aria-expanded="false" aria-controls="notifications-accordion-panel">
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>
+                <span class="profile-accordion-title row-label">Notifications</span>
+                <span class="row-value profile-row-arrow profile-accordion-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="profile-accordion-panel" id="notifications-accordion-panel" role="region" aria-labelledby="notifications-accordion-trigger" aria-hidden="true" inert>
+                <div class="profile-accordion-content">
                   <div class="profile-preferences-grid">
-                    <div class="profile-preference-card" id="profile-language-setting">
-                      <label for="profile-language-select">Preferred Language</label>
-                      <select id="profile-language-select">
-                        <option value="English">English</option>
-                        <option value="Filipino">Filipino</option>
-                      </select>
-                      <button type="button" id="save-profile-language">Save Language</button>
-                    </div>
                     <div class="profile-preference-card" id="daily-weather-notifications-setting">
                       <label class="profile-toggle" for="daily-weather-notifications">
                         <input id="daily-weather-notifications" type="checkbox">
@@ -6119,7 +6432,7 @@
                         <input id="daily-weather-sms" type="checkbox">
                         <span>Daily Weather SMS</span>
                       </label>
-                      <p id="daily-weather-sms-help">SMS requires a configured TextBee gateway and a valid phone number.</p>
+                      <p id="daily-weather-sms-help">TextBee sends updates only with your opt-in.</p>
                       <span class="profile-preference-status" id="profile-info-weather-sms">Off</span>
                     </div>
                     <div class="profile-preference-card">
@@ -6128,18 +6441,30 @@
                       <button type="button" id="save-notification-preferences">Save Preferences</button>
                     </div>
                   </div>
-                </section>
+                </div>
               </div>
-              <p class="profile-information-feedback" id="profile-data-feedback" role="status" aria-live="polite"></p>
             </section>
-            <button class="profile-row" type="button" data-profile-setting="notifications">
-              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg></span>
-              <span class="row-label">Notifications</span><span class="row-value" aria-hidden="true">›</span>
-            </button>
-            <button class="profile-row" type="button" data-profile-setting="language">
-              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>
-              <span class="row-label">Language</span><span class="row-value profile-row-arrow" aria-hidden="true">›</span>
-            </button>
+            <section class="profile-accordion-item" aria-labelledby="language-accordion-trigger">
+              <button class="profile-accordion-trigger" type="button" id="language-accordion-trigger" aria-expanded="false" aria-controls="language-accordion-panel">
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>
+                <span class="profile-accordion-title row-label">Language</span>
+                <span class="row-value profile-row-arrow profile-accordion-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="profile-accordion-panel" id="language-accordion-panel" role="region" aria-labelledby="language-accordion-trigger" aria-hidden="true" inert>
+                <div class="profile-accordion-content">
+                  <div class="profile-preferences-grid">
+                    <div class="profile-preference-card" id="profile-language-setting">
+                      <label for="profile-language-select">Preferred Language</label>
+                      <select id="profile-language-select">
+                        <option value="English">English</option>
+                        <option value="Filipino">Filipino</option>
+                      </select>
+                      <button type="button" id="save-profile-language">Save Language</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
             <button class="profile-row" type="button" data-profile-setting="privacy-security">
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
               <span class="row-label">Privacy &amp; Security</span><span class="row-value" aria-hidden="true">›</span>
@@ -8263,8 +8588,30 @@
         if (kind) profileFeedback.dataset.kind = kind;
         else delete profileFeedback.dataset.kind;
       };
-      const openProfileEditor = () => {
-        const profile = window.TanimTrackProfile?.getProfile();
+      document.querySelectorAll('#profile-screen .profile-accordion-trigger').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          if (!panel) throw new Error('A profile settings accordion panel is missing.');
+          const expanded = trigger.getAttribute('aria-expanded') === 'true';
+          if (expanded && panel.contains(document.activeElement)) trigger.focus();
+          trigger.setAttribute('aria-expanded', String(!expanded));
+          panel.setAttribute('aria-hidden', String(expanded));
+          if (expanded) panel.setAttribute('inert', '');
+          else panel.removeAttribute('inert');
+        });
+      });
+      const openProfileEditor = async () => {
+        let profile;
+        try {
+          const reloadProfile = window.TanimTrackProfile?.reloadProfile;
+          if (typeof reloadProfile !== 'function') {
+            throw new Error('Profile refresh is unavailable. Reload the page and try again.');
+          }
+          profile = await reloadProfile();
+        } catch (error) {
+          modal('Personal Information', `<p>${escapeHtml(error.message || 'Your account information is not available right now. Please try again in a moment.')}</p>`);
+          return;
+        }
         if (!profile) {
           modal('Personal Information', '<p>Your account information is not available right now. Please try again in a moment.</p>');
           return;
@@ -8272,27 +8619,106 @@
         const barangays = window.TanimTrackProfile.barangays || [];
         const genderOptions = ['', 'Female', 'Male', 'Other', 'Prefer not to say'];
         if (profile.gender && !genderOptions.includes(profile.gender)) genderOptions.push(profile.gender);
+        const gardeningFields = [
+          {
+            key: 'current_gardening_practices',
+            label: 'Current Gardening Practices',
+            options: ['Watering', 'Weeding', 'Pruning', 'Fertilizing/composting', 'Pest and disease management', 'Other'],
+          },
+          {
+            key: 'common_plant_problems',
+            label: 'Common Plant Problems',
+            options: ['Plant diseases', 'Pest problems', 'No known problems', 'Not sure', 'Other'],
+          },
+          {
+            key: 'weather_related_risks',
+            label: 'Weather-related Risks',
+            options: ['Heavy rain/flooding', 'Dry periods/water shortage', 'Extreme heat', 'Strong winds/typhoons', 'None experienced', 'Not sure', 'Other'],
+          },
+        ];
+        const gardeningProfile = profile.gardening_profile && typeof profile.gardening_profile === 'object'
+          ? profile.gardening_profile
+          : {};
+        const gardeningFieldsMarkup = gardeningFields.map((field) => {
+          const selectedOptions = Array.isArray(gardeningProfile[field.key]) ? gardeningProfile[field.key] : [];
+          return `<fieldset class="profile-editor-fieldset"><legend>${escapeHtml(field.label)}</legend><div class="profile-editor-options">${field.options.map((option, index) => {
+            const id = `edit-profile-${field.key}-${index}`;
+            const checked = selectedOptions.includes(option) ? ' checked' : '';
+            return `<label for="${id}"><input id="${id}" type="checkbox" data-gardening-field="${field.key}" value="${escapeHtml(option)}"${checked}><span>${escapeHtml(option)}</span></label>`;
+          }).join('')}</div></fieldset>`;
+        }).join('');
+        const plants = Array.isArray(profile.plants)
+          ? profile.plants.filter((plant) => typeof plant === 'string' && plant.trim())
+          : [];
         const dialog = modal(
-          'Edit profile information',
-          `<div class="profile-info-list">
-            <label><span>Full name</span><input id="edit-profile-name" maxlength="150" value="${escapeHtml(profile.full_name || '')}" required></label>
-            <label><span>Location</span><select id="edit-profile-barangay" required><option value="">Select your barangay</option>${barangays.map((barangay) => `<option value="${escapeHtml(barangay)}" ${profile.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select></label>
-            <label><span>Age</span><input id="edit-profile-age" type="number" min="13" max="120" step="1" value="${escapeHtml(profile.age ?? '')}"></label>
-            <label><span>Gender</span><select id="edit-profile-gender">${genderOptions.map((gender) => `<option value="${escapeHtml(gender)}" ${profile.gender === gender ? 'selected' : ''}>${escapeHtml(gender || 'Prefer not to say')}</option>`).join('')}</select></label>
-          </div><p class="profile-information-feedback" id="profile-edit-feedback" role="status" aria-live="polite"></p>`,
-          '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="button" id="save-profile-information">Save changes</button>'
+          'Edit Profile',
+          `<div class="profile-editor-content">
+            <p class="profile-editor-intro">Update your personal and farming information.</p>
+            <form id="edit-profile-form">
+              <section class="profile-editor-section" aria-labelledby="edit-profile-basic-heading">
+                <h3 id="edit-profile-basic-heading">Basic Information</h3>
+                <div class="profile-editor-grid">
+                  <label for="edit-profile-name">Full Name <span aria-hidden="true">*</span><input id="edit-profile-name" name="full_name" type="text" maxlength="150" autocomplete="name" value="${escapeHtml(profile.full_name || '')}" required></label>
+                  <label for="edit-profile-barangay">Location / Barangay <span aria-hidden="true">*</span><select id="edit-profile-barangay" name="barangay" autocomplete="address-level3" required><option value="">Select your barangay</option>${barangays.map((barangay) => `<option value="${escapeHtml(barangay)}" ${profile.barangay === barangay ? 'selected' : ''}>${escapeHtml(barangay)}</option>`).join('')}</select></label>
+                  <label for="edit-profile-age">Age<input id="edit-profile-age" name="age" type="number" min="13" max="120" step="1" inputmode="numeric" value="${escapeHtml(profile.age ?? '')}"></label>
+                  <label for="edit-profile-gender">Gender<select id="edit-profile-gender" name="gender">${genderOptions.map((gender) => `<option value="${escapeHtml(gender)}" ${profile.gender === gender ? 'selected' : ''}>${escapeHtml(gender || 'Prefer not to say')}</option>`).join('')}</select></label>
+                </div>
+                <div class="profile-editor-contact" aria-label="Account contact information">
+                  <div><span>Email Address</span><strong>${escapeHtml(profile.email || 'Not provided')}</strong></div>
+                  <div><span>Phone Number</span><strong>${escapeHtml(profile.mobile_number || 'Not provided')}</strong><button type="button" id="edit-profile-change-phone">Change phone</button></div>
+                  <div><span>Profile Picture</span><strong>${profile.profile_picture ? 'Uploaded' : 'Not set'}</strong><button type="button" id="edit-profile-change-picture">Change picture</button></div>
+                </div>
+              </section>
+              <section class="profile-editor-section" aria-labelledby="edit-profile-farming-heading">
+                <h3 id="edit-profile-farming-heading">Farming Information</h3>
+                <div class="profile-editor-plants">
+                  <div><span>Plants Being Grown</span><strong>${escapeHtml(plants.length ? plants.join(', ') : 'No registered plants')}</strong></div>
+                  <div><span>Registered Plants</span><strong>${plants.length}</strong></div>
+                  <p>Manage plant names and records in Plant Monitoring.</p>
+                </div>
+                ${gardeningFieldsMarkup}
+              </section>
+              <p class="profile-information-feedback" id="profile-edit-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </div>`,
+          '<button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit" form="edit-profile-form" id="save-profile-information">Save Changes</button>'
         );
-        dialog.querySelector('#save-profile-information').addEventListener('click', async (event) => {
-          const button = event.currentTarget;
+        const modalSurface = dialog.querySelector('.modal');
+        modalSurface.classList.add('profile-editor-modal');
+        modalSurface.setAttribute('aria-labelledby', 'profile-editor-title');
+        modalSurface.querySelector('h2').id = 'profile-editor-title';
+        const form = dialog.querySelector('#edit-profile-form');
+        const saveButton = dialog.querySelector('#save-profile-information');
+        dialog.querySelector('#edit-profile-change-phone').addEventListener('click', () => {
+          dialog.remove();
+          openPhoneChange();
+        });
+        dialog.querySelector('#edit-profile-change-picture').addEventListener('click', () => {
+          dialog.remove();
+          window.TanimTrackProfile.openPicturePicker();
+        });
+        let saving = false;
+        dialog.addEventListener('click', (event) => {
+          if (saving && (event.target === dialog || event.target.closest('[data-close]'))) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        }, true);
+        dialog.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !saving) {
+            event.preventDefault();
+            dialog.remove();
+            document.getElementById('profile-edit-button').focus();
+          }
+        });
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (saving || !form.reportValidity()) return;
           const feedback = dialog.querySelector('#profile-edit-feedback');
           const fullName = dialog.querySelector('#edit-profile-name').value.trim();
           const barangay = dialog.querySelector('#edit-profile-barangay').value;
-          if (!fullName || !barangay) {
-            feedback.textContent = 'Enter your name and select a barangay.';
-            feedback.dataset.kind = 'error';
-            return;
-          }
-          button.disabled = true;
+          saving = true;
+          saveButton.disabled = true;
           feedback.textContent = '';
           delete feedback.dataset.kind;
           try {
@@ -8303,6 +8729,11 @@
                 ? null
                 : Number(dialog.querySelector('#edit-profile-age').value),
               gender: dialog.querySelector('#edit-profile-gender').value || null,
+              gardening_profile: gardeningFields.reduce((result, field) => {
+                result[field.key] = [...form.querySelectorAll(`[data-gardening-field="${field.key}"]:checked`)]
+                  .map((input) => input.value);
+                return result;
+              }, {}),
             });
             feedback.textContent = 'Profile information saved.';
             feedback.dataset.kind = 'success';
@@ -8311,9 +8742,11 @@
             feedback.textContent = error.message || 'Unable to save profile information.';
             feedback.dataset.kind = 'error';
           } finally {
-            button.disabled = false;
+            saving = false;
+            saveButton.disabled = false;
           }
         });
+        form.querySelector('#edit-profile-name').focus();
       };
       const openPhoneChange = () => {
         const profile = window.TanimTrackProfile?.getProfile();
@@ -8421,7 +8854,9 @@
           button.disabled = false;
         }
       };
-      document.getElementById('profile-edit-button').addEventListener('click', openProfileEditor);
+      document.getElementById('profile-edit-button').addEventListener('click', () => {
+        void openProfileEditor();
+      });
       document.getElementById('profile-phone-edit-button').addEventListener('click', openPhoneChange);
       document.getElementById('save-notification-preferences').addEventListener('click', (event) => {
         void saveNotificationPreferences(event.currentTarget);
@@ -8431,14 +8866,6 @@
       });
       document.querySelectorAll('#profile-screen [data-profile-setting]').forEach((row) => row.addEventListener('click', () => {
         switch (row.dataset.profileSetting) {
-          case 'notifications':
-            document.getElementById('daily-weather-notifications-setting').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('daily-weather-notifications').focus({ preventScroll: true });
-            return;
-          case 'language':
-            document.getElementById('profile-language-setting').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            document.getElementById('profile-language-select').focus({ preventScroll: true });
-            return;
           case 'privacy-security': {
             const dialog = modal('Privacy & Security', '<p>Keep your password and verification codes private, especially when using a shared device.</p><p>Password recovery is available from the sign-in page and uses a one-time verification code.</p>', '<button class="secondary" data-close>Close</button><button class="primary" id="open-password-recovery">Open password recovery</button>');
             dialog.querySelector('#open-password-recovery').addEventListener('click', () => window.location.assign('../index.html#reset'));
@@ -8470,7 +8897,7 @@
   </script>
   <script type="module" src="../js/dashboard-i18n.js"></script>
   <script type="module" src="../js/chat-widget.js"></script>
-  <script type="module" src="../js/dashboard-profile.js"></script>
+  <script type="module" src="../js/dashboard-profile.js?v=20261201-profile-accordion-refresh"></script>
   <script type="module" src="../js/logout.js">  </script>
   <script type="module" src="../js/watering-schedule.js"></script>
   <script type="module" src="../js/farm-reports.js"></script>

@@ -62,18 +62,26 @@ assert.match(landingPage, /class="feature-screen page-three screen"[^>]*data-i18
 assert.match(landingPage, /class="feature-screen page-four screen"[^>]*data-i18n-ignore/)
 assert.match(profilePage, /<body lang="en" data-i18n-ignore>/)
 assert.match(authScript, /setAuthLanguage\(state\.route !== 'reset'\)/)
-assert.match(dashboardPage, /class="profile-information-card personal-information-panel"[^>]*aria-labelledby="personal-information-title"/)
+for (const [triggerId, panelId] of [
+  ['personal-information-trigger', 'personal-information-panel'],
+  ['notifications-accordion-trigger', 'notifications-accordion-panel'],
+  ['language-accordion-trigger', 'language-accordion-panel'],
+]) {
+  assert.match(dashboardPage, new RegExp(`id="${triggerId}" aria-expanded="false" aria-controls="${panelId}"`))
+  assert.match(dashboardPage, new RegExp(`id="${panelId}"[^>]*aria-hidden="true" inert`))
+}
+assert.match(dashboardPage, /id="edit-profile-basic-heading"/)
+assert.match(dashboardPage, /id="edit-profile-farming-heading"/)
+assert.match(dashboardPage, /id="profile-edit-button"/)
 assert.doesNotMatch(dashboardPage, /profile-information-section|PROFILE INFORMATION/)
 for (const fieldId of [
-  'profile-info-full-name',
   'profile-info-email',
   'profile-info-phone',
   'profile-info-picture',
-  'profile-info-age',
-  'profile-info-gender',
-  'profile-info-location',
-  'profile-info-plants',
-  'profile-info-plant-count',
+  'edit-profile-name',
+  'edit-profile-barangay',
+  'edit-profile-age',
+  'edit-profile-gender',
   'profile-language-select',
   'daily-weather-notifications',
   'daily-weather-sms',
@@ -83,4 +91,4 @@ for (const fieldId of [
 assert.match(phoneApi, /if \(\$account === null\)/)
 assert.match(phoneApi, /UPDATE users SET mobile_number = :mobile_number WHERE id = :id/)
 
-console.log(`Checked ${entries.length} unique English-to-Filipino translation entries and the consolidated profile fields.`)
+console.log(`Checked ${entries.length} unique English-to-Filipino translation entries and profile settings accordions.`)

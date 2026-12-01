@@ -242,6 +242,7 @@
 
   window.TanimTrackProfile = {
     getProfile: () => profileData,
+    reloadProfile,
     updateProfile,
     requestPhoneChange,
     openPicturePicker,
@@ -310,34 +311,38 @@
     setGreeting()
 
     try {
-      const response = await fetch(profileUrl, {
-        method: 'GET',
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      })
-      const result = await response.json()
-
-      if (response.status === 401) {
-        window.location.replace(loginUrl)
-        return
-      }
-      if (!response.ok || !result.success || !result.profile) {
-        throw new Error(result.message || 'Unable to load your account information.')
-      }
-
-      if (typeof result.profile.full_name !== 'string' || !result.profile.full_name.trim()) {
-        throw new Error('Your account does not have a valid name.')
-      }
-
-      profileData = result.profile
-      renderProfileSummary(profileData)
-      renderProfileInformation(profileData)
-      window.TanimTrackI18n?.applyAccountPreference(profileData.preferred_language)
+      await reloadProfile()
     } catch (error) {
       console.error('Unable to load the signed-in user profile:', error)
       showUnavailable('Unable to load account information.')
     }
+  }
+
+  async function reloadProfile() {
+    const response = await fetch(profileUrl, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+    const result = await response.json()
+
+    if (response.status === 401) {
+      window.location.replace(loginUrl)
+      throw new Error('Your session has expired. Sign in again to view your profile.')
+    }
+    if (!response.ok || !result.success || !result.profile) {
+      throw new Error(result.message || 'Unable to load your account information.')
+    }
+    if (typeof result.profile.full_name !== 'string' || !result.profile.full_name.trim()) {
+      throw new Error('Your account does not have a valid name.')
+    }
+
+    profileData = result.profile
+    renderProfileSummary(profileData)
+    renderProfileInformation(profileData)
+    window.TanimTrackI18n?.applyAccountPreference(profileData.preferred_language)
+    return profileData
   }
 
   async function refreshRegisteredPlants() {
