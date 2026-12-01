@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TanimTrack | Home Dashboard</title>
   <meta name="application-name" content="TanimTrack">
-  <script type="module" src="../js/dashboard-theme.js?v=dark-mode-1"></script>
+  <script type="module" src="../js/dashboard-theme.js?v=desktop-layout-3"></script>
   <link rel="icon" href="../track2.png">
   <link rel="stylesheet" href="../css/responsive-tokens.css?v=design-polish-1">
   <link rel="stylesheet" href="../css/plant-monitoring.css?v=20261201-monitoring-layout">
@@ -399,20 +399,6 @@
       font-size: 11px;
       font-weight: 800;
       box-shadow: 0 3px 8px rgba(8, 46, 26, .14);
-    }
-
-    .home-slide-art {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      bottom: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-      opacity: 1;
-      pointer-events: none;
     }
 
     .home-weather-visual,
@@ -4513,12 +4499,6 @@
       font-weight: 700;
     }
 
-    .home-dashboard .home-slide-art {
-      width: 53%;
-      opacity: .8;
-      object-position: center;
-    }
-
     .home-card {
       min-width: 0;
       padding: 17px;
@@ -6907,7 +6887,7 @@
   <link rel="stylesheet" href="../css/watering-schedule.css?v=care-calendar-overdue-1">
   <link rel="stylesheet" href="../css/farm-reports.css?v=design-polish-1">
   <link rel="stylesheet" href="../css/chat-widget.css?v=design-polish-1">
-  <link rel="stylesheet" href="../css/dashboard-theme.css?v=dark-mode-1">
+  <link rel="stylesheet" href="../css/dashboard-theme.css?v=desktop-layout-3">
 </head>
 
 <body>
@@ -6932,7 +6912,7 @@
               <h2>Grow healthier plants, one stage at a time</h2>
               <p>Simple, practical guidance for plant care, garden records, and resilient planting.</p>
               <button class="home-slide-action" type="button" data-home-action="guide">Explore guide <span aria-hidden="true">→</span></button>
-            </div><img class="home-slide-art" src="plants (1).jpg" alt="Healthy green plants growing in a garden">
+            </div>
           </article>
         </section>
         <section class="home-card home-plant-tracker" aria-labelledby="home-plant-title">
@@ -7193,6 +7173,31 @@
                         <option value="Filipino">Filipino</option>
                       </select>
                       <button type="button" id="save-profile-language">Save Language</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="profile-accordion-item" aria-labelledby="appearance-accordion-trigger">
+              <button class="profile-accordion-trigger" type="button" id="appearance-accordion-trigger" aria-expanded="false" aria-controls="appearance-accordion-panel">
+                <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></span>
+                <span class="profile-accordion-title row-label">Appearance</span>
+                <span class="row-value profile-row-arrow profile-accordion-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="profile-accordion-panel" id="appearance-accordion-panel" role="region" aria-labelledby="appearance-accordion-trigger" aria-hidden="true" inert>
+                <div class="profile-accordion-content">
+                  <div class="profile-preferences-grid">
+                    <div class="profile-preference-card dashboard-theme-preference">
+                      <div class="dashboard-theme-toggle-row">
+                        <div class="dashboard-theme-toggle-copy">
+                          <span class="dashboard-theme-moon dashboard-desktop-icon" aria-hidden="true">▱</span>
+                          <span><strong>Desktop Mode</strong><small>Use desktop layout on any device.</small><small class="dashboard-mode-status" data-desktop-mode-status>Desktop Mode OFF</small></span>
+                        </div>
+                        <label class="dashboard-theme-switch">
+                          <input type="checkbox" role="switch" aria-label="Desktop Mode" data-dashboard-desktop-mode-toggle>
+                          <span class="dashboard-theme-switch-track" aria-hidden="true"><span></span></span>
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -8272,7 +8277,7 @@
       window.setInterval(() => {
         if ((!location.hash.slice(1) || location.hash.slice(1) === 'climate') && Date.now() - climateLastRequestAt >= climateRefreshIntervalSeconds * 1000) loadClimate();
       }, 60000);
-      const showRoute = () => { const route = location.hash.slice(1); const active = routes.includes(route) ? route : ''; const isCommunityRoute = active === 'community-alerts'; shell.classList.toggle('new-route', Boolean(active)); shell.classList.toggle('community-route', isCommunityRoute); addedScreens.forEach((screen) => screen.classList.toggle('active', screen.id === `${active}-screen`)); addedNav.style.display = isCommunityRoute ? 'none' : 'grid'; addedNav.querySelectorAll('button[data-route]').forEach((button) => button.classList.toggle('active', button.dataset.route === (active || 'home'))); if (active === 'farm-logs' || !active) { loadFarmActivities(); loadRegisteredPlants(); } if (active === 'climate' || !active) loadClimate(); };
+      const showRoute = () => { const route = location.hash.slice(1); const active = routes.includes(route) ? route : ''; const isCommunityRoute = active === 'community-alerts'; shell.classList.toggle('new-route', Boolean(active)); shell.classList.toggle('community-route', isCommunityRoute); addedScreens.forEach((screen) => screen.classList.toggle('active', screen.id === `${active}-screen`)); addedNav.style.removeProperty('display'); addedNav.querySelectorAll('button[data-route]').forEach((button) => button.classList.toggle('active', button.dataset.route === (active || 'home'))); if (active === 'farm-logs' || !active) { loadFarmActivities(); loadRegisteredPlants(); } if (active === 'climate' || !active) loadClimate(); };
       document.getElementById('watering-back').addEventListener('click', () => { location.hash = previousRoute || ''; previousRoute = ''; });
       document.getElementById('reports-back').addEventListener('click', () => { location.hash = previousRoute || ''; });
       document.getElementById('reports-view-watering').addEventListener('click', () => { previousRoute = 'reports'; location.hash = 'watering'; });
@@ -9671,7 +9676,12 @@
           trigger.setAttribute('aria-expanded', String(!expanded));
           panel.setAttribute('aria-hidden', String(expanded));
           if (expanded) panel.setAttribute('inert', '');
-          else panel.removeAttribute('inert');
+          else {
+            panel.removeAttribute('inert');
+            if (trigger.id === 'appearance-accordion-trigger') {
+              window.TanimTrackI18n?.translate(panel);
+            }
+          }
         });
       });
       const openProfileEditor = async () => {

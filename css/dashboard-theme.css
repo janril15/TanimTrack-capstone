@@ -209,6 +209,11 @@ html[data-dashboard-theme="dark"] .details-history-status {
   padding: 11px 12px;
 }
 
+.dashboard-mode-status {
+  color: var(--tb-color-action, #25865f);
+  font-weight: 700;
+}
+
 .dashboard-theme-toggle-row {
   display: flex;
   min-width: 0;
@@ -303,6 +308,927 @@ html[data-dashboard-theme="dark"] .details-history-status {
 .dashboard-theme-switch input:focus-visible + .dashboard-theme-switch-track {
   outline: 2px solid var(--tb-color-focus, #25865f);
   outline-offset: 3px;
+}
+
+html[data-dashboard-layout="desktop"] {
+  --tb-dashboard-canvas-width: 1280px;
+  --tb-dashboard-sidebar-width: 232px;
+  --tb-dashboard-sidebar-left: max(0px, calc((100vw - var(--tb-dashboard-canvas-width)) / 2));
+  --tb-shell-width: var(--tb-dashboard-canvas-width);
+  min-width: var(--tb-dashboard-canvas-width);
+  overflow-x: auto;
+  scrollbar-width: auto;
+}
+
+html[data-dashboard-layout="desktop"] body {
+  width: 100%;
+  min-width: var(--tb-dashboard-canvas-width);
+  overflow-x: visible !important;
+  background: #f0f3ef;
+}
+
+html[data-dashboard-layout="desktop"] body::-webkit-scrollbar,
+html[data-dashboard-layout="desktop"]::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+html[data-dashboard-layout="desktop"] .phone-frame {
+  width: 100%;
+  min-width: var(--tb-dashboard-canvas-width);
+  justify-content: center;
+  background: #f0f3ef;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell {
+  box-sizing: border-box;
+  display: grid;
+  width: var(--tb-dashboard-canvas-width) !important;
+  min-width: var(--tb-dashboard-canvas-width);
+  max-width: var(--tb-dashboard-canvas-width) !important;
+  min-height: 100dvh;
+  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(1048px, 1fr);
+  grid-template-rows: auto;
+  align-content: start;
+  margin: 0 auto;
+  padding: 0 0 32px;
+  overflow: visible !important;
+  border: 0;
+  border-radius: 0;
+  background: var(--tb-color-page, #fbfcfa);
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell > :is(.home-dashboard, .new-screen) {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell > .home-indicator {
+  display: none;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell > .new-bottom-nav {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  display: flex;
+  width: var(--tb-dashboard-sidebar-width);
+  min-width: var(--tb-dashboard-sidebar-width);
+  max-width: none;
+  height: 100dvh;
+  min-height: 100dvh;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 12px;
+  overflow-y: auto;
+  border: 0;
+  border-right: 1px solid var(--tb-color-border, #dfe8df);
+  background: var(--tb-color-surface, #fff);
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="desktop"] :is(
+  .new-bottom-nav,
+  .community-bottom-nav,
+  .screen-bottom-nav,
+  .plant-monitoring-bottom-nav
+) button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  justify-content: flex-start;
+  justify-items: initial;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 11px;
+  color: var(--tb-color-muted, #778178);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+
+html[data-dashboard-layout="desktop"] :is(
+  .new-bottom-nav,
+  .community-bottom-nav,
+  .screen-bottom-nav,
+  .plant-monitoring-bottom-nav
+) .nav-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 19px;
+}
+
+html[data-dashboard-layout="desktop"] .new-bottom-nav .add {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  align-self: auto;
+  place-items: center;
+  margin: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--tb-color-action, #25865f);
+  font-size: 20px;
+}
+
+html[data-dashboard-layout="desktop"] .new-bottom-nav .add-label {
+  margin: 0;
+  font-size: 13px;
+}
+
+html[data-dashboard-layout="desktop"] .screen-bottom-nav .screen-add > span:first-child {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+html[data-dashboard-layout="desktop"] .screen-bottom-nav .screen-add small {
+  padding: 0;
+  font-size: 13px;
+}
+
+html[data-dashboard-layout="desktop"] :is(
+  .community-bottom-nav,
+  .screen-bottom-nav,
+  .plant-monitoring-bottom-nav
+) {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: auto;
+  bottom: 0;
+  left: var(--tb-dashboard-sidebar-left);
+  display: flex;
+  width: var(--tb-dashboard-sidebar-width);
+  min-width: var(--tb-dashboard-sidebar-width);
+  max-width: none;
+  height: 100dvh;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 12px;
+  overflow-y: auto;
+  transform: none;
+  border: 0;
+  border-right: 1px solid var(--tb-color-border, #dfe8df);
+  border-radius: 0;
+  background: var(--tb-color-surface, #fff);
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell.community-route > .new-bottom-nav,
+html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#watering-screen.active) > .new-bottom-nav,
+html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#reports-screen.active) > .new-bottom-nav {
+  display: none !important;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px 28px 32px;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard > header {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 14px 0;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard > .welcome,
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-featured,
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-care-shortcut,
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-garden-log,
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-activity {
+  grid-column: 1 / -1;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-plant-tracker,
+html[data-dashboard-layout="desktop"] .home-dashboard > .home-climate {
+  grid-column: span 1;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard .home-garden-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard .home-slide-content {
+  width: min(74%, 520px);
+  max-width: none;
+  padding: 24px;
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard .home-slide h2 {
+  max-width: 500px;
+  font-size: clamp(24px, 2vw, 30px);
+}
+
+html[data-dashboard-layout="desktop"] .home-dashboard .home-slide p {
+  max-width: 460px;
+  font-size: 14px;
+}
+
+html[data-dashboard-layout="desktop"] .home-card,
+html[data-dashboard-layout="desktop"] .home-activity {
+  padding: 20px;
+}
+
+html[data-dashboard-layout="desktop"] .home-section-heading,
+html[data-dashboard-layout="desktop"] .home-activity .section-head {
+  display: flex;
+  grid-template-columns: none;
+  align-items: flex-start;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell > .new-screen {
+  padding-bottom: 32px;
+}
+
+html[data-dashboard-layout="desktop"] .activity-screen {
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-head {
+  min-height: 220px;
+  padding-right: 32px;
+  padding-left: 32px;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-head h1 {
+  font-size: 25px;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-head p {
+  max-width: 560px;
+  font-size: 14px;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-settings-section {
+  width: min(100%, 900px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-preferences-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .personal-information-header {
+  flex-direction: row;
+  align-items: center;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-information-actions {
+  width: auto;
+}
+
+html[data-dashboard-layout="desktop"] #profile-screen .profile-information-actions button {
+  width: auto;
+}
+
+html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#watering-screen.active),
+html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#reports-screen.active) {
+  width: var(--tb-dashboard-canvas-width) !important;
+  min-width: var(--tb-dashboard-canvas-width);
+  max-width: var(--tb-dashboard-canvas-width) !important;
+}
+
+html[data-dashboard-layout="desktop"] body.scanner-page {
+  display: grid;
+  width: var(--tb-dashboard-canvas-width);
+  min-width: var(--tb-dashboard-canvas-width);
+  max-width: none;
+  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(1048px, 1fr);
+  align-items: start;
+  margin: 0 auto;
+  overflow-x: visible !important;
+}
+
+html[data-dashboard-layout="desktop"] body.scanner-page > .dashboard-page.app-shell {
+  display: block;
+  width: 1048px !important;
+  min-width: 1048px;
+  max-width: 1048px !important;
+  grid-column: 2;
+  margin: 0;
+  padding: 0 0 32px;
+  overflow: visible !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="desktop"] body.scanner-page > .new-bottom-nav {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  display: flex;
+  width: var(--tb-dashboard-sidebar-width);
+  min-width: var(--tb-dashboard-sidebar-width);
+  max-width: none;
+  height: 100dvh;
+  min-height: 100dvh;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 12px;
+  border: 0;
+  border-right: 1px solid var(--tb-color-border, #dfe8df);
+  background: var(--tb-color-surface, #fff);
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="desktop"] .monitor-shell,
+html[data-dashboard-layout="desktop"] .monitor-shell.showing-analysis {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-content: start;
+  align-items: start;
+  gap: 0 20px;
+  padding: 18px 26px 0;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view > .camera-card {
+  grid-column: 1;
+  grid-row: 1;
+  height: clamp(360px, 48vh, 560px);
+  margin: 0 0 14px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view > .camera-capture-controls:has(#capture-live-photo) {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 0 12px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view > .camera-capture-controls:has(#monitor-toggle) {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0 0 14px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view > .analysis-card {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page #live-scan-view > :is(
+  .dashboard-section,
+  .recommendation,
+  .scan-result-actions
+) {
+  grid-column: 1 / -1;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .metric-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .metric-list > div {
+  min-width: 0;
+  grid-template-columns: 24px minmax(0, 1fr) auto 12px;
+  gap: 8px;
+  font-size: 12px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .metric-list strong {
+  font-size: 11px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .scan-results {
+  padding-right: 26px;
+  padding-left: 26px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .analysis-unavailable {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-areas:
+    "photo copy"
+    "photo details"
+    "verify verify"
+    "summary summary"
+    "columns columns"
+    "prevention prevention";
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .analysis-unavailable-image {
+  max-height: 190px;
+  aspect-ratio: auto;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .analysis-unavailable h2 {
+  margin: 9px 0 10px;
+  font-size: 20px;
+}
+
+html[data-dashboard-layout="desktop"] .scanner-page .gemini-result-columns,
+html[data-dashboard-layout="desktop"] .scanner-page .scan-result-action-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-dashboard-layout="desktop"] body.plant-details-body > .details-page {
+  width: 1200px !important;
+  min-width: 1200px;
+  max-width: 1200px !important;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+
+html[data-dashboard-layout="desktop"] .details-page .details-overview-grid {
+  grid-template-columns: clamp(132px, 16vw, 190px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+html[data-dashboard-layout="desktop"] .details-content {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+html[data-dashboard-layout="desktop"] .details-content > :is(
+  .plant-monitoring-feedback,
+  .details-overview,
+  #care-checklist-scan-context,
+  .details-care-history,
+  .details-scan-card
+) {
+  grid-column: 1 / -1;
+}
+
+html[data-dashboard-layout="desktop"] .details-hero-text h1 {
+  font-size: 24px;
+}
+
+html[data-dashboard-layout="desktop"] .details-hero-text p {
+  font-size: 14px;
+}
+
+html[data-dashboard-layout="tablet"] {
+  --tb-shell-width: 768px;
+}
+
+html[data-dashboard-layout="tablet"] body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+html[data-dashboard-layout="tablet"] .phone-frame {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+}
+
+html[data-dashboard-layout="tablet"] .app-shell {
+  display: block;
+  width: min(100%, 768px) !important;
+  min-width: 0;
+  max-width: 768px !important;
+  margin: 0 auto;
+  padding: 0 0 calc(82px + env(safe-area-inset-bottom));
+  overflow-x: clip;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="tablet"] .app-shell > :is(.home-dashboard, .new-screen) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+html[data-dashboard-layout="tablet"] .home-dashboard {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 18px 22px 30px;
+}
+
+html[data-dashboard-layout="tablet"] .home-dashboard > header,
+html[data-dashboard-layout="tablet"] .home-dashboard > .welcome,
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-featured,
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-care-shortcut,
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-garden-log,
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-activity {
+  grid-column: 1 / -1;
+}
+
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-plant-tracker,
+html[data-dashboard-layout="tablet"] .home-dashboard > .home-climate {
+  grid-column: span 1;
+}
+
+html[data-dashboard-layout="tablet"] .home-dashboard .home-garden-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-dashboard-layout="tablet"] .activity-screen {
+  width: min(100%, 720px);
+  max-width: 720px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+html[data-dashboard-layout="tablet"] .app-shell > .new-bottom-nav {
+  position: fixed;
+  z-index: 20;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: min(100%, 768px);
+  min-width: 0;
+  max-width: 768px;
+  height: calc(68px + env(safe-area-inset-bottom));
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-row: auto;
+  flex-direction: initial;
+  align-items: end;
+  justify-content: initial;
+  gap: 0;
+  margin: 0 auto;
+  padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+  overflow: visible;
+  border: 1px solid var(--tb-color-border, #dfe8df);
+  border-bottom: 0;
+  background: var(--tb-color-surface, #fff);
+  box-shadow: 0 -3px 12px rgba(32, 59, 41, .08);
+}
+
+html[data-dashboard-layout="tablet"] :is(.new-bottom-nav, .community-bottom-nav, .screen-bottom-nav) button {
+  display: grid;
+  width: auto;
+  min-height: 44px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 10px;
+  text-align: center;
+}
+
+html[data-dashboard-layout="tablet"] :is(.community-bottom-nav, .screen-bottom-nav) {
+  position: fixed;
+  z-index: 20;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: min(100%, 768px);
+  max-width: 768px;
+  height: calc(68px + env(safe-area-inset-bottom));
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex-direction: initial;
+  align-items: end;
+  justify-content: initial;
+  gap: 0;
+  margin: 0 auto;
+  padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+  overflow: visible;
+  transform: none;
+  border: 1px solid var(--tb-color-border, #dfe8df);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--tb-color-surface, #fff);
+  box-shadow: 0 -3px 12px rgba(32, 59, 41, .08);
+}
+
+html[data-dashboard-layout="tablet"] .app-shell.new-route:has(#watering-screen.active),
+html[data-dashboard-layout="tablet"] .app-shell.new-route:has(#reports-screen.active) {
+  width: min(100%, 768px) !important;
+  max-width: 768px !important;
+}
+
+html[data-dashboard-layout="tablet"] body.scanner-page {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+html[data-dashboard-layout="tablet"] body.scanner-page > .dashboard-page.app-shell {
+  width: min(100%, 768px) !important;
+  min-width: 0;
+  max-width: 768px !important;
+  margin: 0 auto;
+}
+
+html[data-dashboard-layout="tablet"] .monitor-shell,
+html[data-dashboard-layout="tablet"] .monitor-shell.showing-analysis {
+  width: 100%;
+  max-width: none;
+}
+
+html[data-dashboard-layout="tablet"] body.plant-details-body > .details-page {
+  width: min(100%, 1000px) !important;
+  min-width: 0;
+  max-width: 1000px !important;
+  margin: 0 auto;
+}
+
+html[data-dashboard-layout="compact"] {
+  --tb-shell-width: 390px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+html[data-dashboard-layout="compact"] body {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+html[data-dashboard-layout="compact"] .phone-frame {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+}
+
+html[data-dashboard-layout="compact"] .app-shell {
+  display: block;
+  width: min(100%, 390px) !important;
+  min-width: 0;
+  max-width: 390px !important;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  overflow-x: clip;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-dashboard-layout="compact"] .app-shell > :is(.home-dashboard, .new-screen) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+html[data-dashboard-layout="compact"] .home-dashboard {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+html[data-dashboard-layout="compact"] .home-dashboard > :is(
+  header,
+  .welcome,
+  .home-featured,
+  .home-plant-tracker,
+  .home-climate,
+  .home-care-shortcut,
+  .home-garden-log,
+  .home-activity
+) {
+  grid-column: auto;
+}
+
+html[data-dashboard-layout="compact"] .home-dashboard .home-garden-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-dashboard-layout="compact"] .app-shell > .new-screen {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+}
+
+html[data-dashboard-layout="compact"] .activity-screen {
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+html[data-dashboard-layout="compact"] .app-shell > .new-bottom-nav,
+html[data-dashboard-layout="compact"] body.scanner-page > .new-bottom-nav {
+  position: fixed;
+  z-index: 20;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: min(100%, 390px);
+  min-width: 0;
+  max-width: 390px;
+  height: calc(68px + env(safe-area-inset-bottom));
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-row: auto;
+  flex-direction: initial;
+  align-items: end;
+  justify-content: initial;
+  gap: 0;
+  margin: 0 auto;
+  padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+  overflow: visible;
+  border: 1px solid var(--tb-color-border, #dfe8df);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--tb-color-surface, #fff);
+  box-shadow: 0 -3px 12px rgba(32, 59, 41, .08);
+}
+
+html[data-dashboard-layout="compact"] :is(
+  .new-bottom-nav,
+  .community-bottom-nav,
+  .screen-bottom-nav,
+  .plant-monitoring-bottom-nav
+) button {
+  display: grid;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 10px;
+  text-align: center;
+}
+
+html[data-dashboard-layout="compact"] :is(
+  .community-bottom-nav,
+  .screen-bottom-nav,
+  .plant-monitoring-bottom-nav
+) {
+  position: fixed;
+  z-index: 20;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  width: min(100%, 390px);
+  min-width: 0;
+  max-width: 390px;
+  height: calc(68px + env(safe-area-inset-bottom));
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex-direction: initial;
+  align-items: end;
+  justify-content: initial;
+  gap: 0;
+  margin: 0 auto;
+  padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+  overflow: visible;
+  transform: translateX(0);
+  border: 1px solid var(--tb-color-border, #dfe8df);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--tb-color-surface, #fff);
+  box-shadow: 0 -3px 12px rgba(32, 59, 41, .08);
+}
+
+html[data-dashboard-layout="compact"] .new-bottom-nav .add {
+  width: 32px;
+  height: 32px;
+  margin: 0 auto;
+}
+
+html[data-dashboard-layout="compact"] .new-bottom-nav .add-label {
+  margin-top: 1px;
+  font-size: 9px;
+}
+
+html[data-dashboard-layout="compact"] #profile-screen .profile-preferences-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-dashboard-layout="compact"] #profile-screen .personal-information-header {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+html[data-dashboard-layout="compact"] #profile-screen .profile-information-actions,
+html[data-dashboard-layout="compact"] #profile-screen .profile-information-actions button {
+  width: 100%;
+}
+
+html[data-dashboard-layout="compact"] body.scanner-page {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+html[data-dashboard-layout="compact"] body.scanner-page > .dashboard-page.app-shell {
+  width: min(100%, 390px) !important;
+  min-width: 0;
+  max-width: 390px !important;
+  margin: 0 auto;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+html[data-dashboard-layout="compact"] .scanner-page #live-scan-view:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 14px 18px;
+}
+
+html[data-dashboard-layout="compact"] .scanner-page #live-scan-view > :is(
+  .camera-card,
+  .camera-capture-controls,
+  .analysis-card,
+  .dashboard-section,
+  .recommendation,
+  .scan-result-actions
+) {
+  grid-column: 1;
+  grid-row: auto;
+  min-width: 0;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+html[data-dashboard-layout="compact"] .scanner-page .analysis-unavailable {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "photo"
+    "copy"
+    "details"
+    "verify"
+    "summary"
+    "columns"
+    "prevention";
+}
+
+html[data-dashboard-layout="compact"] .scanner-page .gemini-result-columns,
+html[data-dashboard-layout="compact"] .scanner-page .scan-result-action-buttons {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-dashboard-layout="compact"] body.plant-details-body > .details-page {
+  width: min(100%, 430px) !important;
+  min-width: 0;
+  max-width: 430px !important;
+  margin: 0 auto;
+}
+
+html[data-dashboard-layout="compact"] .details-page .details-overview-grid,
+html[data-dashboard-layout="compact"] .details-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-dashboard-layout="compact"] body > :is(.modal-backdrop, .notifications-backdrop) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {
