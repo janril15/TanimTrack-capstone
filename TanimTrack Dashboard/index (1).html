@@ -7240,6 +7240,10 @@
               <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></span>
               <span class="row-label">About</span><span class="row-value" aria-hidden="true">›</span>
             </button>
+            <button class="profile-row logout-action" type="button">
+              <span class="row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 17l5-5-5-5M19 12H9"></path><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path></svg></span>
+              <span class="row-label">Logout</span>
+            </button>
           </div>
         </section>
       </section>
@@ -10020,6 +10024,38 @@
   <script type="module" src="../js/logout.js">  </script>
   <script type="module" src="../js/watering-schedule.js?v=care-checklist-calendar-20261202-1"></script>
   <script type="module" src="../js/farm-reports.js"></script>
-</body>
+  <script>
+    document.querySelector('#profile-screen .profile-row.logout-action').addEventListener('click', async () => {
+      try {
+        await window.TanimTrackLogout();
+        window.location.assign(new URL('/index.html#signin', window.location.origin));
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : 'Unable to sign out right now. Please try again.');
+      }
+    });
+  </script>
+  <style>
+    #profile-screen .profile-settings-card .profile-row.logout-action .row-icon {
+      color: #DC2626;
+      background: #FEE2E2;
+    }
 
+    #profile-screen .profile-settings-card .profile-row.logout-action .row-label {
+      color: #DC2626;
+    }
+
+    #profile-screen .profile-settings-card .profile-row.logout-action:hover,
+    #profile-screen .profile-settings-card .profile-row.logout-action:active {
+      background: #FEF2F2;
+    }
+
+    #profile-screen .profile-settings-card .profile-row.logout-action:active .row-label {
+      color: #B91C1C;
+    }
+
+    #profile-screen .profile-settings-card .profile-row.logout-action:focus-visible {
+      outline-color: #DC2626;
+    }
+  </style>
+</body>
 </html>
