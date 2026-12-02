@@ -134,6 +134,7 @@ if (wateringScreen) {
   }
 
   function taskMarkup(task) {
+    if (task.task_type === 'checklist') return checklistTaskMarkup(task)
     if (task.fertilizer_category) return fertilizerTaskMarkup(task)
     const pending = task.status === 'pending' || task.status === 'overdue'
     const amount = amountLabel(task)
@@ -192,6 +193,23 @@ if (wateringScreen) {
     </article>`
   }
 
+  function checklistTaskMarkup(task) {
+    const active = task.status === 'pending' || task.status === 'overdue'
+    const action = active
+      ? `<button class="watering-task-done" type="button" data-action="complete-checklist" data-task-id="${escapeHtml(task.id)}">✓ Mark Done</button>`
+      : ''
+    const status = `<span class="watering-task-status ${escapeHtml(task.display_status)}">${escapeHtml(taskStatusLabel(task.display_status))}</span>`
+    return `<article class="watering-task-card checklist-task-card" data-care-task-id="${escapeHtml(task.id)}">
+      ${image(task.plant_image_url, 'watering-task-image')}
+      <div class="watering-task-main">
+        <h4>${escapeHtml(task.plant_name)}</h4>
+        <span class="watering-task-meta">Checklist reminder · ${escapeHtml(dateLabel(task.scheduled_on, { month: 'short', day: 'numeric' }))} · ${escapeHtml(timeLabel(task.scheduled_time))}</span>
+        <small class="care-task-guidance">${escapeHtml(task.task_text)}</small>
+        ${status}${action}
+      </div>
+    </article>`
+  }
+
   function renderTaskList(container, tasks, emptyText) {
     container.innerHTML = tasks.length ? tasks.map(taskMarkup).join('') : `<p class="watering-empty">${escapeHtml(emptyText)}</p>`
   }
@@ -219,15 +237,18 @@ if (wateringScreen) {
       const dayTasks = map.get(date) || []
       const dots = dayTasks.map((task) => {
         const status = task.display_status
-        return `<i class="${escapeHtml(status)}${task.fertilizer_category ? ' fertilizer' : ''}" aria-hidden="true"></i>`
+        const type = task.fertilizer_category ? ' fertilizer' : task.task_type === 'checklist' ? ' checklist' : ''
+        return `<i class="${escapeHtml(status)}${type}" aria-hidden="true"></i>`
       }).join('')
       cells.push(`<button class="watering-calendar-day${date === state.data.today ? ' is-today' : ''}${date === state.selectedDate ? ' is-selected' : ''}" type="button" role="gridcell" data-calendar-date="${date}" aria-selected="${date === state.selectedDate}">
         <span>${day}</span><span class="watering-calendar-dots">${dots}</span></button>`)
     }
     $('#watering-calendar-grid').innerHTML = cells.join('')
     const selected = [...state.data.tasks, ...(state.data.care?.tasks || [])]
-      .filter((task) => task.scheduled_on === state.selectedDate && task.status !== 'cancelled')
-    const selectedPending = selected.filter((task) => task.status === 'pending' || task.status === 'overdue').length
+      .filter((task) => task.scheduled_on === state.selectedDate
+        && task.status !== 'cancelled'
+        && !(state.selectedDate === state.data.today && task.display_status === 'overdue'))
+    const selectedPending = selected.filter((task) => task.status === 'pending').length
     const isToday = state.selectedDate === state.data.today
     $('#watering-today-title').textContent = isToday
       ? 'Tasks Due Today'
@@ -395,6 +416,14 @@ if (wateringScreen) {
     })
   }
 
+  async function postChecklist(data) {
+    return request('/api/plant-care-checklist.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+  }
+
   async function pollNotifications() {
     if (!state.data || !('Notification' in window) || Notification.permission !== 'granted') return
     const waterTasks = [...state.data.tasks_due_today, ...state.data.overdue_tasks]
@@ -453,8 +482,16 @@ if (wateringScreen) {
       }
       updateCount(state.data.today_count)
       renderCalendar()
-      const overdue = [...state.data.overdue_tasks, ...careData.overdue_tasks]
-      const dueToday = [...state.data.tasks_due_today, ...careData.tasks_due_today]
+      const overdue = [
+        ...state.data.overdue_tasks,
+        ...careData.overdue_tasks,
+        ...careData.checklist_overdue_tasks,
+      ]
+      const dueToday = [
+        ...state.data.tasks_due_today,
+        ...careData.tasks_due_today,
+        ...careData.checklist_tasks_due_today,
+      ]
       renderTaskList($('#watering-overdue-tasks'), overdue, 'No overdue care tasks.')
       $('#watering-overdue-count').textContent = overdue.length
         ? `(${overdue.length})`
@@ -559,6 +596,19 @@ if (wateringScreen) {
 
   async function action(button) {
     const actionName = button.dataset.action
+    if (actionName === 'complete-checklist') {
+      button.disabled = true
+      try {
+        await postChecklist({ action: 'complete', item_id: button.dataset.taskId, completed: true })
+        setFeedback('Care checklist task marked complete.', 'success')
+        await loadSchedule({ auto: false })
+      } catch (error) {
+        console.error('Unable to complete care checklist task:', error)
+        setFeedback(error.message)
+        button.disabled = false
+      }
+      return
+    }
     if (actionName === 'assess-fertilizer') {
       button.disabled = true
       setFeedback('Gemini is reviewing this plant’s stored scan findings, growth stage, soil data, and care history.')

@@ -394,6 +394,50 @@ function care_task_rows(PDO $pdo, int $userId, string $start, string $end, ?stri
     }, $query->fetchAll());
 }
 
+function care_checklist_task_rows(PDO $pdo, int $userId, string $start, string $end): array
+{
+    $startAt = new DateTimeImmutable($start, new DateTimeZone(CARE_TIMEZONE));
+    $endAt = (new DateTimeImmutable($end, new DateTimeZone(CARE_TIMEZONE)))->modify('+1 day');
+    $query = $pdo->prepare(
+        'SELECT t.id, t.plant_id, t.source_scan_id, t.task_text, t.due_at,
+                t.is_completed, t.completed_at, p.name plant_name
+         FROM plant_care_checklist_items t
+         LEFT JOIN plants p ON p.user_id = t.user_id AND p.id = t.plant_id
+         WHERE t.user_id = :user_id AND t.due_at >= :start_at AND t.due_at < :end_at
+         ORDER BY t.due_at, t.created_at, t.id'
+    );
+    $query->execute([
+        'user_id' => $userId,
+        'start_at' => $startAt->format('Y-m-d H:i:s'),
+        'end_at' => $endAt->format('Y-m-d H:i:s'),
+    ]);
+    $now = care_now();
+    return array_map(static function (array $row) use ($now): array {
+        $dueAt = new DateTimeImmutable((string) $row['due_at'], new DateTimeZone(CARE_TIMEZONE));
+        $scheduledOn = $dueAt->format('Y-m-d');
+        $completed = (bool) $row['is_completed'];
+        $displayStatus = match (true) {
+            $completed => 'completed',
+            $dueAt < $now => 'overdue',
+            $scheduledOn === $now->format('Y-m-d') => 'due_today',
+            default => 'upcoming',
+        };
+        return [
+            'id' => (string) $row['id'],
+            'task_type' => 'checklist',
+            'plant_id' => $row['plant_id'] !== null ? (string) $row['plant_id'] : null,
+            'plant_name' => $row['plant_name'] !== null ? (string) $row['plant_name'] : 'Unlinked scan',
+            'plant_image_url' => '/api/plant-monitoring.php?image=' . rawurlencode((string) $row['source_scan_id']),
+            'task_text' => (string) $row['task_text'],
+            'scheduled_on' => $scheduledOn,
+            'scheduled_time' => $dueAt->format('H:i'),
+            'status' => $completed ? 'completed' : ($displayStatus === 'overdue' ? 'overdue' : 'pending'),
+            'display_status' => $displayStatus,
+            'completed_at' => $row['completed_at'] !== null ? (string) $row['completed_at'] : null,
+        ];
+    }, $query->fetchAll());
+}
+
 function care_mark_overdue(PDO $pdo, int $userId, DateTimeImmutable $now): void
 {
     $statement = $pdo->prepare(
@@ -629,10 +673,18 @@ try {
     $end = (new DateTimeImmutable($start, new DateTimeZone(CARE_TIMEZONE)))->modify('last day of this month')->format('Y-m-d');
     $userId = (int) $user['id'];
     $today = $now->format('Y-m-d');
-    $tasks = care_task_rows($pdo, $userId, $start, $end);
+    $tasks = [
+        ...care_task_rows($pdo, $userId, $start, $end),
+        ...care_checklist_task_rows($pdo, $userId, $start, $end),
+    ];
     $due = care_task_rows($pdo, $userId, $today, $today);
+    $checklistDue = care_checklist_task_rows($pdo, $userId, $today, $today);
     $overdue = care_task_rows($pdo, $userId, '2000-01-01', $today);
     $overdue = array_values(array_filter($overdue, static fn (array $task): bool =>
+        $task['status'] === 'overdue' && $task['display_status'] === 'overdue'
+    ));
+    $checklistOverdue = care_checklist_task_rows($pdo, $userId, '2000-01-01', $today);
+    $checklistOverdue = array_values(array_filter($checklistOverdue, static fn (array $task): bool =>
         $task['status'] === 'overdue' && $task['display_status'] === 'overdue'
     ));
     $requestedPlantId = is_string($_GET['plant_id'] ?? null) ? trim($_GET['plant_id']) : '';
@@ -663,15 +715,24 @@ try {
             'soil' => $data['context']['soil'],
         ];
     }
+    $tomorrow = $now->modify('tomorrow')->setTime(0, 0)->format('Y-m-d H:i:s');
     $countQuery = $pdo->prepare(
-        'SELECT COUNT(*) FROM fertilizer_tasks
-         WHERE user_id = :user_id AND status = :status AND scheduled_on = :today'
+        'SELECT
+           (SELECT COUNT(*) FROM fertilizer_tasks
+            WHERE user_id = :fertilizer_user_id AND status = :status AND scheduled_on = :today)
+           + (SELECT COUNT(*) FROM plant_care_checklist_items
+              WHERE user_id = :checklist_user_id AND is_completed = 0
+                AND due_at >= :now AND due_at < :tomorrow)'
     );
-    $countQuery->execute(['user_id' => $userId, 'status' => 'pending', 'today' => $today]);
+    $countQuery->execute([
+        'fertilizer_user_id' => $userId, 'status' => 'pending', 'today' => $today,
+        'checklist_user_id' => $userId, 'now' => $now->format('Y-m-d H:i:s'), 'tomorrow' => $tomorrow,
+    ]);
     $response = [
         'success' => true, 'today' => $today, 'month' => $month, 'timezone' => CARE_TIMEZONE,
         'today_count' => (int) $countQuery->fetchColumn(), 'plants' => $plants,
         'tasks' => $tasks, 'tasks_due_today' => $due, 'overdue_tasks' => $overdue,
+        'checklist_tasks_due_today' => $checklistDue, 'checklist_overdue_tasks' => $checklistOverdue,
     ];
     if ($requestedPlantId !== '') {
         $plantId = $requestedPlantId;

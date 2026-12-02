@@ -1166,19 +1166,19 @@ html[data-dashboard-theme="dark"] .details-history-status {
 }
 
 html[data-dashboard-layout="desktop"] {
-  --tb-dashboard-canvas-width: 1280px;
-  --tb-dashboard-sidebar-width: 232px;
+  --tb-dashboard-canvas-width: min(100vw, 1440px);
+  --tb-dashboard-sidebar-width: clamp(180px, 18vw, 232px);
   --tb-dashboard-sidebar-left: max(0px, calc((100vw - var(--tb-dashboard-canvas-width)) / 2));
   --tb-shell-width: var(--tb-dashboard-canvas-width);
-  min-width: var(--tb-dashboard-canvas-width);
-  overflow-x: auto;
+  min-width: 0;
+  overflow-x: hidden;
   scrollbar-width: auto;
 }
 
 html[data-dashboard-layout="desktop"] body {
   width: 100%;
-  min-width: var(--tb-dashboard-canvas-width);
-  overflow-x: visible !important;
+  min-width: 0;
+  overflow-x: clip !important;
   background: #f0f3ef;
 }
 
@@ -1191,7 +1191,7 @@ html[data-dashboard-layout="desktop"]::-webkit-scrollbar {
 
 html[data-dashboard-layout="desktop"] .phone-frame {
   width: 100%;
-  min-width: var(--tb-dashboard-canvas-width);
+  min-width: 0;
   justify-content: center;
   background: #f0f3ef;
 }
@@ -1199,11 +1199,11 @@ html[data-dashboard-layout="desktop"] .phone-frame {
 html[data-dashboard-layout="desktop"] .app-shell {
   box-sizing: border-box;
   display: grid;
-  width: var(--tb-dashboard-canvas-width) !important;
-  min-width: var(--tb-dashboard-canvas-width);
-  max-width: var(--tb-dashboard-canvas-width) !important;
+  width: min(100%, 1440px) !important;
+  min-width: 0;
+  max-width: 1440px !important;
   min-height: 100dvh;
-  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(1048px, 1fr);
+  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(0, 1fr);
   grid-template-rows: auto;
   align-content: start;
   margin: 0 auto;
@@ -1474,27 +1474,27 @@ html[data-dashboard-layout="desktop"] #profile-screen .profile-information-actio
 
 html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#watering-screen.active),
 html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#reports-screen.active) {
-  width: var(--tb-dashboard-canvas-width) !important;
-  min-width: var(--tb-dashboard-canvas-width);
-  max-width: var(--tb-dashboard-canvas-width) !important;
+  width: min(100%, 1440px) !important;
+  min-width: 0;
+  max-width: 1440px !important;
 }
 
 html[data-dashboard-layout="desktop"] body.scanner-page {
   display: grid;
-  width: var(--tb-dashboard-canvas-width);
-  min-width: var(--tb-dashboard-canvas-width);
+  width: min(100%, 1440px);
+  min-width: 0;
   max-width: none;
-  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(1048px, 1fr);
+  grid-template-columns: var(--tb-dashboard-sidebar-width) minmax(0, 1fr);
   align-items: start;
   margin: 0 auto;
-  overflow-x: visible !important;
+  overflow-x: clip !important;
 }
 
 html[data-dashboard-layout="desktop"] body.scanner-page > .dashboard-page.app-shell {
   display: block;
-  width: 1048px !important;
-  min-width: 1048px;
-  max-width: 1048px !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
   grid-column: 2;
   margin: 0;
   padding: 0 0 32px;
@@ -1633,8 +1633,8 @@ html[data-dashboard-layout="desktop"] .scanner-page .scan-result-action-buttons 
 }
 
 html[data-dashboard-layout="desktop"] body.plant-details-body > .details-page {
-  width: 1200px !important;
-  min-width: 1200px;
+  width: min(100%, 1200px) !important;
+  min-width: 0;
   max-width: 1200px !important;
   margin: 0 auto;
   padding: 0 24px 24px;

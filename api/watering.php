@@ -217,14 +217,22 @@ function watering_mark_overdue(PDO $pdo, int $userId, DateTimeImmutable $now): v
 
 function watering_count(PDO $pdo, int $userId, string $today): int
 {
+    $tomorrow = (new DateTimeImmutable($today, new DateTimeZone(WATERING_TZ)))
+        ->modify('+1 day')->format('Y-m-d H:i:s');
     $statement = $pdo->prepare(
         'SELECT
            (SELECT COUNT(*) FROM watering_tasks WHERE user_id = :water_user_id AND status = :water_status AND scheduled_on = :water_today)
-           + (SELECT COUNT(*) FROM fertilizer_tasks WHERE user_id = :fertilizer_user_id AND status = :fertilizer_status AND scheduled_on = :fertilizer_today)'
+           + (SELECT COUNT(*) FROM fertilizer_tasks WHERE user_id = :fertilizer_user_id AND status = :fertilizer_status AND scheduled_on = :fertilizer_today)
+           + (SELECT COUNT(*) FROM plant_care_checklist_items
+              WHERE user_id = :checklist_user_id AND is_completed = 0
+                AND due_at >= :checklist_now AND due_at < :checklist_tomorrow)'
     );
     $statement->execute([
         'water_user_id' => $userId, 'water_status' => 'pending', 'water_today' => $today,
         'fertilizer_user_id' => $userId, 'fertilizer_status' => 'pending', 'fertilizer_today' => $today,
+        'checklist_user_id' => $userId,
+        'checklist_now' => watering_now()->format('Y-m-d H:i:s'),
+        'checklist_tomorrow' => $tomorrow,
     ]);
     return (int) $statement->fetchColumn();
 }
