@@ -1361,7 +1361,6 @@ html[data-dashboard-layout="desktop"] :is(
 }
 
 html[data-dashboard-layout="desktop"] .app-shell.community-route > .new-bottom-nav,
-html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#watering-screen.active) > .new-bottom-nav,
 html[data-dashboard-layout="desktop"] .app-shell.new-route:has(#reports-screen.active) > .new-bottom-nav {
   display: none !important;
 }
