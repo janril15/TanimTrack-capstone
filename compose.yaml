@@ -11,6 +11,7 @@ services:
     environment:
       TANODBUKID_BACKEND_URL: http://backend:8000
       VITE_LIVE_ANALYSIS_INTERVAL_MS: ${VITE_LIVE_ANALYSIS_INTERVAL_MS:-7000}
+      VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
     ports:
       - "5173:5173"
     depends_on:
@@ -32,6 +33,7 @@ services:
       dockerfile: Dockerfile.backend
     environment:
       TANODBUKID_DEV_OTP: ${TANODBUKID_DEV_OTP:-0}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       TANODBUKID_DB_HOST: database
       TANODBUKID_DB_NAME: tanodbukid_db
       TANODBUKID_DB_USER: tanodbukid

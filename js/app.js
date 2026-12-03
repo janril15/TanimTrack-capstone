@@ -10,10 +10,14 @@
   const apiBaseUrl = new URL('api/', projectBaseUrl)
   const dashboardHomePath = 'TanimTrack Dashboard/index (1).html'
   const currentPolicyVersions = { privacy_policy: 'v2', terms: 'v2' }
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
   const state = { route: window.location.hash.slice(1) }
   let pendingRegistration = null
   let resendCooldownTimer = null
   let resetAuthorizationToken = null
+  let turnstileScriptPromise = null
+  let signinTurnstileWidgetId = null
+  let signinTurnstileToken = ''
 
   try {
     localStorage.removeItem('tanodbukid_users')
@@ -47,6 +51,7 @@
 
   function authLayout(content) {
     stopResendCooldown()
+    clearSigninTurnstile()
     landingApp.hidden = true
     authApp.hidden = false
     setAuthLanguage(state.route !== 'reset')
@@ -69,8 +74,77 @@
   function renderSignin() {
     pageTitle.textContent = pages.signin[0]
     pageSubtitle.textContent = pages.signin[1]
-    authLayout(`<form data-auth-form="login">${field('Email or Mobile Number', 'signin-identifier', 'Email or mobile number', 'text', 'username')}${passwordField('signin-password', 'current-password')}<div style="text-align:right;margin-bottom:12px"><a href="#reset" class="link">Forgot password?</a></div><button class="primary-btn" type="submit">SIGN IN</button></form><div class="footer">Don't have an account? <a href="#register" class="link">Register</a></div>`)
+    authLayout(`<form data-auth-form="login">${field('Email or Mobile Number', 'signin-identifier', 'Email or mobile number', 'text', 'username')}${passwordField('signin-password', 'current-password')}<div id="signin-turnstile" style="display:flex;justify-content:center;max-width:100%;margin:0 0 12px;overflow:hidden"></div><div style="text-align:right;margin-bottom:12px"><a href="#reset" class="link">Forgot password?</a></div><button class="primary-btn" type="submit">SIGN IN</button></form><div class="footer">Don't have an account? <a href="#register" class="link">Register</a></div>`)
+    mountSigninTurnstile()
     pageCard.querySelector('#signin-identifier')?.focus()
+  }
+
+  function clearSigninTurnstile() {
+    if (signinTurnstileWidgetId !== null && window.turnstile) {
+      window.turnstile.remove(signinTurnstileWidgetId)
+    }
+    signinTurnstileWidgetId = null
+    signinTurnstileToken = ''
+  }
+
+  function loadTurnstileApi() {
+    if (window.turnstile) return Promise.resolve(window.turnstile)
+    if (turnstileScriptPromise) return turnstileScriptPromise
+
+    turnstileScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.defer = true
+      script.onload = () => {
+        if (window.turnstile) {
+          resolve(window.turnstile)
+        } else {
+          turnstileScriptPromise = null
+          script.remove()
+          reject(new Error('Cloudflare Turnstile did not initialize.'))
+        }
+      }
+      script.onerror = () => {
+        turnstileScriptPromise = null
+        script.remove()
+        reject(new Error('Cloudflare Turnstile could not be loaded.'))
+      }
+      document.head.appendChild(script)
+    })
+    return turnstileScriptPromise
+  }
+
+  async function mountSigninTurnstile() {
+    const container = pageCard.querySelector('#signin-turnstile')
+    if (!container) return
+    if (!turnstileSiteKey) {
+      showFeedback('Human verification is unavailable. Please contact support.')
+      return
+    }
+
+    try {
+      const turnstile = await loadTurnstileApi()
+      if (!container.isConnected || state.route !== 'signin') return
+      signinTurnstileWidgetId = turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        size: 'flexible',
+        appearance: 'always',
+        callback: token => {
+          signinTurnstileToken = token
+        },
+        'expired-callback': () => {
+          signinTurnstileToken = ''
+          if (container.isConnected) showFeedback('Human verification expired. Please verify again.')
+        },
+        'error-callback': () => {
+          signinTurnstileToken = ''
+          if (container.isConnected) showFeedback('Human verification failed. Please try again.')
+        }
+      })
+    } catch {
+      if (container.isConnected) showFeedback('Human verification could not be loaded. Please try again.')
+    }
   }
 
   function renderRegister() {
@@ -240,6 +314,10 @@
       updateRegistrationState(form)
       return
     }
+    if (form.dataset.authForm === 'login' && !signinTurnstileToken) {
+      showFeedback('Complete human verification before signing in.')
+      return
+    }
     const originalText = button.textContent
     const values = Object.fromEntries(new FormData(form))
     button.disabled = true
@@ -267,13 +345,18 @@
 
       await requestAuth('login.php', {
         identifier: values['signin-identifier'],
-        password: values['signin-password']
+        password: values['signin-password'],
+        turnstile_token: signinTurnstileToken
       })
       window.location.assign(new URL(dashboardHomePath, projectBaseUrl))
     } catch (error) {
       if (error.profileSetupRequired) {
         window.location.assign(new URL('profile-setup.html', projectBaseUrl))
         return
+      }
+      if (form.dataset.authForm === 'login') {
+        clearSigninTurnstile()
+        mountSigninTurnstile()
       }
       showFeedback(error.message)
       button.disabled = false
